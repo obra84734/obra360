@@ -1,4 +1,4 @@
-# Obra360 v2.0.0 — Gestão Inteligente de Obras
+# Obra360 v2.1.0 — Gestão Inteligente de Obras
 
 Aplicativo web (HTML5 + CSS3 + JavaScript) que funciona offline e pode ser instalado na tela inicial do celular ou do tablet (PWA). Não precisa de servidor próprio, banco de dados externo nem de nenhum programa instalado no computador.
 
@@ -10,9 +10,59 @@ Aplicativo web (HTML5 + CSS3 + JavaScript) que funciona offline e pode ser insta
 | `manifest.json` | Nome, cores e ícones para a instalação na tela inicial |
 | `service-worker.js` | Cache offline e controle de versões |
 | `icons/` | Ícones de 192 × 192, 512 × 512, ícone adaptável (maskable) e ícone para iPhone |
+| `lib/three-studio.min.js` | Motor 3D do Obra360 Studio (Three.js r160, licença MIT), carregado só ao abrir o Modelo 3D |
+| `lib/pdf.min.js` e `lib/pdf.worker.min.js` | Leitor de PDF (pdf.js 3.11, licença Apache 2.0), carregado só ao importar uma planta em PDF |
 | `LEIAME.md` | Este guia |
 
 O `index.html` também funciona sozinho, aberto direto do armazenamento do aparelho. Nesse modo ele salva os dados e funciona offline, mas não pode ser instalado como aplicativo: para instalar, publique no GitHub Pages.
+
+---
+
+## Novidade da versão 2.1.0 — Obra360 Studio (fases 1 e 2)
+
+Novo item no menu: **Obra360 Studio — Modelagem e Engenharia Visual**. A planta fica salva dentro da obra (campo `studio`) e entra normalmente nos backups JSON. Nenhum dado ou módulo existente foi alterado.
+
+### Planta 2D
+- **Parede:** toque no início e nos pontos seguintes. Para medida exata, digite o comprimento na barra abaixo do desenho e confirme. Duplo toque, Enter ou **Concluir** encerra; voltar ao primeiro ponto fecha o contorno.
+- **Porta / Janela:** toque sobre a parede. Ajuste largura, altura, peitoril e posição no painel, ou arraste o vão ao longo da parede.
+- **Ambiente:** toque dentro de um espaço fechado, ou use **Detectar ambientes**. A área é medida pelos eixos das paredes.
+- **Cota** (dois pontos e o afastamento) e **Medir** (dois pontos).
+- **Selecionar:** toque no elemento para editar. Arraste as extremidades da parede selecionada (as paredes ligadas acompanham) ou a parede inteira.
+- **Grade, Atrair e Orto:** grade de 5 cm a 1 m, atração aos pontos e ângulos de 15°/90°, com guias de alinhamento automáticas.
+- **Desfazer / Refazer:** botões ou Ctrl+Z / Ctrl+Y. Zoom: botões, roda do mouse ou pinça com dois dedos.
+- **Paredes externas e internas:** classificação automática pelo contorno; pode ser trocada no painel.
+
+### Importação e referência
+- **Foto, esboço, JPG/PNG ou PDF:** a imagem fica por baixo do desenho. Use **Calibrar escala**: toque nas duas pontas de uma cota conhecida e informe a medida real. Ajuste opacidade, rotação e posição.
+- **DXF:** linhas, polilinhas e arcos entram como guias vetoriais (os pontos atraem o cursor). Blocos (INSERT) não são expandidos.
+- **Copiar de outra obra:** reaproveita uma planta já desenhada.
+- **Obra360 AI (em preparação):** contrato pronto para um serviço de reconhecimento. Tudo chega como sugestão, em roxo tracejado, e só entra na planta depois de aceito. A chave da IA deve ficar em um servidor intermediário, nunca no app.
+
+### Modelo 3D
+- Gerado das dimensões cadastradas (Three.js/WebGL), com paredes recortadas nos vãos, portas, janelas e pisos dos ambientes.
+- Vistas Perspectiva, Isométrica, Superior, Frontal e Lateral. Girar, ampliar e mover com mouse ou toque.
+- Toque em um elemento para selecionar e editar no painel. Material da parede (tijolo, reboco, concreto, pintura) e tipo de piso.
+- Camadas: paredes, esquadrias, pisos e terreno. Qualquer alteração atualiza a planta e o modelo.
+
+### Publicar esta atualização no GitHub
+1. Envie o novo `index.html` e o novo `service-worker.js` (já com `VERSAO = '2.1.0'`).
+2. Crie a pasta `lib` (no celular: **Add file › Create new file**, nome `lib/x`) e envie os três arquivos da pasta `lib`. Depois apague o `x`.
+3. Abra o app com internet uma vez e toque em **Atualizar**. O motor 3D fica guardado para uso offline; o leitor de PDF é guardado na primeira importação de PDF.
+
+### Limitações conhecidas
+- O modelo 3D e a importação de PDF dependem da pasta `lib` publicada; abrindo só o `index.html` do armazenamento do aparelho, o desenho 2D funciona, mas o 3D e o PDF não carregam.
+- A imagem de referência fica guardada no aparelho e **não** entra no backup JSON (o desenho entra).
+- Áreas de ambientes são pelos eixos das paredes. Paredes curvas, pilares, lajes e cobertura ainda não são modelados.
+- Quantitativos do Studio ainda não alimentam o orçamento (previsto na fase 3).
+- DXF muito grandes são limitados a 40 mil segmentos.
+
+### Testes realizados (navegador Chrome automatizado)
+- Desenho de retângulo de 10 × 8 m com parede interna e comprimento digitado: 50,00 m de paredes; ambientes detectados com 32, 24 e 24 m².
+- Inserção e arraste de portas e janelas, cotas, medição, edição de altura e comprimento, excluir, desfazer e refazer.
+- Calibração: imagem de 12 × 9 m calibrada pela cota de 12 m mediu exatamente 9,00 m na vertical.
+- Importação de PNG, PDF (pdf.js), DXF em centímetros (atração aos pontos), sugestões da IA em JSON e cópia entre obras.
+- Modelo 3D: geração, cinco vistas, seleção por toque, troca de material, camadas e liberação da memória ao sair da tela.
+- Celular (390 px, toque e pinça), tablet (1024 px, 3D e painel lado a lado), tema claro e escuro, funcionamento offline após a primeira abertura e obras antigas sem planta.
 
 ---
 

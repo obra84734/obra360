@@ -2,7 +2,7 @@
    Ao publicar uma nova versão do index.html, altere VERSAO abaixo (ex.: 2.0.1).
    O app mostrará o aviso "Nova versão disponível" e atualizará quando o usuário tocar em Atualizar.
    Os dados ficam no IndexedDB do navegador e NÃO são apagados na atualização. */
-const VERSAO = '2.0.0';
+const VERSAO = '2.1.0';
 const CACHE = 'obra360-' + VERSAO;
 const ARQUIVOS = [
   './',
@@ -11,7 +11,8 @@ const ARQUIVOS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './lib/three-studio.min.js'
 ];
 
 self.addEventListener('install', e => {

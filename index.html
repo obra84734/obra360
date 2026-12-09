@@ -245,6 +245,64 @@ svg.iso .nt.inv{fill:#fff;stroke:#101B2D;text-anchor:middle}
  #print .ft{margin-top:14px;font-size:8pt;color:#666}
  @page{margin:14mm}
 }
+/* ===== Obra360 Studio ===== */
+.st-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:768px){.st-wrap{grid-template-columns:minmax(0,1fr) 320px;align-items:start}.st-side{position:sticky;top:76px;max-height:calc(100vh - 90px);overflow:auto}}
+.st-stage{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);display:flex;flex-direction:column;min-width:0}
+.st-tools{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--bd);overflow-x:auto;scrollbar-width:thin;background:var(--card2)}
+.st-tools .sp{flex:1;min-width:6px}
+.st-tb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:54px;height:50px;padding:0 6px;border:1px solid transparent;border-radius:10px;background:none;color:var(--tx2);font-size:.68rem;white-space:nowrap;flex:none}
+.st-tb .ic{width:19px;height:19px}
+.st-tb:hover{background:var(--card)}
+.st-tb.on{background:var(--priS);border-color:var(--pri);color:var(--pri2);font-weight:600}
+.st-tb[disabled]{opacity:.35}
+.st-tb.tg.on{background:var(--card);border-color:var(--bd);color:var(--tx)}
+.st-sep{width:1px;background:var(--bd);margin:6px 3px;flex:none}
+.st-canvas{position:relative;height:min(68vh,720px);min-height:360px;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;background:var(--figbg)}
+.st-canvas canvas{display:block;width:100%;height:100%;touch-action:none}
+.st-hint{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;pointer-events:none}
+
+.st-hint .msg{background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--bd);border-radius:10px;padding:6px 10px;font-size:.76rem;color:var(--tx2);max-width:100%}
+.st-len{display:none;align-items:center;gap:6px;background:var(--card);border:1px solid var(--pri);border-radius:10px;padding:4px 6px 4px 10px;font-size:.78rem}
+.st-len.on{display:flex}
+.st-len input{width:84px;border:1px solid var(--inBd);border-radius:8px;background:var(--in);color:var(--tx);padding:6px 8px;font-size:16px;text-align:right}
+.st-zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.st-zoom button{width:40px;height:40px;border-radius:10px;border:1px solid var(--bd);background:color-mix(in srgb,var(--card) 92%,transparent);color:var(--tx);font-size:1.05rem;display:grid;place-items:center}
+.st-zoom .ic{width:18px;height:18px}
+.st-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--bd)}.st-bar .st-status{border-top:0;flex:1}.st-drawbar{display:flex;gap:6px;align-items:center;padding:4px 8px}.st-drawbar:empty{display:none}
+.st-status{display:flex;gap:12px;flex-wrap:wrap;padding:7px 12px;border-top:1px solid var(--bd);font-size:.74rem;color:var(--tx3);font-variant-numeric:tabular-nums}
+.st-status b{color:var(--tx2);font-weight:600}
+.st-side .card{padding:14px}
+.st-side h3{font-size:.95rem}
+.st-props .fg{grid-template-columns:repeat(2,minmax(0,1fr))}
+.st-props .ib input,.st-props .ib select{padding:8px 9px}
+.st-kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:.84rem;margin-top:10px}
+.st-kv span{color:var(--tx2)}.st-kv b{text-align:right;font-variant-numeric:tabular-nums}
+.st-kv .hl{color:var(--pri2)}
+.st-list{display:flex;flex-direction:column;gap:2px;max-height:240px;overflow:auto;margin-top:8px}
+.st-li{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:9px;border:0;background:none;text-align:left;font-size:.82rem;color:var(--tx)}
+.st-li:hover{background:var(--card2)}.st-li.on{background:var(--priS)}
+.st-li i{width:10px;height:10px;border-radius:3px;flex:none}
+.st-li em{margin-left:auto;font-style:normal;color:var(--tx3);font-variant-numeric:tabular-nums}
+.st-li.off{opacity:.45}
+.st-sw{display:flex;gap:6px;flex-wrap:wrap}
+.st-sw button{width:30px;height:30px;border-radius:8px;border:2px solid var(--bd)}
+.st-sw button.on{border-color:var(--pri)}
+.st-views{display:flex;gap:4px;flex-wrap:wrap}
+.st-layers{display:flex;flex-wrap:wrap;gap:6px}
+.st-layers label{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;padding:6px 10px;border:1px solid var(--bd);border-radius:99px;cursor:pointer;background:var(--card)}
+.st-layers input{accent-color:var(--pri);width:16px;height:16px}
+.st-3d{position:relative;height:min(70vh,760px);min-height:380px;background:var(--figbg);touch-action:none}
+.st-3d canvas{display:block;width:100%!important;height:100%!important;touch-action:none}
+.st-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--tx2);font-size:.9rem;text-align:center;padding:20px}
+.st-range{width:100%;accent-color:var(--pri)}
+.st-sug{border:1px dashed #8b5cf6;border-radius:10px;padding:10px;margin-top:10px}
+details.st-d{border-top:1px solid var(--bd);padding-top:10px;margin-top:10px}
+details.st-d>summary{cursor:pointer;font-weight:600;font-size:.88rem;list-style:none;display:flex;align-items:center;gap:6px}
+details.st-d>summary::-webkit-details-marker{display:none}
+details.st-d>summary::after{content:'▸';margin-left:auto;color:var(--tx3)}
+details.st-d[open]>summary::after{content:'▾'}
+.st-views,.st-layers{flex-wrap:nowrap}.st-views .btn,.st-layers label{flex:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -315,7 +373,7 @@ function setSaved(){const e=$('#saved');if(e)e.textContent=saveSt}
 
 /* ---------- 3. Modelo de dados ---------- */
 const VERSAO=1; /* versão do formato de dados (backups) */
-const APP_VERSION='2.0.0'; /* versão do aplicativo — manter igual ao service-worker.js */
+const APP_VERSION='2.1.0'; /* versão do aplicativo — manter igual ao service-worker.js */
 const UNIDADES=[['un','Unidade'],['milheiro','Milheiro'],['m','Metro'],['m²','Metro quadrado'],['m³','Metro cúbico'],['kg','Quilograma'],['t','Tonelada'],['L','Litro'],['saco','Saco'],['barra','Barra'],['cx','Caixa'],['carrada','Carrada']];
 const INDIV=new Set(['un','saco','barra','cx']);
 const CATS_MAT=['Aglomerantes','Agregados','Concreto','Aço','Blocos e tijolos','Madeira e formas','Argamassas','Elétrica','Hidráulica','Revestimentos','Pintura','Cobertura','Outros'];
@@ -800,11 +858,11 @@ function acc(k,title,sub,body,extra=''){return`<details class="acc" data-k="${k}
 const etapaOpts=o=>o.etapas.map(e=>[e.id,e.nome]);
 
 /* ---------- 8. Telas ---------- */
-const ICONS={dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',hat:'<path d="M3 18h18"/><path d="M5 18v-2a7 7 0 0 1 14 0v2"/><path d="M10 9.5V5h4v4.5"/>',calc:'<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6.5h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h3.5"/>',box:'<path d="M21 7.5 12 3 3 7.5v9L12 21l9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>',wallet:'<path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7V6a2 2 0 0 1 2-2h11v3M16 13.5h2"/>',menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',archive:'<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11h14V8M10 12h4"/>',chev:'<path d="m9 6 6 6-6 6"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5M4 20h16"/>',ul:'<path d="M12 20V9M7 14l5-5 5 5M4 4h16"/>',print:'<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',check:'<path d="m5 12 5 5 9-10"/>',alert:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>',folder:'<path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',report:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',side:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',shovel:'<path d="M14 4l6 6M17 7l-8 8M4.5 14.5l5 5-2.5 2-4.5-4.5z"/>',found:'<path d="M3 17h18M5 17v3M19 17v3M6 13h12v4H6zM10 13V6h4v7"/>',col:'<path d="M7 3h10M7 21h10M9 3v18M15 3v18"/>',rebar:'<path d="M4 8h16M4 16h16M8 4v16M16 4v16"/>',form:'<rect x="4" y="4" width="16" height="16"/><path d="M4 12h16M12 4v16"/>',brick:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19"/>',roof:'<path d="M2 12 12 4l10 8M5 10v10h14V10"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',win:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 12h16"/>',brush:'<path d="M4 4h12v5H4zM16 6.5h3v5h-7v3M10.5 14.5h3V21h-3z"/>',tile:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/>',spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',tree:'<path d="M12 3 6 11h3l-4 6h14l-4-6h3zM12 17v4"/>',zoom:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',lib:'<path d="M4 4h5v16H4zM10 4h4v16h-4zM15.5 5.2l3.7-1 2.6 15.4-3.7 1z"/>',cloud:'<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z"/>'};
+const ICONS={cube:'<path d="M12 2.5 3.5 7v10l8.5 4.5 8.5-4.5V7z"/><path d="m3.5 7 8.5 4.5L20.5 7M12 11.5v10"/>',dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',hat:'<path d="M3 18h18"/><path d="M5 18v-2a7 7 0 0 1 14 0v2"/><path d="M10 9.5V5h4v4.5"/>',calc:'<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6.5h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h3.5"/>',box:'<path d="M21 7.5 12 3 3 7.5v9L12 21l9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>',wallet:'<path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7V6a2 2 0 0 1 2-2h11v3M16 13.5h2"/>',menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',archive:'<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11h14V8M10 12h4"/>',chev:'<path d="m9 6 6 6-6 6"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5M4 20h16"/>',ul:'<path d="M12 20V9M7 14l5-5 5 5M4 4h16"/>',print:'<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',check:'<path d="m5 12 5 5 9-10"/>',alert:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>',folder:'<path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',report:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',side:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',shovel:'<path d="M14 4l6 6M17 7l-8 8M4.5 14.5l5 5-2.5 2-4.5-4.5z"/>',found:'<path d="M3 17h18M5 17v3M19 17v3M6 13h12v4H6zM10 13V6h4v7"/>',col:'<path d="M7 3h10M7 21h10M9 3v18M15 3v18"/>',rebar:'<path d="M4 8h16M4 16h16M8 4v16M16 4v16"/>',form:'<rect x="4" y="4" width="16" height="16"/><path d="M4 12h16M12 4v16"/>',brick:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19"/>',roof:'<path d="M2 12 12 4l10 8M5 10v10h14V10"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',win:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 12h16"/>',brush:'<path d="M4 4h12v5H4zM16 6.5h3v5h-7v3M10.5 14.5h3V21h-3z"/>',tile:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/>',spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',tree:'<path d="M12 3 6 11h3l-4 6h14l-4-6h3zM12 17v4"/>',zoom:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',lib:'<path d="M4 4h5v16H4zM10 4h4v16h-4zM15.5 5.2l3.7-1 2.6 15.4-3.7 1z"/>',cloud:'<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z"/>'};
 const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||ICONS.flag}</svg>`;
 const EIC={projetos:'doc',preliminares:'flag',terraplenagem:'shovel',fundacao:'found',estrutura:'col',ferragem:'rebar',formas:'form',alvenaria:'brick',cobertura:'roof',impermeabilizacao:'drop',hidraulica:'drop',sanitaria:'drop',eletrica:'zap',esquadrias:'win',revestimento:'brush',contrapiso:'tile',pisos:'tile',forro:'tile',pintura:'brush',loucas:'drop',acabamentos:'spark',externos:'tree',limpeza:'spark'};
 const NAV=[['inicio','Início','dash'],['obra','Obra','hat'],['calc','Cálculos','calc'],['materiais','Materiais','box'],['custos','Custos','wallet']];
-const NAV2=[['biblioteca','Biblioteca técnica','lib'],['obras','Minhas obras','folder'],['relatorios','Relatórios','report'],['config','Backup e ajustes','gear']];
+const NAV2=[['studio','Obra360 Studio','cube'],['biblioteca','Biblioteca técnica','lib'],['obras','Minhas obras','folder'],['relatorios','Relatórios','report'],['config','Backup e ajustes','gear']];
 let VIEW='inicio';const SUB={calc:'fundacao',custos:'orcamento',obra:'dados'};const OPEN=new Set();let MFILT={q:'',cat:''},LFILT='todos';
 
 function renderChrome(){
@@ -820,7 +878,7 @@ function render(keep){
  const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=S.config.tema==='dark'?'#05080f':'#f2f4f8';
  renderChrome();const o=OB();let h;
  if(['obras','relatorios','config','biblioteca'].includes(VIEW))h=V[VIEW]();else if(!o)h=V.vazio();else h=V[VIEW](o);
- $('#view').innerHTML=h;window.scrollTo(0,keep===false?0:y)}
+ $('#view').innerHTML=h;window.scrollTo(0,keep===false?0:y);if(window.studioAfterRender)window.studioAfterRender()}
 function refreshRes(){CALC=null;document.querySelectorAll('[data-r]').forEach(el=>{const f=RES[el.dataset.r];if(f)el.innerHTML=f(el.dataset.id)});const a=document.activeElement;if(a&&a.closest)hl(a.closest('.cg'))}
 const tabs=(grp,list)=>`<div class="tabs">${list.map(([k,l])=>`<button class="${SUB[grp]===k?'on':''}" data-a="sub" data-g="${grp}" data-v="${k}">${l}</button>`).join('')}</div>`;
 const hdr=(sm,t,right='')=>`<div class="hdr"><div class="t"><small>${sm}</small><h2>${t}</h2></div>${right}</div>`;
@@ -1523,6 +1581,1013 @@ const GDrive={id:'gdrive',nome:'Google Drive',token:null,exp:0,ARQ:'obra360-back
 async function syncRun(fn){SYNC_ST='Processando…';if(VIEW==='config')render();try{SYNC_ST=await fn()}catch(e){SYNC_ST='Erro: '+e.message}if(VIEW==='config')render();toast(SYNC_ST)}
 window.__obra360={calcObra,calcElem,calcConcreto,calcParede,planoCorte,parseNum,figElem,figArm,figParede,BIB,get S(){return S}};
 init();registrarPWA();
+</script>
+<script>
+/* =====================================================================
+   Obra360 Studio — Modelagem e Engenharia Visual
+   Fase 1: editor de planta 2D (Canvas)  ·  Fase 2: modelo 3D (Three.js, em studio3d)
+   Fonte única de dados: obra.studio (salvo junto com a obra e incluído nos backups).
+   Unidades internas: metros. Eixo x → direita, eixo y → para baixo (planta).
+   ===================================================================== */
+(function () {
+'use strict';
+const STV = 1;
+const EPS = 1e-6, NODE = 1e-3;
+const stN = v => (typeof v === 'number' && isFinite(v)) ? v : 0;
+const stNum = (v, d = 2) => stN(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const stR = (v, d = 4) => Math.round(v * 10 ** d) / 10 ** d;
+const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+const sub2 = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const add2 = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const mul2 = (a, k) => [a[0] * k, a[1] * k];
+const same = (a, b, t = NODE) => Math.abs(a[0] - b[0]) < t && Math.abs(a[1] - b[1]) < t;
+const MATS2 = { tijolo: 'Tijolo aparente', reboco: 'Reboco', concreto: 'Concreto', pintura: 'Pintura' };
+const COR_PAD = { tijolo: '#b5653d', reboco: '#d9d4ca', concreto: '#a9adb3', pintura: '#efe9dd' };
+const PISOS = { ceramico: 'Cerâmico', cimentado: 'Cimentado', madeira: 'Madeira / vinílico', porcelanato: 'Porcelanato' };
+
+function novoStudio() {
+  return { v: STV, paredes: [], vaos: [], ambientes: [], cotas: [], sug: null, seq: { P: 0, PT: 0, J: 0, A: 0 },
+    cfg: { grade: 0.10, snap: true, orto: true, alt: 2.70, esp: 0.14, mat: 'tijolo', cotasAuto: true, mostraRef: true, mostraDxf: true, opRef: 0.55, gradeVis: true },
+    ref: null, dxf: null, cam2: null, cam3: null, camadas: { paredes: true, esquadrias: true, pisos: true, terreno: true } };
+}
+function ST_() { const o = OB(); if (!o) return null; if (!o.studio) o.studio = novoStudio(); const s = o.studio; const d = novoStudio(); for (const k in d) if (s[k] === undefined) s[k] = d[k]; for (const k in d.cfg) if (s.cfg[k] === undefined) s.cfg[k] = d.cfg[k]; for (const k in d.camadas) if (s.camadas[k] === undefined) s.camadas[k] = d.camadas[k]; return s; }
+const sid = p => p + '_' + Math.random().toString(36).slice(2, 8);
+function proxNome(st, p) { st.seq[p] = (st.seq[p] || 0) + 1; return p + '-' + String(st.seq[p]).padStart(2, '0'); }
+
+/* ---------- Geometria das paredes ---------- */
+const wLen = w => dist(w.a, w.b);
+const wDir = w => { const L = wLen(w) || 1; return [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L]; };
+const wNor = w => { const d = wDir(w); return [-d[1], d[0]]; };
+function vaosDe(st, w) { return st.vaos.filter(v => v.paredeId === w.id).sort((a, b) => a.pos - b.pos); }
+/* Extensão nas juntas (canto em L): a primeira parede avança meia espessura da outra e a segunda recua meia espessura da primeira.
+   Assim não há faces sobrepostas no 3D nem falhas no canto. */
+function juntas(st) {
+  const ext = {}; st.paredes.forEach(w => ext[w.id] = [0, 0]);
+  const nodes = [];
+  st.paredes.forEach((w, i) => [w.a, w.b].forEach((p, e) => { let n = nodes.find(n => same(n.p, p)); if (!n) nodes.push(n = { p, l: [] }); n.l.push({ w, e, i }); }));
+  for (const n of nodes) {
+    if (n.l.length < 2) continue;
+    const dirOut = x => { const d = wDir(x.w); return x.e === 0 ? d : [-d[0], -d[1]]; };
+    const [p, q] = n.l;
+    const dp = dirOut(p), dq = dirOut(q), dot = dp[0] * dq[0] + dp[1] * dq[1];
+    if (n.l.length === 2 && dot < -0.999) continue; /* continuação reta */
+    const first = n.l[0];
+    const maxEsp = Math.max(...n.l.slice(1).map(x => stN(x.w.esp)));
+    ext[first.w.id][first.e] = maxEsp / 2;
+    n.l.slice(1).forEach(x => { ext[x.w.id][x.e] = -stN(first.w.esp) / 2; });
+  }
+  return ext;
+}
+function wallPoly(w, e0 = 0, e1 = 0) {
+  const d = wDir(w), n = mul2(wNor(w), stN(w.esp) / 2);
+  const a = sub2(w.a, mul2(d, e0)), b = add2(w.b, mul2(d, e1));
+  return [add2(a, n), add2(b, n), sub2(b, n), sub2(a, n)];
+}
+function projSeg(p, a, b) { const d = sub2(b, a), L2 = d[0] * d[0] + d[1] * d[1]; if (L2 < EPS) return { t: 0, q: a, d: dist(p, a) }; let t = ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / L2; t = Math.max(0, Math.min(1, t)); const q = add2(a, mul2(d, t)); return { t, q, d: dist(p, q) }; }
+function inPoly(p, pts) { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) c = !c; } return c; }
+const polyArea = pts => { let s = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; };
+const polyPer = pts => pts.reduce((s, p, i) => s + dist(p, pts[(i + 1) % pts.length]), 0);
+const centroid = pts => { const A = polyArea(pts); if (Math.abs(A) < EPS) return pts[0]; let x = 0, y = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], c = a[0] * b[1] - b[0] * a[1]; x += (a[0] + b[0]) * c; y += (a[1] + b[1]) * c; } return [x / (6 * A), y / (6 * A)]; };
+
+/* Faces fechadas formadas pelos eixos das paredes (para identificar ambientes) */
+function faces(st) {
+  const segs = st.paredes.map(w => [w.a, w.b]);
+  const cuts = segs.map(() => [0, 1]);
+  for (let i = 0; i < segs.length; i++) for (let j = 0; j < segs.length; j++) {
+    if (i === j) continue;
+    const [p, p2] = segs[i], [q, q2] = segs[j];
+    const r = sub2(p2, p), s = sub2(q2, q), rxs = r[0] * s[1] - r[1] * s[0];
+    if (Math.abs(rxs) < EPS) { for (const e of [q, q2]) { const pr = projSeg(e, p, p2); if (pr.d < 0.002 && pr.t > EPS && pr.t < 1 - EPS) cuts[i].push(pr.t); } continue; }
+    const qp = sub2(q, p), t = (qp[0] * s[1] - qp[1] * s[0]) / rxs, u = (qp[0] * r[1] - qp[1] * r[0]) / rxs;
+    if (t > -EPS && t < 1 + EPS && u > -EPS && u < 1 + EPS) cuts[i].push(Math.max(0, Math.min(1, t)));
+  }
+  const nodes = [], key = p => { let k = nodes.findIndex(n => same(n, p, 0.002)); if (k < 0) { nodes.push(p); k = nodes.length - 1; } return k; };
+  const edges = new Set(), adj = {};
+  segs.forEach(([a, b], i) => { const ts = [...new Set(cuts[i].map(t => stR(t, 6)))].sort((x, y) => x - y); for (let k = 1; k < ts.length; k++) { const u = key(add2(a, mul2(sub2(b, a), ts[k - 1]))), v = key(add2(a, mul2(sub2(b, a), ts[k]))); if (u === v || edges.has(u + '>' + v)) continue; edges.add(u + '>' + v); edges.add(v + '>' + u); (adj[u] = adj[u] || []).push(v); (adj[v] = adj[v] || []).push(u); } });
+  const ang = (u, v) => Math.atan2(nodes[v][1] - nodes[u][1], nodes[v][0] - nodes[u][0]);
+  const used = new Set(), out = [];
+  for (const e of edges) {
+    if (used.has(e)) continue;
+    let [u, v] = e.split('>').map(Number); const start = e, poly = []; let guard = 0;
+    while (guard++ < 2000) {
+      used.add(u + '>' + v); poly.push(nodes[u]);
+      const back = ang(v, u), nb = adj[v] || [];
+      let best = null, bestA = Infinity;
+      for (const w of nb) { if (w === u && nb.length > 1) continue; let a = ang(v, w) - back; while (a <= 1e-9) a += Math.PI * 2; if (a < bestA) { bestA = a; best = w; } }
+      if (best === null) break;
+      u = v; v = best; if (u + '>' + v === start) break;
+    }
+    if (poly.length >= 3) out.push(poly);
+  }
+  return out;
+}
+
+/* ---------- Quantitativos geométricos (sem custos — fase 3) ---------- */
+function wallInfo(st, w) {
+  const L = wLen(w), H = stN(w.alt), vs = vaosDe(st, w);
+  const aV = vs.reduce((s, v) => s + stN(v.larg) * stN(v.alt), 0);
+  return { L, H, esp: stN(w.esp), bruta: L * H, aberturas: aV, liquida: Math.max(0, L * H - aV), vol: Math.max(0, L * H - aV) * stN(w.esp), nV: vs.length };
+}
+function resumo(st) {
+  const r = { L: 0, Lext: 0, Lint: 0, bruta: 0, aberturas: 0, liquida: 0, portas: 0, janelas: 0, area: 0 };
+  st.paredes.forEach(w => { const i = wallInfo(st, w); r.L += i.L; if (w.tipo === 'interna') r.Lint += i.L; else r.Lext += i.L; r.bruta += i.bruta; r.aberturas += i.aberturas; r.liquida += i.liquida; });
+  st.vaos.forEach(v => v.tipo === 'porta' ? r.portas++ : r.janelas++);
+  st.ambientes.forEach(a => r.area += Math.abs(polyArea(a.pts)));
+  return r;
+}
+function validaVao(st, v) {
+  const w = st.paredes.find(x => x.id === v.paredeId); if (!w) return 'Parede não encontrada.';
+  const L = wLen(w);
+  if (stN(v.larg) > L + 1e-6) return 'Vão maior que a parede.';
+  v.pos = Math.max(0, Math.min(L - stN(v.larg), stN(v.pos)));
+  if (stN(v.peit) + stN(v.alt) > stN(w.alt) + 1e-6) return 'Peitoril + altura excedem a altura da parede.';
+  const ov = vaosDe(st, w).find(o => o.id !== v.id && v.pos < o.pos + o.larg - 1e-6 && o.pos < v.pos + v.larg - 1e-6);
+  return ov ? `Sobrepõe ${ov.nome}.` : '';
+}
+
+/* ---------- Estado da interface ---------- */
+const E = { tool: 'sel', sel: null, cur: [], mouse: null, snap: null, guides: [], hover: null, drag: null, pointers: new Map(), pinch: null, undo: [], redo: [], measure: null, cota: null, cal: [], refImg: null, refKey: null, cv: null, ctx: null, W: 0, H: 0, dpr: 1, lastTap: 0, hint: '' };
+const TOOLS = [
+  ['sel', 'Selecionar', 'cursor', 'Toque em um elemento para editar. Arraste extremidades de paredes ou vãos para ajustar.'],
+  ['mao', 'Mover', 'hand', 'Arraste para mover a vista. Dois dedos ou a roda do mouse para zoom.'],
+  ['parede', 'Parede', 'wall', 'Toque no início e nos pontos seguintes. Digite o comprimento para precisão. Duplo toque ou “Concluir” encerra.'],
+  ['porta', 'Porta', 'door', 'Toque sobre uma parede para inserir uma porta.'],
+  ['janela', 'Janela', 'win', 'Toque sobre uma parede para inserir uma janela.'],
+  ['amb', 'Ambiente', 'room', 'Toque dentro de um espaço fechado por paredes para identificar o ambiente.'],
+  ['cota', 'Cota', 'dim', 'Toque nos dois pontos e depois no afastamento da linha de cota.'],
+  ['medir', 'Medir', 'ruler', 'Toque em dois pontos para medir a distância.']
+];
+const ICX = {
+  cursor: '<path d="M5 3l14 7-6 2-2 6z"/>', hand: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3 14a1.5 1.5 0 0 1 2.5-1.6L8 15"/>',
+  wall: '<path d="M3 20V8l9-4 9 4v12"/><path d="M3 12h18M3 16h18M8 12v4M14 16v4M16 8v4"/>', door: '<path d="M5 21V3h9v18"/><path d="M14 21a9 9 0 0 0-9-9"/><circle cx="11.5" cy="12" r=".8"/>',
+  win: '<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M12 4v16M4 12h16"/>', room: '<path d="M4 4h16v16H4z"/><path d="M9 9h6v6H9z" stroke-dasharray="2 2"/>',
+  dim: '<path d="M4 17h16M4 14v6M20 14v6M7 7h10"/><path d="M9 5l-2 2 2 2M15 5l2 2-2 2"/>', ruler: '<path d="M3 17 17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>', redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
+  fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', grid: '<path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16M15 4v16"/>', magnet: '<path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/>',
+  ortho: '<path d="M5 19V5M5 19h14"/><path d="M5 12h4v7"/>', ok: '<path d="m5 12 5 5 9-10"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/>',
+  cube: '<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', ai: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="3.5"/>',
+  cal: '<path d="M4 20 20 4"/><path d="M4 14v6h6M20 10V4h-6"/>', move: '<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>'
+};
+const icx = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICX[n] || ''}</svg>`;
+
+/* ---------- Histórico (desfazer/refazer) ---------- */
+const snap = st => JSON.stringify({ paredes: st.paredes, vaos: st.vaos, ambientes: st.ambientes, cotas: st.cotas, seq: st.seq, ref: st.ref, sug: st.sug });
+function push() { const st = ST_(); E.undo.push(snap(st)); if (E.undo.length > 100) E.undo.shift(); E.redo = []; }
+function restore(s) { const st = ST_(); Object.assign(st, JSON.parse(s)); }
+function classify(st) {
+  if (!st.paredes.length) return; const fs = faces(st); if (!fs.length) return;
+  const outer = fs.reduce((a, b) => Math.abs(polyArea(b)) > Math.abs(polyArea(a)) ? b : a);
+  const onOuter = p => outer.some((q, i) => projSeg(p, q, outer[(i + 1) % outer.length]).d < 0.003);
+  st.paredes.forEach(w => { if (w.tipoManual) return; w.tipo = onOuter(mul2(add2(w.a, w.b), 0.5)) ? 'externa' : 'interna'; });
+}
+function commit(msg) { const st0 = ST_(); if (st0) classify(st0); const o = OB(); if (msg && o && typeof logObra === 'function') logObra(o, 'Studio: ' + msg); save(); draw(); panel(); if (window.Studio3D) Studio3D.dirty(); }
+
+/* ---------- Câmera 2D ---------- */
+function cam() { const st = ST_(); if (!st.cam2) st.cam2 = { z: 40, ox: 60, oy: 60 }; return st.cam2; }
+const toW = (sx, sy) => { const c = cam(); return [(sx - c.ox) / c.z, (sy - c.oy) / c.z]; };
+const toS = p => { const c = cam(); return [p[0] * c.z + c.ox, p[1] * c.z + c.oy]; };
+function bboxAll(st) {
+  const pts = [];
+  st.paredes.forEach(w => pts.push(w.a, w.b)); st.cotas.forEach(c => pts.push(c.a, c.b)); st.ambientes.forEach(a => pts.push(...a.pts));
+  if (st.ref && st.ref.w && st.cfg.mostraRef) { const r = st.ref; [[0, 0], [r.w, 0], [0, r.h], [r.w, r.h]].forEach(p => pts.push(refToW(r, p))); }
+  if (st.dxf && st.cfg.mostraDxf) pts.push([st.dxf.bb[0], st.dxf.bb[1]], [st.dxf.bb[2], st.dxf.bb[3]]);
+  if (!pts.length) return null;
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+function fit() { const st = ST_(), bb = bboxAll(st) || [0, 0, 12, 8], c = cam(), m = 40; const w = Math.max(bb[2] - bb[0], 1), h = Math.max(bb[3] - bb[1], 1); c.z = Math.max(4, Math.min(400, Math.min((E.W - 2 * m) / w, (E.H - 2 * m - 30) / h))); c.ox = (E.W - w * c.z) / 2 - bb[0] * c.z; c.oy = (E.H - 30 - h * c.z) / 2 - bb[1] * c.z; }
+function zoomAt(f, sx, sy) { const c = cam(), z2 = Math.max(2, Math.min(600, c.z * f)); c.ox = sx - (sx - c.ox) * z2 / c.z; c.oy = sy - (sy - c.oy) * z2 / c.z; c.z = z2; }
+
+/* ---------- Referência (imagem / PDF) ---------- */
+function refToW(r, p) { const s = r.escala, c = Math.cos(r.rot || 0), n = Math.sin(r.rot || 0); const x = p[0] * s, y = p[1] * s; return [r.x + x * c - y * n, r.y + x * n + y * c]; }
+async function loadRefImg() {
+  const o = OB(), st = ST_(); if (!st.ref) { E.refImg = null; return; }
+  const k = 'studioRef_' + o.id; if (E.refKey === k + st.ref.nome && E.refImg) return;
+  const data = await DB.get(k); if (!data) { E.refImg = null; return; }
+  const im = new Image(); im.onload = () => { E.refImg = im; E.refKey = k + st.ref.nome; draw(); }; im.src = data;
+}
+function fileToDataURL(f) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); }); }
+function shrink(src, max = 2600, q = 0.85) { return new Promise(res => { const im = new Image(); im.onload = () => { const s = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); res({ data: c.toDataURL('image/jpeg', q), w: c.width, h: c.height }); }; im.onerror = () => res(null); im.src = src; }); }
+function loadScript(src) { return new Promise((res, rej) => { if (document.querySelector(`script[data-src="${src}"]`)) return res(); const s = document.createElement('script'); s.src = src; s.dataset.src = src; s.onload = res; s.onerror = () => rej(new Error('Não foi possível carregar ' + src + '. Abra o app pelo endereço publicado (GitHub Pages) ao menos uma vez com internet.')); document.head.appendChild(s); }); }
+async function pdfToImage(f) {
+  await loadScript('lib/pdf.min.js');
+  const lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
+  const pdf = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+  let pg = 1;
+  if (pdf.numPages > 1) { const r = prompt(`O PDF tem ${pdf.numPages} páginas. Qual contém a planta baixa?`, '1'); if (r === null) return null; pg = Math.min(pdf.numPages, Math.max(1, parseInt(r) || 1)); }
+  const page = await pdf.getPage(pg), v1 = page.getViewport({ scale: 1 }), sc = Math.min(4, 2600 / Math.max(v1.width, v1.height)), vp = page.getViewport({ scale: sc });
+  const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  await page.render({ canvasContext: x, viewport: vp }).promise;
+  return { data: c.toDataURL('image/jpeg', 0.85), w: c.width, h: c.height };
+}
+async function importRef(f) {
+  const o = OB(), st = ST_();
+  try {
+    let im;
+    if (/\.dxf$/i.test(f.name)) return importDXF(f);
+    if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') { toast('Lendo PDF…'); im = await pdfToImage(f); }
+    else if (/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic)$/i.test(f.name)) im = await shrink(await fileToDataURL(f));
+    else if (/\.dxf$/i.test(f.name)) return importDXF(f);
+    else return toast('Formato não suportado. Use JPG, PNG, PDF ou DXF.');
+    if (!im) return toast('Não foi possível abrir o arquivo.');
+    const ok = await DB.set('studioRef_' + o.id, im.data);
+    if (!ok) return toast('Sem espaço para guardar a imagem neste aparelho.');
+    push();
+    const bb = bboxAll({ ...st, ref: null, dxf: null });
+    const largura = bb ? Math.max(8, bb[2] - bb[0]) : 15;
+    st.ref = { nome: f.name, w: im.w, h: im.h, escala: largura / im.w, x: bb ? bb[0] : 0, y: bb ? bb[1] : 0, rot: 0, calibrada: false };
+    st.cfg.mostraRef = true; st.cfg.snap = false; E.refImg = null; E.refKey = null; await loadRefImg();
+    setTool('cal'); fit(); commit('referência importada (' + f.name + ')');
+    toast('Imagem carregada. Calibre a escala tocando nas duas pontas de uma cota conhecida. (Atração à grade desligada para seguir a imagem.)');
+  } catch (e) { toast('Erro ao importar: ' + (e.message || e)); }
+}
+/* ---------- DXF (linhas, polilinhas, arcos) como camada de referência vetorial ---------- */
+function parseDXF(txt) {
+  const L = txt.split(/\r?\n/), pairs = [];
+  for (let i = 0; i + 1 < L.length; i += 2) pairs.push([parseInt(L[i].trim()), L[i + 1].trim()]);
+  let ins = 0; for (let i = 0; i < pairs.length - 1; i++) if (pairs[i][1] === '$INSUNITS') { ins = parseInt(pairs[i + 1][1]); break; }
+  const segs = [], layers = {}; let inEnt = false, i = 0;
+  const lay = n => { if (!(n in layers)) layers[n] = Object.keys(layers).length; return layers[n]; };
+  while (i < pairs.length) {
+    const [c, v] = pairs[i];
+    if (c === 2 && v === 'ENTITIES') inEnt = true; else if (c === 0 && v === 'ENDSEC') inEnt = false;
+    if (inEnt && c === 0 && ['LINE', 'LWPOLYLINE', 'ARC', 'CIRCLE', 'POLYLINE'].includes(v)) {
+      const ty = v; i++; const g = []; while (i < pairs.length && pairs[i][0] !== 0) { g.push(pairs[i]); i++; }
+      const get = k => { const f = g.find(p => p[0] === k); return f ? parseFloat(f[1]) : 0; }, ly = lay((g.find(p => p[0] === 8) || [0, '0'])[1]);
+      if (ty === 'LINE') segs.push([get(10), get(20), get(11), get(21), ly]);
+      else if (ty === 'LWPOLYLINE') { const xs = g.filter(p => p[0] === 10).map(p => +p[1]), ys = g.filter(p => p[0] === 20).map(p => +p[1]); for (let k = 1; k < xs.length; k++) segs.push([xs[k - 1], ys[k - 1], xs[k], ys[k], ly]); if ((get(70) & 1) && xs.length > 2) segs.push([xs[xs.length - 1], ys[ys.length - 1], xs[0], ys[0], ly]); }
+      else if (ty === 'POLYLINE') { const pts = []; while (i < pairs.length && !(pairs[i][0] === 0 && pairs[i][1] === 'SEQEND')) { if (pairs[i][0] === 0 && pairs[i][1] === 'VERTEX') { i++; let x = 0, y = 0; while (i < pairs.length && pairs[i][0] !== 0) { if (pairs[i][0] === 10) x = +pairs[i][1]; if (pairs[i][0] === 20) y = +pairs[i][1]; i++; } pts.push([x, y]); } else i++; } for (let k = 1; k < pts.length; k++) segs.push([...pts[k - 1], ...pts[k], ly]); if (get(70) & 1 && pts.length > 2) segs.push([...pts[pts.length - 1], ...pts[0], ly]); }
+      else { const cx = get(10), cy = get(20), r = get(40); let a0 = ty === 'ARC' ? get(50) : 0, a1 = ty === 'ARC' ? get(51) : 360; if (a1 < a0) a1 += 360; const n = Math.max(4, Math.ceil((a1 - a0) / 10)); for (let k = 0; k < n; k++) { const t0 = (a0 + (a1 - a0) * k / n) * Math.PI / 180, t1 = (a0 + (a1 - a0) * (k + 1) / n) * Math.PI / 180; segs.push([cx + r * Math.cos(t0), cy + r * Math.sin(t0), cx + r * Math.cos(t1), cy + r * Math.sin(t1), ly]); } }
+      if (segs.length > 40000) break;
+      continue;
+    }
+    i++;
+  }
+  return { segs, layers: Object.keys(layers), ins };
+}
+async function importDXF(f) {
+  const st = ST_();
+  try {
+    const d = parseDXF(await f.text());
+    if (!d.segs.length) return toast('Nenhuma linha encontrada no DXF (blocos/INSERT não são expandidos).');
+    const fac = { 1: 0.0254, 4: 0.001, 5: 0.01, 6: 1 }[d.ins] || null;
+    let unit = fac;
+    if (!unit) { const r = prompt('Unidade do desenho DXF (mm, cm ou m)?', 'cm'); if (r === null) return; unit = { mm: 0.001, cm: 0.01, m: 1 }[r.trim().toLowerCase()] || 0.01; }
+    const xs = d.segs.flatMap(s => [s[0], s[2]]), ys = d.segs.flatMap(s => [s[1], s[3]]);
+    const minx = Math.min(...xs), maxy = Math.max(...ys);
+    const segs = d.segs.map(s => [stR((s[0] - minx) * unit), stR((maxy - s[1]) * unit), stR((s[2] - minx) * unit), stR((maxy - s[3]) * unit), s[4]]);
+    const bx = segs.flatMap(s => [s[0], s[2]]), by = segs.flatMap(s => [s[1], s[3]]);
+    push(); st.dxf = { nome: f.name, segs, layers: d.layers.map(n => ({ n, on: true })), bb: [Math.min(...bx), Math.min(...by), Math.max(...bx), Math.max(...by)], unit };
+    st.cfg.mostraDxf = true; fit(); commit('DXF importado (' + f.name + ')');
+    toast(`DXF importado: ${segs.length} linhas em ${d.layers.length} camada(s). Use as linhas como guia — os pontos atraem o cursor.`);
+  } catch (e) { toast('Erro ao ler o DXF: ' + e.message); }
+}
+
+/* ---------- Snap e alinhamento ---------- */
+function snapPoint(raw, from) {
+  const st = ST_(), c = cam(), tol = 12 / c.z; E.guides = [];
+  let best = null, bd = tol;
+  const tryP = (p, kind) => { const d = dist(p, raw); if (d < bd) { bd = d; best = { p: [p[0], p[1]], kind }; } };
+  st.paredes.forEach(w => { tryP(w.a, 'extremidade'); tryP(w.b, 'extremidade'); tryP(mul2(add2(w.a, w.b), 0.5), 'ponto médio'); });
+  E.cur.forEach(p => tryP(p, 'extremidade'));
+  st.cotas.forEach(k => { tryP(k.a, 'ponto'); tryP(k.b, 'ponto'); });
+  if (st.dxf && st.cfg.mostraDxf) { const on = st.dxf.layers; for (const s of st.dxf.segs) { if (!on[s[4]] || !on[s[4]].on) continue; if (Math.abs(s[0] - raw[0]) < tol && Math.abs(s[1] - raw[1]) < tol) tryP([s[0], s[1]], 'DXF'); if (Math.abs(s[2] - raw[0]) < tol && Math.abs(s[3] - raw[1]) < tol) tryP([s[2], s[3]], 'DXF'); } }
+  if (best) return best;
+  let p = [raw[0], raw[1]], kind = '';
+  if (from && st.cfg.orto) {
+    const d = sub2(raw, from), a = Math.atan2(d[1], d[0]), step = Math.PI / 12, sa = Math.round(a / step) * step;
+    if (Math.abs(a - sa) < 0.06) { const L = Math.hypot(d[0], d[1]); p = add2(from, [Math.cos(sa) * L, Math.sin(sa) * L]); kind = Math.round(sa / step) % 6 === 0 ? 'ortogonal' : (Math.round(sa * 180 / Math.PI) % 360 + 360) % 360 + '°'; }
+  }
+  /* alinhamento com extremidades existentes */
+  const verts = []; st.paredes.forEach(w => verts.push(w.a, w.b)); E.cur.slice(0, -1).forEach(v => verts.push(v));
+  let ax = null, ay = null;
+  for (const v of verts) { if (Math.abs(v[0] - p[0]) < tol * 0.7 && (!ax || Math.abs(v[0] - p[0]) < Math.abs(ax[0] - p[0]))) ax = v; if (Math.abs(v[1] - p[1]) < tol * 0.7 && (!ay || Math.abs(v[1] - p[1]) < Math.abs(ay[1] - p[1]))) ay = v; }
+  if (ax && !(kind && from && Math.abs(from[0] - p[0]) > EPS && Math.abs(from[1] - p[1]) < EPS)) { p[0] = ax[0]; E.guides.push([ax, p]); kind = kind || 'alinhado'; }
+  if (ay && !(kind && from && Math.abs(from[1] - p[1]) > EPS && Math.abs(from[0] - p[0]) < EPS)) { p[1] = ay[1]; E.guides.push([ay, p]); kind = kind || 'alinhado'; }
+  if (!kind && st.cfg.snap && st.cfg.grade > 0) { const g = st.cfg.grade; p = [Math.round(p[0] / g) * g, Math.round(p[1] / g) * g]; kind = 'grade'; }
+  /* sobre o eixo de uma parede (ponto em T) */
+  if (!E.guides.length) { let bw = null, bdw = tol * 0.8; st.paredes.forEach(w => { const pr = projSeg(raw, w.a, w.b); if (pr.d < bdw) { bdw = pr.d; bw = pr.q; } }); if (bw) return { p: bw, kind: 'sobre a parede' }; }
+  return { p: [stR(p[0]), stR(p[1])], kind };
+}
+
+/* ---------- Seleção / hit test ---------- */
+function hit(raw) {
+  const st = ST_(), tol = 10 / cam().z;
+  for (const v of st.vaos) { const w = st.paredes.find(x => x.id === v.paredeId); if (!w) continue; const d = wDir(w), a = add2(w.a, mul2(d, v.pos)), b = add2(a, mul2(d, v.larg)); if (projSeg(raw, a, b).d < Math.max(tol, w.esp / 2 + 0.02)) return { k: 'vao', id: v.id }; }
+  for (const w of st.paredes) if (projSeg(raw, w.a, w.b).d < Math.max(tol, w.esp / 2)) return { k: 'parede', id: w.id };
+  for (const k of st.cotas) { const g = cotaGeom(k); if (projSeg(raw, g.p1, g.p2).d < tol) return { k: 'cota', id: k.id }; }
+  for (const a of st.ambientes) if (inPoly(raw, a.pts)) return { k: 'amb', id: a.id };
+  return null;
+}
+function cotaGeom(k) { const d = sub2(k.b, k.a), L = Math.hypot(...d) || 1, n = [-d[1] / L, d[0] / L], o = stN(k.off); return { p1: add2(k.a, mul2(n, o)), p2: add2(k.b, mul2(n, o)), n, L }; }
+
+/* ---------- Desenho ---------- */
+function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function draw() {
+  const cv = E.cv; if (!cv || !document.body.contains(cv)) return;
+  const st = ST_(), x = E.ctx, c = cam(), dpr = E.dpr;
+  x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, E.W, E.H);
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const col = { bg: css('--figbg'), g1: dark ? 'rgba(160,180,205,.08)' : 'rgba(16,27,45,.06)', g2: dark ? 'rgba(160,180,205,.17)' : 'rgba(16,27,45,.13)', wall: dark ? '#c9d3e0' : '#2b3a52', wallF: dark ? '#55657d' : '#9aa6b6', tx: css('--tx'), tx2: css('--tx2'), amb: '#F5A623', sel: '#F5A623', dim: css('--dim') || '#4a5a70', door: dark ? '#e6b36a' : '#8a5a1a', win: '#3B9AD9' };
+  x.fillStyle = col.bg; x.fillRect(0, 0, E.W, E.H);
+  const W = p => toS(p);
+  /* referência */
+  if (st.ref && st.cfg.mostraRef && E.refImg) {
+    const r = st.ref; x.save(); x.globalAlpha = st.cfg.opRef; const o0 = W([r.x, r.y]); x.translate(o0[0], o0[1]); x.rotate(r.rot || 0); x.scale(r.escala * c.z, r.escala * c.z); x.drawImage(E.refImg, 0, 0); x.restore();
+  }
+  /* grade */
+  if (st.cfg.gradeVis) {
+    const tl = toW(0, 0), br = toW(E.W, E.H);
+    const lines = (step, color) => { if (step * c.z < 7) return; x.beginPath(); for (let gx = Math.floor(tl[0] / step) * step; gx <= br[0]; gx += step) { const s = W([gx, 0])[0]; x.moveTo(Math.round(s) + .5, 0); x.lineTo(Math.round(s) + .5, E.H); } for (let gy = Math.floor(tl[1] / step) * step; gy <= br[1]; gy += step) { const s = W([0, gy])[1]; x.moveTo(0, Math.round(s) + .5); x.lineTo(E.W, Math.round(s) + .5); } x.strokeStyle = color; x.lineWidth = 1; x.stroke(); };
+    lines(st.cfg.grade || 0.1, col.g1); lines(1, col.g2);
+  }
+  /* DXF */
+  if (st.dxf && st.cfg.mostraDxf) { x.beginPath(); const on = st.dxf.layers; for (const s of st.dxf.segs) { if (!on[s[4]] || !on[s[4]].on) continue; const a = W([s[0], s[1]]), b = W([s[2], s[3]]); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); } x.strokeStyle = dark ? 'rgba(120,190,255,.55)' : 'rgba(30,90,170,.55)'; x.lineWidth = 1; x.stroke(); }
+  /* ambientes */
+  for (const a of st.ambientes) {
+    x.beginPath(); a.pts.forEach((p, i) => { const s = W(p); i ? x.lineTo(s[0], s[1]) : x.moveTo(s[0], s[1]); }); x.closePath();
+    const on = E.sel && E.sel.k === 'amb' && E.sel.id === a.id;
+    x.fillStyle = on ? 'rgba(245,166,35,.22)' : (a.oculto ? 'rgba(128,128,128,.04)' : 'rgba(245,166,35,.08)'); x.fill();
+  }
+  /* paredes */
+  const ext = juntas(st);
+  for (const w of st.paredes) {
+    const [e0, e1] = ext[w.id] || [0, 0], poly = wallPoly(w, e0, e1).map(W), on = E.sel && E.sel.k === 'parede' && E.sel.id === w.id;
+    x.beginPath(); poly.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath();
+    x.globalAlpha = w.oculto ? 0.25 : 1; x.fillStyle = w.tipo === 'interna' ? col.wallF : col.wall; x.fill();
+    if (on) { x.strokeStyle = col.sel; x.lineWidth = 3; x.stroke(); }
+    x.globalAlpha = 1;
+  }
+  /* vãos */
+  for (const v of st.vaos) {
+    const w = st.paredes.find(z => z.id === v.paredeId); if (!w) continue;
+    const d = wDir(w), n = wNor(w), h = w.esp / 2 + 0.01, a = add2(w.a, mul2(d, v.pos)), b = add2(a, mul2(d, v.larg));
+    const P = [add2(a, mul2(n, h)), add2(b, mul2(n, h)), sub2(b, mul2(n, h)), sub2(a, mul2(n, h))].map(W);
+    x.beginPath(); P.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fillStyle = col.bg; x.fill();
+    const on = E.sel && E.sel.k === 'vao' && E.sel.id === v.id;
+    x.globalAlpha = v.oculto ? 0.3 : 1;
+    if (v.tipo === 'porta') {
+      const sgn = v.lado === 'dir' ? -1 : 1, hinge = v.abre === 'fim' ? b : a, other = v.abre === 'fim' ? a : b;
+      const leafEnd = add2(hinge, mul2(n, sgn * v.larg)), H = W(hinge), Lf = W(leafEnd), O = W(other);
+      x.strokeStyle = on ? col.sel : col.door; x.lineWidth = on ? 3 : 2; x.beginPath(); x.moveTo(H[0], H[1]); x.lineTo(Lf[0], Lf[1]); x.stroke();
+      x.lineWidth = 1; x.setLineDash([4, 3]); x.beginPath(); const a0 = Math.atan2(Lf[1] - H[1], Lf[0] - H[0]), a1 = Math.atan2(O[1] - H[1], O[0] - H[0]); let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; x.arc(H[0], H[1], v.larg * c.z, a0, a0 + da, da < 0); x.stroke(); x.setLineDash([]);
+    } else {
+      x.strokeStyle = on ? col.sel : col.win; x.lineWidth = on ? 3 : 1.6;
+      for (const k of [-1, 0, 1]) { const p1 = W(add2(a, mul2(n, k * w.esp / 3))), p2 = W(add2(b, mul2(n, k * w.esp / 3))); x.beginPath(); x.moveTo(p1[0], p1[1]); x.lineTo(p2[0], p2[1]); x.stroke(); }
+      [a, b].forEach(p => { const p1 = W(add2(p, mul2(n, h))), p2 = W(sub2(p, mul2(n, h))); x.beginPath(); x.moveTo(p1[0], p1[1]); x.lineTo(p2[0], p2[1]); x.stroke(); });
+    }
+    x.globalAlpha = 1;
+    if (c.z > 25) labelN(x, v.nome + ' ' + stNum(v.larg, 2), mul2(add2(a, b), 0.5), mul2(n, -1), w.esp / 2, col, on);
+  }
+  /* rótulos dos ambientes */
+  for (const a of st.ambientes) { const cpt = W(centroid(a.pts)); x.textAlign = 'center'; x.fillStyle = col.tx; x.font = '600 13px system-ui,sans-serif'; x.fillText(a.nome, cpt[0], cpt[1] - 2); x.font = '12px system-ui,sans-serif'; x.fillStyle = col.tx2; x.fillText(stNum(Math.abs(polyArea(a.pts)), 2) + ' m²', cpt[0], cpt[1] + 14); }
+  /* cotas automáticas das paredes */
+  if (st.cfg.cotasAuto && c.z > 14) for (const w of st.paredes) { const L = wLen(w); if (L * c.z < 46) continue; const n = wNor(w), m = mul2(add2(w.a, w.b), 0.5); labelN(x, stNum(L, 2), m, n, w.esp / 2, col, false, true); }
+  /* cotas */
+  for (const k of st.cotas) drawCota(x, k, col, E.sel && E.sel.k === 'cota' && E.sel.id === k.id);
+  /* sugestões da IA */
+  if (st.sug) { x.setLineDash([6, 4]); x.strokeStyle = '#8b5cf6'; x.lineWidth = 3; st.sug.paredes.forEach(w => { const a = W(w.a), b = W(w.b); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); }); x.setLineDash([]); }
+  /* nós das paredes selecionadas */
+  if (E.sel && E.sel.k === 'parede') { const w = st.paredes.find(z => z.id === E.sel.id); if (w) [w.a, w.b].forEach(p => { const s = W(p); x.beginPath(); x.arc(s[0], s[1], 7, 0, 7); x.fillStyle = col.sel; x.fill(); x.strokeStyle = col.bg; x.lineWidth = 2; x.stroke(); }); }
+  /* guias de alinhamento */
+  x.setLineDash([3, 4]); x.strokeStyle = 'rgba(245,166,35,.8)'; x.lineWidth = 1; E.guides.forEach(([a, b]) => { const p = W(a), q = W(b); x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); x.stroke(); }); x.setLineDash([]);
+  /* em desenho */
+  const t = E.tool, m = E.mouse;
+  if (t === 'parede' && E.cur.length) {
+    const pts = m ? [...E.cur, m] : E.cur; x.globalAlpha = 0.55;
+    for (let i = 1; i < pts.length; i++) { const w = { a: pts[i - 1], b: pts[i], esp: st.cfg.esp }; if (wLen(w) < EPS) continue; const pl = wallPoly(w).map(W); x.beginPath(); pl.forEach((p, k) => k ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fillStyle = col.amb; x.fill(); }
+    x.globalAlpha = 1;
+    if (m) { const a = E.cur[E.cur.length - 1], L = dist(a, m), ang = (Math.atan2(-(m[1] - a[1]), m[0] - a[0]) * 180 / Math.PI + 360) % 360; label(x, `${stNum(L, 2)} m · ${stNum(ang, 0)}°`, add2(W(mul2(add2(a, m), 0.5)), [0, -18]), col, true); }
+  }
+  if ((t === 'cota' || t === 'medir' || t === 'cal') && (E.cota || E.cal.length || E.measure)) {
+    const pts = t === 'cal' ? E.cal : (E.cota ? E.cota.pts : (E.measure || []));
+    if (t === 'cota' && E.cota && E.cota.pts.length === 2 && m) { const k = { a: E.cota.pts[0], b: E.cota.pts[1], off: offFor(E.cota.pts[0], E.cota.pts[1], m) }; drawCota(x, k, col, true); }
+    else if (pts.length) { const q = pts.length === 1 && m ? [pts[0], m] : pts; if (q.length === 2) { const a = W(q[0]), b = W(q[1]); x.strokeStyle = t === 'cal' ? '#ef4444' : col.sel; x.lineWidth = 2; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); x.setLineDash([]); label(x, (t === 'cal' ? (st.ref ? stNum(dist(q[0], q[1]), 3) + ' m (atual)' : '') : stNum(dist(q[0], q[1]), 3) + ' m'), add2(mul2(add2(a, b), 0.5), [0, -16]), col, true); } }
+  }
+  /* cursor e snap */
+  if (m && !['sel', 'mao'].includes(t)) { const s = W(m); x.strokeStyle = col.sel; x.lineWidth = 1.5; x.beginPath(); x.arc(s[0], s[1], E.snap && E.snap.kind && E.snap.kind !== 'grade' ? 7 : 4, 0, 7); x.stroke(); if (E.snap && E.snap.kind && E.snap.kind !== 'grade') { x.font = '11px system-ui'; x.fillStyle = col.sel; x.textAlign = 'left'; x.fillText(E.snap.kind, s[0] + 10, s[1] - 9); } }
+  status();
+}
+function offFor(a, b, m) { const d = sub2(b, a), L = Math.hypot(...d) || 1, n = [-d[1] / L, d[0] / L]; return stR((m[0] - a[0]) * n[0] + (m[1] - a[1]) * n[1], 3); }
+function drawCota(x, k, col, on) {
+  const g = cotaGeom(k), p1 = toS(g.p1), p2 = toS(g.p2), a = toS(k.a), b = toS(k.b);
+  x.strokeStyle = on ? col.sel : col.dim; x.lineWidth = on ? 2 : 1;
+  x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(p1[0], p1[1]); x.moveTo(b[0], b[1]); x.lineTo(p2[0], p2[1]); x.moveTo(p1[0], p1[1]); x.lineTo(p2[0], p2[1]); x.stroke();
+  const tick = (p) => { x.beginPath(); x.moveTo(p[0] - 5, p[1] + 5); x.lineTo(p[0] + 5, p[1] - 5); x.stroke(); }; tick(p1); tick(p2);
+  label(x, stNum(dist(k.a, k.b), 2), mul2(add2(p1, p2), 0.5), col, on);
+}
+function labelN(x, t, wp, n, extra, col, on, faint) { x.font = (on ? '600 ' : '') + '12px system-ui,sans-serif'; const tw = x.measureText(t).width + 10, s = toS(wp), k = extra * cam().z + 6 + Math.abs(n[0]) * tw / 2 + Math.abs(n[1]) * 9; label(x, t, [s[0] + n[0] * k, s[1] + n[1] * k], col, on, faint); }
+function label(x, t, p, col, on, faint) { x.font = (on ? '600 ' : '') + '12px system-ui,sans-serif'; const w = x.measureText(t).width + 10; x.globalAlpha = faint ? 0.85 : 0.95; x.fillStyle = css('--card'); x.fillRect(p[0] - w / 2, p[1] - 9, w, 18); x.globalAlpha = 1; x.fillStyle = on ? '#c47d00' : (faint ? col.tx2 : col.tx); if (on && document.documentElement.dataset.theme === 'dark') x.fillStyle = '#F5A623'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, p[0], p[1]); x.textBaseline = 'alphabetic'; }
+function status() { const el = document.getElementById('stStatus'); if (!el) return; const st = ST_(), r = resumo(st), m = E.mouse; el.innerHTML = `<span>Paredes <b>${stNum(r.L, 2)} m</b></span><span>Portas <b>${r.portas}</b></span><span>Janelas <b>${r.janelas}</b></span><span>Ambientes <b>${stNum(r.area, 2)} m²</b></span>${m ? `<span>x <b>${stNum(m[0], 2)}</b> y <b>${stNum(m[1], 2)}</b></span>` : ''}<span>Zoom <b>${stNum(cam().z, 0)} px/m</b></span>`; }
+
+/* ---------- Interação ---------- */
+function setTool(t) {
+  if (E.tool === 'parede' && t !== 'parede') finishWall();
+  E.tool = t; E.cur = []; E.cota = null; E.cal = []; E.guides = [];
+  if (t !== 'medir') E.measure = null;
+  document.querySelectorAll('[data-a="stTool"]').forEach(b => b.classList.toggle('on', b.dataset.v === t));
+  const h = document.getElementById('stMsg'); if (h) h.textContent = (TOOLS.find(x => x[0] === t) || [, , , t === 'cal' ? 'Calibração: toque nas duas pontas de uma cota conhecida da imagem e informe a medida real.' : t === 'refmove' ? 'Arraste para posicionar a imagem de referência.' : ''])[3];
+  lenBox(); draw();
+}
+function lenBox() { const b = document.getElementById('stLen'); if (b) b.classList.toggle('on', E.tool === 'parede' && E.cur.length > 0); const f = document.getElementById('stFin'); if (f) f.style.display = E.tool === 'parede' && E.cur.length > 1 ? '' : 'none'; }
+function evPt(e) { const r = E.cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function onDown(e) {
+  E.cv.setPointerCapture(e.pointerId); E.pointers.set(e.pointerId, evPt(e));
+  if (E.pointers.size === 2) { const [p, q] = [...E.pointers.values()]; E.pinch = { d: dist(p, q), m: mul2(add2(p, q), .5), c: { ...cam() } }; E.drag = null; return; }
+  const s = evPt(e), raw = toW(...s);
+  E.down = { s, t: Date.now(), raw, moved: false };
+  if (E.tool === 'mao' || e.button === 1 || e.button === 2) { E.drag = { k: 'pan', s, c: { ...cam() } }; return; }
+  if (E.tool === 'refmove' && ST_().ref) { push(); E.drag = { k: 'ref', s, r: { x: ST_().ref.x, y: ST_().ref.y } }; return; }
+  if (E.tool === 'sel') {
+    const st = ST_(), tol = 12 / cam().z;
+    if (E.sel && E.sel.k === 'parede') { const w = st.paredes.find(z => z.id === E.sel.id); if (w) for (const end of ['a', 'b']) if (dist(w[end], raw) < tol) { push(); const p0 = w[end].slice(); E.drag = { k: 'node', p0, ws: st.paredes.flatMap(z => ['a', 'b'].filter(q => same(z[q], p0)).map(q => [z, q])) }; return; } }
+    const h = hit(raw); E.sel = h; panel();
+    if (h && h.k === 'vao') { push(); const v = st.vaos.find(z => z.id === h.id), w = st.paredes.find(z => z.id === v.paredeId); E.drag = { k: 'vao', v, w, off: projSeg(raw, w.a, w.b).t * wLen(w) - v.pos }; }
+    else if (h && h.k === 'parede') { push(); const w = st.paredes.find(z => z.id === h.id); const a0 = w.a.slice(), b0 = w.b.slice(); E.drag = { k: 'wall', w, raw, a0, b0, links: st.paredes.flatMap(z => z === w ? [] : ['a', 'b'].filter(q => same(z[q], a0) || same(z[q], b0)).map(q => [z, q, same(z[q], a0) ? 'a' : 'b'])) }; }
+    else if (!h) E.drag = { k: 'pan', s, c: { ...cam() } };
+    draw(); return;
+  }
+}
+function onMove(e) {
+  if (E.pointers.has(e.pointerId)) E.pointers.set(e.pointerId, evPt(e));
+  if (E.pinch && E.pointers.size === 2) { const [p, q] = [...E.pointers.values()], d = dist(p, q), m = mul2(add2(p, q), .5), c = cam(), P = E.pinch; const f = d / P.d; c.z = Math.max(2, Math.min(600, P.c.z * f)); c.ox = m[0] - (P.m[0] - P.c.ox) * c.z / P.c.z; c.oy = m[1] - (P.m[1] - P.c.oy) * c.z / P.c.z; draw(); return; }
+  const s = evPt(e), raw = toW(...s);
+  if (E.down && dist(s, E.down.s) > 6) E.down.moved = true;
+  const D = E.drag;
+  if (D) {
+    if (D.k === 'pan') { const c = cam(); c.ox = D.c.ox + s[0] - D.s[0]; c.oy = D.c.oy + s[1] - D.s[1]; draw(); return; }
+    if (!E.down || !E.down.moved) return;
+    if (D.k === 'ref') { const r = ST_().ref, d = mul2(sub2(s, D.s), 1 / cam().z); r.x = D.r.x + d[0]; r.y = D.r.y + d[1]; draw(); return; }
+    if (D.k === 'node') { const sp = snapPoint(raw, null); E.snap = sp; D.ws.forEach(([z, q]) => { z[q] = sp.p.slice(); }); D.moved = true; draw(); return; }
+    if (D.k === 'vao') { D.v.pos = stR(projSeg(raw, D.w.a, D.w.b).t * wLen(D.w) - D.off, 3); D.v.pos = Math.max(0, Math.min(wLen(D.w) - D.v.larg, D.v.pos)); D.moved = true; draw(); return; }
+    if (D.k === 'wall') { let d = sub2(raw, D.raw); const st = ST_(); if (st.cfg.snap && st.cfg.grade) d = [Math.round(d[0] / st.cfg.grade) * st.cfg.grade, Math.round(d[1] / st.cfg.grade) * st.cfg.grade]; D.w.a = add2(D.a0, d); D.w.b = add2(D.b0, d); D.links.forEach(([z, q, which]) => z[q] = add2(which === 'a' ? D.a0 : D.b0, d)); D.moved = true; draw(); return; }
+  }
+  if (['parede', 'porta', 'janela', 'cota', 'medir', 'cal', 'amb'].includes(E.tool)) {
+    const from = E.tool === 'parede' ? E.cur[E.cur.length - 1] : (E.tool === 'cota' && E.cota && E.cota.pts.length === 1 ? E.cota.pts[0] : (E.tool === 'medir' && E.measure && E.measure.length === 1 ? E.measure[0] : null));
+    E.snap = E.tool === 'cal' ? { p: raw, kind: '' } : snapPoint(raw, from); E.mouse = E.snap.p;
+  } else E.mouse = raw;
+  draw();
+}
+function onUp(e) {
+  E.pointers.delete(e.pointerId);
+  if (E.pinch) { if (E.pointers.size < 2) { E.pinch = null; save(); } E.down = null; return; }
+  const D = E.drag; E.drag = null;
+  if (D) {
+    if (D.k === 'pan') { save(); if (E.down && !E.down.moved && E.tool === 'sel') { } E.down = null; return; }
+    if (D.k === 'ref') { commit(); E.down = null; return; }
+    if (D.moved) { if (D.k === 'vao') { const m = validaVao(ST_(), D.v); if (m) toast(m); } commit(); } else E.undo.pop();
+    E.down = null; return;
+  }
+  if (!E.down) return;
+  const moved = E.down.moved, s = evPt(e); E.down = null;
+  if (moved && E.tool !== 'parede') return;
+  const now = Date.now(), dbl = now - E.lastTap < 320; E.lastTap = now;
+  const raw = toW(...s), from = E.tool === 'parede' ? E.cur[E.cur.length - 1] : null;
+  const sp = E.tool === 'cal' ? { p: raw } : snapPoint(raw, from), p = sp.p;
+  const st = ST_();
+  switch (E.tool) {
+    case 'parede':
+      if (dbl && E.cur.length >= 2) { finishWall(); return; }
+      if (E.cur.length && dist(E.cur[E.cur.length - 1], p) < 0.005) return;
+      E.cur.push(p);
+      if (E.cur.length >= 2) { addWall(E.cur[E.cur.length - 2], p); if (E.cur.length > 2 && same(p, E.cur[0])) { finishWall(); return; } }
+      lenBox(); draw(); break;
+    case 'porta': case 'janela': insertVao(E.tool, raw); break;
+    case 'amb': addAmbiente(raw); break;
+    case 'cota':
+      if (!E.cota) E.cota = { pts: [p] };
+      else if (E.cota.pts.length === 1) { if (dist(E.cota.pts[0], p) < 0.01) return; E.cota.pts.push(p); }
+      else { push(); st.cotas.push({ id: sid('c'), a: E.cota.pts[0], b: E.cota.pts[1], off: offFor(E.cota.pts[0], E.cota.pts[1], raw) }); E.cota = null; commit('cota adicionada'); }
+      draw(); break;
+    case 'medir': if (!E.measure || E.measure.length === 2) E.measure = [p]; else E.measure.push(p); draw(); panel(); break;
+    case 'cal':
+      E.cal.push(p);
+      if (E.cal.length === 2) {
+        const [a, b] = E.cal, cur = dist(a, b); E.cal = []; draw();
+        if (!st.ref || cur < EPS) { toast('Carregue uma imagem de referência antes de calibrar.'); return; }
+        const r = prompt(`Medida real entre os dois pontos (m)?\nAtualmente: ${stNum(cur, 3)} m`, ''); const L = parseNum(r);
+        if (!(L > 0)) { toast('Calibração cancelada.'); return; }
+        push(); const f = L / cur, R = st.ref; R.escala *= f; R.x = a[0] + (R.x - a[0]) * f; R.y = a[1] + (R.y - a[1]) * f; R.calibrada = true; R.cal = { L };
+        fit(); setTool('medir'); commit(`escala da referência calibrada por ${stNum(L, 2)} m`); toast('Escala calibrada. Confira medindo outra cota conhecida.');
+      } else draw();
+      break;
+  }
+}
+function addWall(a, b) {
+  const st = ST_(); if (dist(a, b) < 0.01) return;
+  push();
+  st.paredes.push({ id: sid('w'), nome: proxNome(st, 'P'), a: a.slice(), b: b.slice(), esp: st.cfg.esp, alt: st.cfg.alt, tipo: 'externa', mat: st.cfg.mat, cor: null, oculto: false });
+  /* parede iniciando/terminando no meio de outra: divide a outra para manter o nó (junta em T) */
+  [a, b].forEach(p => splitAt(st, p));
+  commit();
+}
+function splitAt(st, p) {
+  for (const w of [...st.paredes]) {
+    if (same(w.a, p) || same(w.b, p)) continue;
+    const pr = projSeg(p, w.a, w.b); if (pr.d > 0.003 || pr.t < 0.001 || pr.t > 0.999) continue;
+    const L = wLen(w), cut = pr.t * L, w2 = { ...JSON.parse(JSON.stringify(w)), id: sid('w'), nome: proxNome(st, 'P'), a: p.slice(), b: w.b.slice() }; w.b = p.slice();
+    st.paredes.splice(st.paredes.indexOf(w) + 1, 0, w2);
+    st.vaos.filter(v => v.paredeId === w.id && v.pos >= cut - 1e-6).forEach(v => { v.paredeId = w2.id; v.pos = stR(v.pos - cut, 4); });
+    st.vaos.filter(v => v.paredeId === w.id && v.pos + v.larg > cut + 1e-6).forEach(v => { v.pos = Math.max(0, cut - v.larg); });
+  }
+}
+function finishWall() { E.cur = []; E.mouse = null; lenBox(); draw(); }
+function typedLen(v) {
+  const L = parseNum(v); if (!(L > 0) || !E.cur.length) return;
+  const a = E.cur[E.cur.length - 1]; let d = E.mouse ? sub2(E.mouse, a) : [1, 0]; if (Math.hypot(...d) < EPS) d = [1, 0];
+  const u = mul2(d, 1 / Math.hypot(...d)), p = [stR(a[0] + u[0] * L), stR(a[1] + u[1] * L)];
+  E.cur.push(p); addWall(a, p); lenBox(); const i = document.getElementById('stLenIn'); if (i) { i.value = ''; i.focus(); }
+}
+function insertVao(tipo, raw) {
+  const st = ST_(); let best = null, bd = 0.6;
+  st.paredes.forEach(w => { const pr = projSeg(raw, w.a, w.b); if (pr.d < bd) { bd = pr.d; best = { w, t: pr.t }; } });
+  if (!best) return toast('Toque sobre uma parede.');
+  const w = best.w, L = wLen(w), larg = tipo === 'porta' ? 0.80 : 1.20, alt = tipo === 'porta' ? 2.10 : 1.00, peit = tipo === 'porta' ? 0 : 1.10;
+  if (L < larg + 0.02) return toast(`Parede curta demais para ${tipo === 'porta' ? 'a porta' : 'a janela'} de ${stNum(larg, 2)} m.`);
+  push();
+  const v = { id: sid('v'), paredeId: w.id, tipo, nome: proxNome(st, tipo === 'porta' ? 'PT' : 'J'), pos: stR(best.t * L - larg / 2, 3), larg, alt, peit, abre: 'inicio', lado: 'esq', oculto: false };
+  st.vaos.push(v); const m = validaVao(st, v); if (m) { st.vaos.pop(); E.undo.pop(); return toast(m); }
+  E.sel = { k: 'vao', id: v.id }; commit(`${v.nome} inserida em ${w.nome}`);
+}
+function addAmbiente(raw) {
+  const st = ST_(), fs = faces(st).filter(f => inPoly(raw, f));
+  if (!fs.length) return toast('Toque dentro de um espaço totalmente fechado por paredes.');
+  fs.sort((a, b) => Math.abs(polyArea(a)) - Math.abs(polyArea(b)));
+  const pts = fs[0].map(p => [stR(p[0]), stR(p[1])]);
+  if (st.ambientes.some(a => Math.abs(Math.abs(polyArea(a.pts)) - Math.abs(polyArea(pts))) < 1e-4 && inPoly(raw, a.pts))) return toast('Esse ambiente já foi identificado.');
+  const nome = prompt('Nome do ambiente:', 'Ambiente ' + (st.ambientes.length + 1)); if (nome === null) return;
+  push(); const a = { id: sid('a'), nome: nome || 'Ambiente', pts, piso: 'ceramico', oculto: false }; st.ambientes.push(a); E.sel = { k: 'amb', id: a.id }; commit('ambiente ' + a.nome);
+}
+function detectarAmbientes() {
+  const st = ST_(), fs = faces(st).map(f => ({ f, A: Math.abs(polyArea(f)) })).filter(x => x.A > 0.3);
+  if (!fs.length) return toast('Nenhum espaço fechado encontrado.');
+  const maxA = Math.max(...fs.map(x => x.A)); let n = 0; push();
+  fs.filter(x => x.A < maxA - 1e-6 || fs.length === 1).forEach(x => { const c = centroid(x.f); const inner = inPoly(c, x.f) ? c : x.f[0]; if (st.ambientes.some(a => inPoly(inner, a.pts))) return; st.ambientes.push({ id: sid('a'), nome: 'Ambiente ' + (st.ambientes.length + 1), pts: x.f.map(p => [stR(p[0]), stR(p[1])]), piso: 'ceramico', oculto: false }); n++; });
+  if (!n) { E.undo.pop(); return toast('Os ambientes já foram identificados.'); }
+  commit(n + ' ambiente(s) detectado(s)'); toast(`${n} ambiente(s) identificado(s). Renomeie no painel.`);
+}
+
+/* ---------- Painel de propriedades ---------- */
+const fN = (k, l, u, v, o = {}) => `<label class="fld"><span>${l}</span><div class="ib sm"><input data-sp="${k}" inputmode="decimal" value="${v == null ? '' : String(stR(v, 4)).replace('.', ',')}" ${o.dis ? 'disabled' : ''}>${u ? `<em>${u}</em>` : ''}</div></label>`;
+const fT = (k, l, v) => `<label class="fld"><span>${l}</span><div class="ib sm"><input data-sp="${k}" data-st="t" value="${esc(v ?? '')}"></div></label>`;
+const fS = (k, l, v, opts) => `<label class="fld"><span>${l}</span><div class="ib sm"><select data-sp="${k}" data-st="t">${opts.map(([a, b]) => `<option value="${a}"${a === v ? ' selected' : ''}>${b}</option>`).join('')}</select></div></label>`;
+const kv = rows => `<div class="st-kv">${rows.map(([a, b, h]) => `<span>${a}</span><b class="${h ? 'hl' : ''}">${b}</b>`).join('')}</div>`;
+function selHTML(st) {
+  const s = E.sel;
+  if (!s) return `<p class="muted small" style="margin:0">Nenhum elemento selecionado. Use <b>Selecionar</b> e toque em uma parede, porta, janela, ambiente ou cota.</p>`;
+  if (s.k === 'parede') {
+    const w = st.paredes.find(z => z.id === s.id); if (!w) return '';
+    const i = wallInfo(st, w), p = 'parede:' + w.id + ':';
+    return `<div class="ch" style="margin-bottom:8px"><h3>${esc(w.nome)}</h3><span class="tag">${w.tipo === 'interna' ? 'Interna' : 'Externa'}</span></div>
+    <div class="fg">${fT(p + 'nome', 'Identificação', w.nome)}${fS(p + 'tipo', 'Tipo', w.tipo, [['externa', 'Externa'], ['interna', 'Interna']])}
+    ${fN(p + 'comp', 'Comprimento', 'm', i.L)}${fN(p + 'esp', 'Espessura', 'm', w.esp)}${fN(p + 'alt', 'Altura', 'm', w.alt)}${fS(p + 'mat', 'Material (3D)', w.mat || 'tijolo', Object.entries(MATS2))}</div>
+    ${kv([['Área bruta', stNum(i.bruta, 2) + ' m²'], ['Área de aberturas', stNum(i.aberturas, 2) + ' m²'], ['Área líquida', stNum(i.liquida, 2) + ' m²', 1], ['Volume', stNum(i.vol, 3) + ' m³'], ['Vãos', i.nV]])}
+    <div class="bts" style="margin-top:12px"><button class="btn sm" data-a="stInv">Inverter sentido</button><button class="btn sm" data-a="stSplit">Dividir ao meio</button><button class="btn sm" data-a="stHide">${w.oculto ? 'Exibir' : 'Ocultar'}</button><button class="btn sm dg" data-a="stDel">${ic('trash')}Excluir</button></div>
+    <p class="muted small" style="margin:10px 0 0">Comprimento pelo eixo. Alterar o comprimento move a extremidade final e as paredes ligadas a ela.</p>`;
+  }
+  if (s.k === 'vao') {
+    const v = st.vaos.find(z => z.id === s.id); if (!v) return ''; const w = st.paredes.find(z => z.id === v.paredeId), p = 'vao:' + v.id + ':';
+    return `<div class="ch" style="margin-bottom:8px"><h3>${esc(v.nome)}</h3><span class="tag">${v.tipo === 'porta' ? 'Porta' : 'Janela'} em ${esc(w ? w.nome : '—')}</span></div>
+    <div class="fg">${fT(p + 'nome', 'Identificação', v.nome)}${fS(p + 'tipo', 'Tipo', v.tipo, [['porta', 'Porta'], ['janela', 'Janela']])}
+    ${fN(p + 'larg', 'Largura', 'm', v.larg)}${fN(p + 'alt', 'Altura', 'm', v.alt)}${fN(p + 'peit', 'Peitoril', 'm', v.peit)}${fN(p + 'pos', 'Distância do início', 'm', v.pos)}
+    ${v.tipo === 'porta' ? fS(p + 'abre', 'Dobradiça', v.abre || 'inicio', [['inicio', 'Lado do início'], ['fim', 'Lado do fim']]) + fS(p + 'lado', 'Abertura para', v.lado || 'esq', [['esq', 'Um lado'], ['dir', 'Outro lado']]) : ''}</div>
+    ${kv([['Área do vão', stNum(v.larg * v.alt, 2) + ' m²', 1], ['Parede', w ? stNum(wLen(w), 2) + ' m' : '—']])}
+    <div class="bts" style="margin-top:12px"><button class="btn sm" data-a="stHide">${v.oculto ? 'Exibir' : 'Ocultar'}</button><button class="btn sm dg" data-a="stDel">${ic('trash')}Excluir</button></div>`;
+  }
+  if (s.k === 'amb') {
+    const a = st.ambientes.find(z => z.id === s.id); if (!a) return ''; const p = 'amb:' + a.id + ':';
+    return `<div class="ch" style="margin-bottom:8px"><h3>${esc(a.nome)}</h3><span class="tag">Ambiente</span></div>
+    <div class="fg">${fT(p + 'nome', 'Nome', a.nome)}${fS(p + 'piso', 'Piso (3D)', a.piso || 'ceramico', Object.entries(PISOS))}</div>
+    ${kv([['Área (pelos eixos)', stNum(Math.abs(polyArea(a.pts)), 2) + ' m²', 1], ['Perímetro', stNum(polyPer(a.pts), 2) + ' m'], ['Vértices', a.pts.length]])}
+    <div class="bts" style="margin-top:12px"><button class="btn sm" data-a="stHide">${a.oculto ? 'Exibir' : 'Ocultar'}</button><button class="btn sm dg" data-a="stDel">${ic('trash')}Excluir</button></div>
+    <p class="muted small" style="margin:10px 0 0">Área medida pelos eixos das paredes. A área útil interna é menor (desconta meia espessura das paredes).</p>`;
+  }
+  if (s.k === 'cota') {
+    const k = st.cotas.find(z => z.id === s.id); if (!k) return '';
+    return `<div class="ch" style="margin-bottom:8px"><h3>Cota</h3></div>${kv([['Comprimento', stNum(dist(k.a, k.b), 3) + ' m', 1]])}<div class="fg" style="margin-top:8px">${fN('cota:' + k.id + ':off', 'Afastamento', 'm', k.off)}</div><div class="bts" style="margin-top:12px"><button class="btn sm dg" data-a="stDel">${ic('trash')}Excluir</button></div>`;
+  }
+  return '';
+}
+function listHTML(st) {
+  const it = [];
+  st.paredes.forEach(w => it.push([`parede`, w.id, w.nome, stNum(wLen(w), 2) + ' m', w.tipo === 'interna' ? '#9aa6b6' : '#2b3a52', w.oculto]));
+  st.vaos.forEach(v => it.push(['vao', v.id, v.nome, stNum(v.larg, 2) + '×' + stNum(v.alt, 2), v.tipo === 'porta' ? '#c58a3a' : '#3B9AD9', v.oculto]));
+  st.ambientes.forEach(a => it.push(['amb', a.id, a.nome, stNum(Math.abs(polyArea(a.pts)), 2) + ' m²', '#F5A623', a.oculto]));
+  if (!it.length) return '<p class="muted small" style="margin:6px 0 0">A planta está vazia. Escolha <b>Parede</b> e toque na área de desenho.</p>';
+  return `<div class="st-list">${it.map(([k, id, n, v, c, off]) => `<button class="st-li${E.sel && E.sel.id === id ? ' on' : ''}${off ? ' off' : ''}" data-a="stPick" data-k="${k}" data-id="${id}"><i style="background:${c}"></i>${esc(n)}<em>${v}</em></button>`).join('')}</div>`;
+}
+function refHTML(st) {
+  const r = st.ref, d = st.dxf;
+  return `<details class="st-d"${st.ref || st.dxf ? ' open' : ''}><summary>${icx('img')} Importar e referência</summary>
+  <p class="muted small">Fotografia de planta à mão, esboço, JPG/PNG, PDF ou DXF servem de <b>referência</b> para desenhar por cima. Calibre a escala por uma medida conhecida.</p>
+  <div class="bts"><label class="btn sm">${icx('img')}Imagem / foto<input type="file" accept="image/*" data-stup="ref" hidden></label><label class="btn sm">PDF<input type="file" accept="application/pdf,.pdf" data-stup="ref" hidden></label><label class="btn sm">DXF<input type="file" accept=".dxf" data-stup="ref" hidden></label><button class="btn sm" data-a="stCopiar">Copiar de outra obra</button></div>
+  ${r ? `<div class="st-kv"><span>Arquivo</span><b>${esc(r.nome)}</b><span>Escala</span><b>${r.calibrada ? stNum(r.escala * 1000, 3) + ' mm/px' : '<span style="color:var(--warn)">não calibrada</span>'}</b></div>
+  <label class="fld" style="margin-top:8px"><span>Opacidade</span><input class="st-range" type="range" min="0.1" max="1" step="0.05" data-sp="cfg:opRef" value="${st.cfg.opRef}"></label>
+  ${fN('ref:rot', 'Rotação da imagem', '°', (r.rot || 0) * 180 / Math.PI)}
+  <div class="bts" style="margin-top:8px"><button class="btn sm${E.tool === 'cal' ? ' pr' : ''}" data-a="stTool" data-v="cal">${icx('cal')}Calibrar escala</button><button class="btn sm${E.tool === 'refmove' ? ' pr' : ''}" data-a="stTool" data-v="refmove">${icx('move')}Posicionar</button><button class="btn sm" data-a="stRefVis">${st.cfg.mostraRef ? 'Ocultar' : 'Exibir'}</button><button class="btn sm dg" data-a="stRefDel">Remover</button></div>` : ''}
+  ${d ? `<div class="st-kv"><span>DXF</span><b>${esc(d.nome)}</b><span>Linhas</span><b>${d.segs.length}</b></div><div class="st-layers" style="margin-top:8px">${d.layers.map((l, i) => `<label><input type="checkbox" data-sp="dxfl:${i}" ${l.on ? 'checked' : ''}>${esc(l.n)}</label>`).join('')}</div><div class="bts" style="margin-top:8px"><button class="btn sm" data-a="stDxfVis">${st.cfg.mostraDxf ? 'Ocultar DXF' : 'Exibir DXF'}</button><button class="btn sm dg" data-a="stDxfDel">Remover DXF</button></div>` : ''}
+  </details>`;
+}
+function aiHTML(st) {
+  const cfg = (S.config.studioAI = S.config.studioAI || { endpoint: '' }), sg = st.sug;
+  return `<details class="st-d"${sg ? ' open' : ''}><summary>${icx('ai')} Obra360 AI <span class="tag" style="margin-left:6px">em preparação</span></summary>
+  <p class="muted small">Estrutura pronta para reconhecer paredes, portas e janelas em esboços. Nada entra na planta sem a sua revisão. A chave da IA fica no servidor intermediário, nunca neste aplicativo.</p>
+  <label class="fld"><span>Endereço do serviço (servidor intermediário)</span><div class="ib sm"><input data-sp="ai:endpoint" data-st="t" placeholder="https://…" value="${esc(cfg.endpoint)}"></div></label>
+  <div class="bts" style="margin-top:8px"><button class="btn sm" data-a="stAiRun" ${cfg.endpoint && st.ref ? '' : 'disabled'}>Reconhecer na imagem</button><label class="btn sm">Carregar sugestões (JSON)<input type="file" accept=".json,application/json" data-stup="sug" hidden></label></div>
+  ${sg ? `<div class="st-sug"><b>${sg.paredes.length} parede(s) e ${sg.vaos.length} vão(s) sugeridos</b><p class="muted small" style="margin:4px 0 8px">Linhas tracejadas em roxo na planta. Revise antes de aceitar.</p><div class="bts"><button class="btn sm pr" data-a="stSugOk">Aceitar sugestões</button><button class="btn sm dg" data-a="stSugNo">Descartar</button></div></div>` : ''}
+  </details>`;
+}
+function panel() {
+  const el = document.getElementById('stSide'); if (!el) return; const st = ST_(), r = resumo(st);
+  const meas = E.measure && E.measure.length === 2 ? `<div class="av ok">${icx('ruler')}<span>Medida: <b>${stNum(dist(E.measure[0], E.measure[1]), 3)} m</b></span></div>` : '';
+  el.innerHTML = `<section class="card st-props">${selHTML(st)}${meas}</section>
+  <section class="card"><div class="ch" style="margin-bottom:6px"><h3>Resumo da planta</h3></div>
+  ${kv([['Paredes externas', stNum(r.Lext, 2) + ' m'], ['Paredes internas', stNum(r.Lint, 2) + ' m'], ['Total de paredes (eixo)', stNum(r.L, 2) + ' m', 1], ['Área bruta de paredes', stNum(r.bruta, 2) + ' m²'], ['Área de aberturas', stNum(r.aberturas, 2) + ' m²'], ['Área líquida de paredes', stNum(r.liquida, 2) + ' m²', 1], ['Portas / janelas', r.portas + ' / ' + r.janelas], ['Área dos ambientes', stNum(r.area, 2) + ' m²']])}
+  <div class="bts" style="margin-top:10px"><button class="btn sm" data-a="stDetect">${icx('room')}Detectar ambientes</button></div>
+  ${listHTML(st)}
+  <details class="st-d"><summary>Padrões de desenho</summary><div class="fg" style="margin-top:8px">${fN('cfg:alt', 'Altura das paredes', 'm', st.cfg.alt)}${fN('cfg:esp', 'Espessura', 'm', st.cfg.esp)}${fS('cfg:grade', 'Grade', String(st.cfg.grade), [['0.05', '5 cm'], ['0.1', '10 cm'], ['0.25', '25 cm'], ['0.5', '50 cm'], ['1', '1 m']])}${fS('cfg:mat', 'Material padrão', st.cfg.mat, Object.entries(MATS2))}</div>
+  <label class="chk"><input type="checkbox" data-sp="cfg:cotasAuto" ${st.cfg.cotasAuto ? 'checked' : ''}><span>Mostrar comprimento das paredes</span></label>
+  <div class="bts"><button class="btn sm" data-a="stApplyAll">Aplicar altura e espessura a todas as paredes</button></div></details>
+  ${refHTML(st)}${aiHTML(st)}
+  <p class="muted small" style="margin:12px 0 0">Fase 3 vinculará estes quantitativos à Alvenaria e ao orçamento.</p></section>`;
+}
+
+/* ---------- Edição pelo painel ---------- */
+function onSP(t) {
+  const st = ST_(), [k, id, f] = t.dataset.sp.split(':'), txt = t.dataset.st === 't';
+  let v = t.type === 'checkbox' ? t.checked : (txt ? t.value : parseNum(t.value));
+  if (!txt && t.type !== 'checkbox' && t.type !== 'range' && (v == null || isNaN(v))) { t.classList.add('err'); return; }
+  if (t.type === 'range') v = parseFloat(t.value);
+  if (k === 'cfg') { st.cfg[id] = id === 'grade' ? parseFloat(v) : v; if (t.type === 'range') { draw(); save(); return; } return commit(); }
+  if (k === 'ai') { S.config.studioAI[id] = v; save(); return panel(); }
+  if (k === 'dxfl') { st.dxf.layers[+id].on = v; return commit(); }
+  if (k === 'ref') { push(); st.ref.rot = (v || 0) * Math.PI / 180; return commit(); }
+  push();
+  if (k === 'parede') {
+    const w = st.paredes.find(z => z.id === id); if (!w) return;
+    if (f === 'comp') { if (!(v > 0.01)) { E.undo.pop(); return toast('Comprimento inválido.'); } const d = wDir(w), nb = add2(w.a, mul2(d, v)), old = w.b.slice(); st.paredes.forEach(z => ['a', 'b'].forEach(q => { if (same(z[q], old)) z[q] = [stR(nb[0]), stR(nb[1])]; })); vaosDe(st, w).forEach(x => validaVao(st, x)); }
+    else if (f === 'esp' || f === 'alt') { if (!(v > 0)) { E.undo.pop(); return toast('Valor inválido.'); } w[f] = v; if (f === 'alt') vaosDe(st, w).forEach(x => { if (x.peit + x.alt > v) toast(`${x.nome} ultrapassa a nova altura.`); }); }
+    else { w[f] = v; if (f === 'tipo') w.tipoManual = true; }
+  } else if (k === 'vao') {
+    const x = st.vaos.find(z => z.id === id); if (!x) return; const old = JSON.stringify(x);
+    if (['larg', 'alt'].includes(f) && !(v > 0)) { E.undo.pop(); return toast('Valor inválido.'); }
+    x[f] = v; if (f === 'tipo') { if (v === 'porta') x.peit = 0; else if (!x.peit) x.peit = 1.10; }
+    const m = validaVao(st, x); if (m) { Object.assign(x, JSON.parse(old)); E.undo.pop(); toast(m); return panel(); }
+  } else if (k === 'amb') { const a = st.ambientes.find(z => z.id === id); if (a) a[f] = v; }
+  else if (k === 'cota') { const c = st.cotas.find(z => z.id === id); if (c) c[f] = v; }
+  commit();
+}
+document.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.sp) onSP(t); if (t.dataset && t.dataset.stup) { const f = t.files[0]; t.value = ''; if (!f) return; if (t.dataset.stup === 'sug') loadSug(f); else importRef(f); } });
+document.addEventListener('input', e => { const t = e.target; if (t.dataset && t.dataset.sp && t.type === 'range') onSP(t); });
+
+/* ---------- Obra360 AI (contrato preparado) ---------- */
+/* Contrato esperado do serviço: POST {imagem: dataURL, largura, altura} → {unidade:'px'|'m', paredes:[{a:[x,y],b:[x,y],esp?}], vaos:[{tipo:'porta'|'janela', a:[x,y], b:[x,y], alt?, peit?}]}
+   Coordenadas em pixels da imagem de referência (convertidas pela calibração) ou em metros. */
+const Obra360AI = {
+  async reconhecer(st) {
+    const cfg = S.config.studioAI || {}; if (!cfg.endpoint) throw new Error('Configure o endereço do serviço.');
+    const img = await DB.get('studioRef_' + OB().id); if (!img) throw new Error('Carregue uma imagem de referência.');
+    const r = await fetch(cfg.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imagem: img, largura: st.ref.w, altura: st.ref.h }) });
+    if (!r.ok) throw new Error('Serviço respondeu ' + r.status);
+    return this.normalizar(await r.json(), st);
+  },
+  normalizar(d, st) {
+    const conv = d.unidade === 'm' || !st.ref ? (p => [stR(p[0]), stR(p[1])]) : (p => refToW(st.ref, p).map(v => stR(v)));
+    return { paredes: (d.paredes || []).filter(w => w.a && w.b).map(w => ({ a: conv(w.a), b: conv(w.b), esp: w.esp })), vaos: (d.vaos || []).filter(v => v.a && v.b).map(v => ({ tipo: v.tipo === 'janela' ? 'janela' : 'porta', a: conv(v.a), b: conv(v.b), alt: v.alt, peit: v.peit })) };
+  }
+};
+window.Obra360AI = Obra360AI;
+async function loadSug(f) { try { const st = ST_(); const d = JSON.parse(await f.text()); push(); st.sug = Obra360AI.normalizar(d, st); commit(); toast('Sugestões carregadas para revisão.'); } catch (e) { toast('JSON de sugestões inválido.'); } }
+function aceitarSug() {
+  const st = ST_(), sg = st.sug; if (!sg) return; push();
+  sg.paredes.forEach(w => { if (dist(w.a, w.b) < 0.05) return; st.paredes.push({ id: sid('w'), nome: proxNome(st, 'P'), a: w.a, b: w.b, esp: stN(w.esp) || st.cfg.esp, alt: st.cfg.alt, tipo: 'externa', mat: st.cfg.mat, oculto: false }); });
+  let ok = 0;
+  sg.vaos.forEach(s => { const mid = mul2(add2(s.a, s.b), .5); let best = null, bd = 0.4; st.paredes.forEach(w => { const pr = projSeg(mid, w.a, w.b); if (pr.d < bd) { bd = pr.d; best = w; } }); if (!best) return; const larg = dist(s.a, s.b), t0 = Math.min(projSeg(s.a, best.a, best.b).t, projSeg(s.b, best.a, best.b).t) * wLen(best); const v = { id: sid('v'), paredeId: best.id, tipo: s.tipo, nome: proxNome(st, s.tipo === 'porta' ? 'PT' : 'J'), pos: stR(t0, 3), larg: stR(larg, 3), alt: s.alt || (s.tipo === 'porta' ? 2.10 : 1.00), peit: s.peit ?? (s.tipo === 'porta' ? 0 : 1.10), abre: 'inicio', lado: 'esq', oculto: false }; st.vaos.push(v); if (validaVao(st, v)) st.vaos.pop(); else ok++; });
+  st.sug = null; commit('sugestões da IA aceitas'); toast(`Sugestões aceitas: ${sg.paredes.length} paredes, ${ok} vãos. Revise as medidas.`);
+}
+
+/* ---------- Ações ---------- */
+Object.assign(ACT, {
+  stTool: el => setTool(el.dataset.v),
+  stUndo: () => { const s = E.undo.pop(); if (!s) return toast('Nada para desfazer'); E.redo.push(snap(ST_())); restore(s); E.sel = null; commit(); },
+  stRedo: () => { const s = E.redo.pop(); if (!s) return toast('Nada para refazer'); E.undo.push(snap(ST_())); restore(s); E.sel = null; commit(); },
+  stFit: () => { fit(); draw(); save(); },
+  stZin: () => { zoomAt(1.3, E.W / 2, E.H / 2); draw(); }, stZout: () => { zoomAt(1 / 1.3, E.W / 2, E.H / 2); draw(); },
+  stTg: el => { const st = ST_(), k = el.dataset.v; st.cfg[k] = !st.cfg[k]; el.classList.toggle('on', st.cfg[k]); save(); draw(); },
+  stFin: () => finishWall(),
+  stLenOk: () => typedLen(document.getElementById('stLenIn').value),
+  stPick: el => { E.sel = { k: el.dataset.k, id: el.dataset.id }; if (E.tool !== 'sel') setTool('sel'); panel(); draw(); if (window.Studio3D) Studio3D.select(E.sel); },
+  stDel: () => { const st = ST_(), s = E.sel; if (!s) return; push(); if (s.k === 'parede') { st.paredes = st.paredes.filter(z => z.id !== s.id); st.vaos = st.vaos.filter(v => v.paredeId !== s.id); } else if (s.k === 'vao') st.vaos = st.vaos.filter(z => z.id !== s.id); else if (s.k === 'amb') st.ambientes = st.ambientes.filter(z => z.id !== s.id); else if (s.k === 'cota') st.cotas = st.cotas.filter(z => z.id !== s.id); E.sel = null; commit('elemento excluído'); },
+  stHide: () => { const st = ST_(), s = E.sel; if (!s) return; const arr = { parede: st.paredes, vao: st.vaos, amb: st.ambientes }[s.k]; const o = arr && arr.find(z => z.id === s.id); if (!o) return; push(); o.oculto = !o.oculto; commit(); },
+  stInv: () => { const st = ST_(), w = st.paredes.find(z => E.sel && z.id === E.sel.id); if (!w) return; push(); const L = wLen(w); [w.a, w.b] = [w.b, w.a]; vaosDe(st, w).forEach(v => { v.pos = stR(L - v.pos - v.larg, 4); }); commit(); },
+  stSplit: () => { const st = ST_(), w = st.paredes.find(z => E.sel && z.id === E.sel.id); if (!w) return; push(); splitAt(st, mul2(add2(w.a, w.b), 0.5)); commit('parede dividida'); },
+  stDetect: () => detectarAmbientes(),
+  stApplyAll: () => { const st = ST_(); if (!confirm(`Aplicar altura ${stNum(st.cfg.alt, 2)} m e espessura ${stNum(st.cfg.esp, 2)} m a todas as ${st.paredes.length} paredes?`)) return; push(); st.paredes.forEach(w => { w.alt = st.cfg.alt; w.esp = st.cfg.esp; }); commit('altura e espessura padronizadas'); },
+  stRefVis: () => { const st = ST_(); st.cfg.mostraRef = !st.cfg.mostraRef; commit(); },
+  stRefDel: async () => { if (!confirm('Remover a imagem de referência? O desenho é mantido.')) return; const st = ST_(); push(); st.ref = null; E.refImg = null; await DB.set('studioRef_' + OB().id, null); if (E.tool === 'cal' || E.tool === 'refmove') setTool('sel'); commit('referência removida'); },
+  stDxfVis: () => { const st = ST_(); st.cfg.mostraDxf = !st.cfg.mostraDxf; commit(); },
+  stDxfDel: () => { if (!confirm('Remover as linhas do DXF?')) return; const st = ST_(); push(); st.dxf = null; commit(); },
+  stCopiar: () => {
+    const o = OB(), outras = S.obras.filter(x => x.id !== o.id && x.studio && x.studio.paredes && x.studio.paredes.length);
+    if (!outras.length) return toast('Nenhuma outra obra tem planta no Studio.');
+    const r = prompt('Copiar a planta de qual obra?\n' + outras.map((x, i) => `${i + 1}. ${x.nome} (${x.studio.paredes.length} paredes)`).join('\n'), '1'); if (r === null) return;
+    const src = outras[(parseInt(r) || 0) - 1]; if (!src) return toast('Opção inválida.');
+    const st = ST_(); if (st.paredes.length && !confirm('Substituir a planta atual desta obra?')) return;
+    push(); const c = JSON.parse(JSON.stringify(src.studio)); ['paredes', 'vaos', 'ambientes', 'cotas', 'seq', 'cfg', 'dxf'].forEach(k => st[k] = c[k]); st.ref = null; st.sug = null; E.sel = null; fit(); commit('planta copiada de ' + src.nome);
+  },
+  stAiRun: async () => { const st = ST_(); try { toast('Enviando imagem ao serviço…'); const sg = await Obra360AI.reconhecer(st); push(); st.sug = sg; commit(); toast('Sugestões recebidas. Revise antes de aceitar.'); } catch (e) { toast('Obra360 AI: ' + e.message); } },
+  stSugOk: () => aceitarSug(),
+  stSugNo: () => { const st = ST_(); push(); st.sug = null; commit(); },
+  st3dView: el => window.Studio3D && Studio3D.view(el.dataset.v),
+  st3dLayer: el => { const st = ST_(); st.camadas[el.dataset.v] = !st.camadas[el.dataset.v]; save(); window.Studio3D && Studio3D.dirty(true); }
+});
+document.addEventListener('keydown', e => {
+  if (VIEW !== 'studio' || SUB.studio !== '2d') return; const tag = e.target.tagName;
+  if (e.key === 'Enter' && e.target.id === 'stLenIn') { e.preventDefault(); typedLen(e.target.value); return; }
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? ACT.stRedo() : ACT.stUndo(); }
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); ACT.stRedo(); }
+  else if (e.key === 'Escape') { if (E.tool === 'parede') finishWall(); else { E.cur = []; E.cota = null; E.cal = []; E.sel = null; panel(); draw(); } }
+  else if (e.key === 'Enter' && E.tool === 'parede') finishWall();
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && E.sel) { e.preventDefault(); ACT.stDel(); }
+  else if (/^[0-9]$/.test(e.key) && E.tool === 'parede' && E.cur.length) { const i = document.getElementById('stLenIn'); if (i) { i.focus(); i.value = e.key; e.preventDefault(); } }
+  else { const m = { v: 'sel', h: 'mao', w: 'parede', p: 'porta', j: 'janela', a: 'amb', c: 'cota', m: 'medir' }[e.key.toLowerCase()]; if (m && !e.ctrlKey && !e.metaKey) setTool(m); }
+});
+
+/* ---------- Tela ---------- */
+V.studio = o => {
+  const st = ST_(); SUB.studio = SUB.studio || '2d';
+  const head = hdr('Modelagem e engenharia visual', 'Obra360 <span style="color:var(--amb)">Studio</span>', `<div class="tabs" style="margin:0">${[['2d', 'Planta 2D'], ['3d', 'Modelo 3D']].map(([k, l]) => `<button class="${SUB.studio === k ? 'on' : ''}" data-a="sub" data-g="studio" data-v="${k}">${l}</button>`).join('')}</div>`);
+  if (SUB.studio === '3d') return head + (window.Studio3D ? Studio3D.html(st) : '');
+  const tb = TOOLS.map(([k, l, i]) => `<button class="st-tb${E.tool === k ? ' on' : ''}" data-a="stTool" data-v="${k}" title="${l}">${icx(i)}<span>${l}</span></button>`).join('');
+  return head + `<div class="st-wrap"><div class="st-stage">
+    <div class="st-tools">${tb}<span class="st-sep"></span>
+      <button class="st-tb" data-a="stUndo" title="Desfazer (Ctrl+Z)">${icx('undo')}<span>Desfazer</span></button><button class="st-tb" data-a="stRedo" title="Refazer (Ctrl+Y)">${icx('redo')}<span>Refazer</span></button>
+      <span class="st-sep"></span>
+      <button class="st-tb tg${st.cfg.gradeVis ? ' on' : ''}" data-a="stTg" data-v="gradeVis" title="Grade">${icx('grid')}<span>Grade</span></button><button class="st-tb tg${st.cfg.snap ? ' on' : ''}" data-a="stTg" data-v="snap" title="Atrair à grade">${icx('magnet')}<span>Atrair</span></button><button class="st-tb tg${st.cfg.orto ? ' on' : ''}" data-a="stTg" data-v="orto" title="Ângulos de 15° e 90°">${icx('ortho')}<span>Orto</span></button>
+    </div>
+    <div class="st-canvas" id="stBox"><canvas id="stCv"></canvas>
+      <div class="st-zoom"><button data-a="stZin" aria-label="Ampliar">+</button><button data-a="stZout" aria-label="Reduzir">−</button><button data-a="stFit" aria-label="Enquadrar">${icx('fit')}</button></div>
+      <div class="st-hint"><span class="msg" id="stMsg">${(TOOLS.find(t => t[0] === E.tool) || [, , , ''])[3]}</span></div>
+    </div>
+    <div class="st-bar"><div class="st-status" id="stStatus"></div><div class="st-drawbar"><span class="st-len" id="stLen">Comprimento <input id="stLenIn" inputmode="decimal" placeholder="m" autocomplete="off"><button class="btn sm pr" data-a="stLenOk">OK</button></span><button class="btn sm" id="stFin" data-a="stFin" style="display:none">${icx('ok')}Concluir</button></div></div>
+  </div><aside class="st-side" id="stSide"></aside></div>`;
+};
+function mount() {
+  const cv = document.getElementById('stCv'); if (!cv) return;
+  E.cv = cv; E.ctx = cv.getContext('2d');
+  const box = document.getElementById('stBox');
+  const rs = () => { const r = box.getBoundingClientRect(); E.dpr = Math.min(window.devicePixelRatio || 1, 2); E.W = r.width; E.H = r.height; cv.width = Math.round(r.width * E.dpr); cv.height = Math.round(r.height * E.dpr); draw(); };
+  rs(); if (!ST_().cam2) fit();
+  if (box._ro) box._ro.disconnect(); box._ro = new ResizeObserver(rs); box._ro.observe(box);
+  cv.addEventListener('pointerdown', onDown); cv.addEventListener('pointermove', onMove); cv.addEventListener('pointerup', onUp); cv.addEventListener('pointercancel', e => { E.pointers.delete(e.pointerId); E.pinch = null; E.drag = null; });
+  cv.addEventListener('pointerleave', () => { E.mouse = null; E.guides = []; draw(); });
+  cv.addEventListener('wheel', e => { e.preventDefault(); const s = evPt(e); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, s[0], s[1]); draw(); clearTimeout(E._wz); E._wz = setTimeout(save, 400); }, { passive: false });
+  cv.addEventListener('contextmenu', e => { e.preventDefault(); if (E.tool === 'parede') finishWall(); });
+  panel(); lenBox(); loadRefImg().then(draw);
+}
+let lastObra = null;
+window.studioAfterRender = () => {
+  if (VIEW !== 'studio') { if (window.Studio3D) Studio3D.unmount(); return; }
+  const o = OB(); if (o && lastObra !== o.id) { E.undo = []; E.redo = []; E.sel = null; E.refImg = null; E.refKey = null; lastObra = o.id; }
+  if (SUB.studio === '3d') { if (window.Studio3D) Studio3D.mount(); }
+  else { if (window.Studio3D) Studio3D.unmount(); mount(); }
+};
+/* API interna compartilhada com o módulo 3D (mesma fonte de dados) */
+window.StudioCore = { ST: ST_, juntas, vaosDe, wLen, wDir, wNor, wallInfo, polyArea, polyPer, centroid, push, commit, panel, draw, E, selHTML, kv, fN, fT, fS, stNum, MATS2, COR_PAD, PISOS, onSP, icx, resumo, faces, novoStudio, validaVao };
+})();
+
+</script>
+<script>
+/* =====================================================================
+   Obra360 Studio — Fase 2: modelo 3D interativo (Three.js / WebGL)
+   O modelo é reconstruído geometricamente a partir de obra.studio (dimensões reais),
+   sem imagens estáticas. Three.js é carregado sob demanda (lib/three-studio.min.js).
+   ===================================================================== */
+(function () {
+'use strict';
+const C = () => window.StudioCore;
+const R3 = { T: null, ren: null, scene: null, cam: null, ctr: null, root: null, hl: null, ro: null, view: 'persp', disp: [], tex: {}, raf: 0, tmr: 0, mounted: false, center: [0, 0], size: 10, down: null };
+const VIEWS = [['persp', 'Perspectiva'], ['iso', 'Isométrica'], ['topo', 'Superior'], ['frente', 'Frontal'], ['lado', 'Lateral']];
+const LAYERS = [['paredes', 'Paredes'], ['esquadrias', 'Esquadrias'], ['pisos', 'Pisos'], ['terreno', 'Terreno']];
+
+function html(st) {
+  const K = C();
+  return `<div class="st-wrap"><div class="st-stage">
+    <div class="st-tools" style="gap:6px;align-items:center">
+      <div class="st-views">${VIEWS.map(([k, l]) => `<button class="btn sm${R3.view === k ? ' pr' : ''}" data-a="st3dView" data-v="${k}">${l}</button>`).join('')}</div>
+      <span class="sp"></span>
+      <div class="st-layers">${LAYERS.map(([k, l]) => `<label><input type="checkbox" data-a="st3dLayer" data-v="${k}" ${st.camadas[k] ? 'checked' : ''}>${l}</label>`).join('')}</div>
+    </div>
+    <div class="st-3d" id="st3d"><div class="st-load" id="st3dMsg">Carregando o modelo 3D…</div>
+      <div class="st-zoom"><button data-a="st3dView" data-v="${R3.view}" aria-label="Enquadrar">${K.icx('fit')}</button></div></div>
+    <div class="st-status"><span>Arraste para girar · dois dedos ou botão direito para mover · pinça ou roda para ampliar · toque em um elemento para selecionar</span></div>
+  </div><aside class="st-side" id="stSide"></aside></div>`;
+}
+function loadThree() {
+  if (window.STUDIO3D) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'lib/three-studio.min.js'; s.onload = res; s.onerror = () => rej(new Error('Não foi possível carregar o motor 3D (lib/three-studio.min.js). Abra o app pelo endereço publicado ao menos uma vez com internet.')); document.head.appendChild(s); });
+}
+async function mount() {
+  const box = document.getElementById('st3d'); if (!box) return;
+  C().panel();
+  try { await loadThree(); } catch (e) { const m = document.getElementById('st3dMsg'); if (m) m.textContent = e.message; return; }
+  if (!document.body.contains(box)) return;
+  const T = R3.T = window.STUDIO3D.THREE;
+  let ren;
+  try { ren = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false }); }
+  catch (e) { const m = document.getElementById('st3dMsg'); if (m) m.textContent = 'Este navegador/aparelho não oferece WebGL. O modelo 3D não pode ser exibido.'; return; }
+  unmountRenderer();
+  R3.ren = ren; ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); ren.outputColorSpace = T.SRGBColorSpace;
+  box.appendChild(ren.domElement); const msg = document.getElementById('st3dMsg'); if (msg) msg.remove();
+  R3.scene = new T.Scene(); R3.mounted = true;
+  R3.ro = new ResizeObserver(() => resize()); R3.ro.observe(box);
+  ren.domElement.addEventListener('pointerdown', e => { R3.down = [e.clientX, e.clientY]; });
+  ren.domElement.addEventListener('pointerup', e => { if (!R3.down) return; const d = Math.hypot(e.clientX - R3.down[0], e.clientY - R3.down[1]); R3.down = null; if (d < 6) pick(e); });
+  build(true); resize(); setView(R3.view, true);
+}
+function unmountRenderer() {
+  if (R3.ctr) { R3.ctr.dispose(); R3.ctr = null; }
+  disposeScene();
+  Object.values(R3.tex).forEach(t => t.dispose()); R3.tex = {};
+  if (R3.ren) { R3.ren.dispose(); try { R3.ren.forceContextLoss(); } catch (e) { } if (R3.ren.domElement.parentNode) R3.ren.domElement.remove(); R3.ren = null; }
+  if (R3.ro) { R3.ro.disconnect(); R3.ro = null; }
+  R3.mounted = false;
+}
+function unmount() { if (R3.mounted || R3.ren) unmountRenderer(); }
+function disposeScene() { R3.disp.forEach(o => o.dispose && o.dispose()); R3.disp = []; if (R3.scene) while (R3.scene.children.length) R3.scene.remove(R3.scene.children[0]); }
+function resize() {
+  const box = document.getElementById('st3d'); if (!box || !R3.ren) return;
+  const w = box.clientWidth, h = box.clientHeight; R3.ren.setSize(w, h, false);
+  if (R3.cam) { const a = w / h; if (R3.cam.isPerspectiveCamera) R3.cam.aspect = a; else { const s = orthoHalf(a); R3.cam.left = -s * a; R3.cam.right = s * a; R3.cam.top = s; R3.cam.bottom = -s; } R3.cam.updateProjectionMatrix(); }
+  req();
+}
+function radius() { return 0.5 * Math.hypot(R3.bw || R3.size, R3.bd || R3.size, R3.maxH || 2.7); }
+function orthoHalf(a) { const r = radius(); if (R3.view === 'topo') return Math.max((R3.bd || r) / 2, (R3.bw || r) / 2 / a) * 1.12; return Math.max(r, r / a) * 1.05; }
+function req() { if (R3.raf) return; R3.raf = requestAnimationFrame(() => { R3.raf = 0; if (R3.ren && R3.scene && R3.cam) R3.ren.render(R3.scene, R3.cam); }); }
+
+/* ---------- Texturas procedurais (sem arquivos externos) ---------- */
+function canvasTex(key, size, fn, tile) {
+  if (R3.tex[key]) return R3.tex[key];
+  const T = R3.T, c = document.createElement('canvas'); c.width = c.height = size; fn(c.getContext('2d'), size);
+  const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.userData = { tile };
+  return (R3.tex[key] = t);
+}
+const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
+function noise(x, n, base, amp) { for (let i = 0; i < n * n / 6; i++) { const v = base + (rnd() - .5) * amp; x.fillStyle = `rgb(${v},${v},${v})`; x.globalAlpha = .18; x.fillRect(rnd() * n, rnd() * n, 2, 2); } x.globalAlpha = 1; }
+function texFor(kind) {
+  if (kind === 'tijolo') return canvasTex('tijolo', 512, (x, n) => { x.fillStyle = '#d8cfc4'; x.fillRect(0, 0, n, n); const bw = n / 4, bh = n / 6, j = n / 120; for (let r = 0; r < 6; r++) for (let k = -1; k < 5; k++) { const o = r % 2 ? bw / 2 : 0, h = 18 + rnd() * 14, l = 38 + rnd() * 10; x.fillStyle = `hsl(${h},${48 + rnd() * 10}%,${l}%)`; x.fillRect(k * bw + o + j, r * bh + j, bw - 2 * j, bh - 2 * j); } noise(x, n, 120, 90); }, 1.2);
+  if (kind === 'reboco') return canvasTex('reboco', 256, (x, n) => { x.fillStyle = '#ddd6cb'; x.fillRect(0, 0, n, n); noise(x, n, 200, 60); }, 1);
+  if (kind === 'concreto') return canvasTex('concreto', 256, (x, n) => { x.fillStyle = '#a7abb0'; x.fillRect(0, 0, n, n); noise(x, n, 150, 90); for (let i = 0; i < 40; i++) { x.fillStyle = 'rgba(60,60,60,.25)'; x.beginPath(); x.arc(rnd() * n, rnd() * n, rnd() * 2, 0, 7); x.fill(); } }, 1);
+  if (kind === 'ceramico') return canvasTex('ceramico', 256, (x, n) => { x.fillStyle = '#d9cfbf'; x.fillRect(0, 0, n, n); x.strokeStyle = '#a99c88'; x.lineWidth = 3; x.strokeRect(0, 0, n, n); noise(x, n, 210, 30); }, 0.6);
+  if (kind === 'porcelanato') return canvasTex('porcelanato', 256, (x, n) => { x.fillStyle = '#ece8e1'; x.fillRect(0, 0, n, n); x.strokeStyle = '#c9c2b6'; x.lineWidth = 2; x.strokeRect(0, 0, n, n); noise(x, n, 230, 20); }, 0.9);
+  if (kind === 'cimentado') return canvasTex('cimentado', 256, (x, n) => { x.fillStyle = '#9fa3a6'; x.fillRect(0, 0, n, n); noise(x, n, 140, 70); }, 1);
+  if (kind === 'madeira') return canvasTex('madeira', 512, (x, n) => { const pw = n / 6; for (let i = 0; i < 6; i++) { x.fillStyle = `hsl(28,${40 + rnd() * 10}%,${36 + rnd() * 10}%)`; x.fillRect(i * pw, 0, pw, n); x.strokeStyle = 'rgba(40,20,5,.5)'; x.strokeRect(i * pw, (i % 2) * n / 2, pw, n); for (let k = 0; k < 18; k++) { x.strokeStyle = 'rgba(60,30,10,.18)'; x.beginPath(); const xx = i * pw + rnd() * pw; x.moveTo(xx, 0); x.lineTo(xx + rnd() * 4, n); x.stroke(); } } }, 1.2);
+  return null;
+}
+function matFor(kind, cor, cache) {
+  const T = R3.T, key = kind + '|' + (cor || '');
+  if (cache[key]) return cache[key];
+  const t = texFor(kind), m = new T.MeshStandardMaterial({ color: t ? 0xffffff : new T.Color(cor || C().COR_PAD[kind] || '#d9d4ca'), map: t || null, roughness: .9, metalness: 0 });
+  if (cor && t) m.color = new T.Color(cor);
+  R3.disp.push(m); return (cache[key] = m);
+}
+/* UV em metros, para a textura manter a escala real em qualquer peça */
+function boxUV(g, w, h, d, tile, x0, y0) {
+  const uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+  for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) { const i = f * 4 + k; const [du, dv] = dims[f]; let u = uv.getX(i) * du / tile, v = uv.getY(i) * dv / tile; if (f >= 4) u += x0 / tile; if (f !== 2 && f !== 3) v += y0 / tile; uv.setXY(i, u, v); }
+  uv.needsUpdate = true;
+}
+
+/* ---------- Construção do modelo ---------- */
+function build(first) {
+  const K = C(), st = K.ST(), T = R3.T; if (!T || !R3.scene) return;
+  disposeScene();
+  const sc = R3.scene, dark = document.documentElement.dataset.theme === 'dark';
+  sc.background = new T.Color(dark ? '#15233A' : '#eef2f7');
+  sc.add(new T.HemisphereLight(0xffffff, dark ? 0x26354d : 0xb9c2cf, dark ? 1.1 : 1.25));
+  const sun = new T.DirectionalLight(0xffffff, 1.5); sun.position.set(-8, 14, 10); sc.add(sun);
+  const sun2 = new T.DirectionalLight(0xffffff, .35); sun2.position.set(10, 6, -8); sc.add(sun2);
+  const root = R3.root = new T.Group(); sc.add(root);
+  const mcache = {}, edgeMat = new T.LineBasicMaterial({ color: dark ? 0x0b1220 : 0x2b3a52, transparent: true, opacity: .35 }); R3.disp.push(edgeMat);
+  const addBox = (grp, w, h, d, x, y, z, mat, tile, ux, uy) => {
+    if (w <= 1e-4 || h <= 1e-4 || d <= 1e-4) return;
+    const g = new T.BoxGeometry(w, h, d); if (tile) boxUV(g, w, h, d, tile, ux || 0, uy || 0); R3.disp.push(g);
+    const m = new T.Mesh(g, mat); m.position.set(x, y, z); grp.add(m);
+    const eg = new T.EdgesGeometry(g); R3.disp.push(eg); const l = new T.LineSegments(eg, edgeMat); l.position.copy(m.position); l.raycast = () => { }; grp.add(l);
+    return m;
+  };
+  /* limites */
+  const pts = []; st.paredes.forEach(w => pts.push(w.a, w.b)); st.ambientes.forEach(a => pts.push(...a.pts));
+  let bb = pts.length ? [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))] : [0, 0, 10, 8];
+  R3.center = [(bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2]; R3.size = Math.max(bb[2] - bb[0], bb[3] - bb[1], 4); R3.bw = Math.max(bb[2] - bb[0], 2); R3.bd = Math.max(bb[3] - bb[1], 2);
+  const maxH = Math.max(2.7, ...st.paredes.map(w => w.alt || 0));
+  /* terreno */
+  if (st.camadas.terreno) {
+    const s = R3.size + 8, g = new T.PlaneGeometry(s, s); R3.disp.push(g);
+    const gm = new T.MeshStandardMaterial({ color: dark ? 0x2a3a2c : 0xcfd8c4, roughness: 1 }); R3.disp.push(gm);
+    const ground = new T.Mesh(g, gm); ground.rotation.x = -Math.PI / 2; ground.position.set(R3.center[0], -0.012, R3.center[1]); ground.raycast = () => { }; root.add(ground);
+    const grid = new T.GridHelper(Math.ceil(s), Math.ceil(s), dark ? 0x3c5068 : 0xa9b4c2, dark ? 0x2c3d52 : 0xc4ccd6); grid.position.set(R3.center[0], -0.008, R3.center[1]); grid.raycast = () => { }; R3.disp.push(grid.geometry, grid.material); root.add(grid);
+  }
+  /* pisos dos ambientes */
+  if (st.camadas.pisos) st.ambientes.filter(a => !a.oculto).forEach(a => {
+    const sh = new T.Shape(a.pts.map(p => new T.Vector2(p[0], -p[1]))), g = new T.ShapeGeometry(sh); R3.disp.push(g);
+    const t = texFor(a.piso || 'ceramico'), uv = g.attributes.uv, tile = (t && t.userData.tile) || 1; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / tile, uv.getY(i) / tile);
+    const m = new T.Mesh(g, matFor(a.piso || 'ceramico', null, mcache)); m.rotation.x = -Math.PI / 2; m.position.y = 0.004;
+    m.userData.sel = { k: 'amb', id: a.id }; root.add(m);
+  });
+  /* paredes com vãos */
+  const ext = K.juntas(st);
+  if (st.camadas.paredes) st.paredes.filter(w => !w.oculto).forEach(w => {
+    const L = K.wLen(w); if (L < 0.01) return;
+    const [e0, e1] = ext[w.id] || [0, 0], d = K.wDir(w), H = w.alt, E = w.esp, g = new T.Group();
+    g.position.set(w.a[0], 0, w.a[1]); g.rotation.y = -Math.atan2(d[1], d[0]); g.userData.sel = { k: 'parede', id: w.id };
+    const mat = matFor(w.mat || 'tijolo', w.cor, mcache), tile = (texFor(w.mat || 'tijolo') || { userData: { tile: 0 } }).userData.tile;
+    const piece = (x0, x1, y0, y1) => { const m = addBox(g, x1 - x0, y1 - y0, E, (x0 + x1) / 2, (y0 + y1) / 2, 0, mat, tile, x0, y0); if (m) m.userData.sel = g.userData.sel; };
+    let cur = -e0;
+    for (const v of K.vaosDe(st, w)) {
+      const s0 = Math.max(cur, v.pos), s1 = v.pos + v.larg, top = Math.min(H, v.peit + v.alt);
+      if (s0 > cur + 1e-4) piece(cur, s0, 0, H);
+      if (v.peit > 1e-4) piece(s0, s1, 0, v.peit);
+      if (top < H - 1e-4) piece(s0, s1, top, H);
+      cur = Math.max(cur, s1);
+      if (st.camadas.esquadrias && !v.oculto) esquadria(g, v, E, mcache, addBox);
+    }
+    if (L + e1 > cur + 1e-4) piece(cur, L + e1, 0, H);
+    root.add(g);
+  });
+  else if (st.camadas.esquadrias) { /* esquadrias sem paredes: posiciona assim mesmo */
+    st.paredes.forEach(w => { const d = K.wDir(w), g = new T.Group(); g.position.set(w.a[0], 0, w.a[1]); g.rotation.y = -Math.atan2(d[1], d[0]); K.vaosDe(st, w).filter(v => !v.oculto).forEach(v => esquadria(g, v, w.esp, mcache, addBox)); root.add(g); });
+  }
+  highlight();
+  if (first || !R3.cam) setView(R3.view, true); else req();
+  R3.maxH = maxH;
+}
+function esquadria(g, v, E, mcache, addBox) {
+  const T = R3.T, sel = { k: 'vao', id: v.id }, fr = 0.05, x0 = v.pos, x1 = v.pos + v.larg, y0 = v.peit, y1 = v.peit + v.alt;
+  const frameMat = mcache.frame || (mcache.frame = new T.MeshStandardMaterial({ color: v.tipo === 'porta' ? 0x7a5230 : 0xdfe4ea, roughness: .6 })); if (!R3.disp.includes(frameMat)) R3.disp.push(frameMat);
+  const fm = v.tipo === 'porta' ? frameMat : (mcache.wframe || (mcache.wframe = (() => { const m = new T.MeshStandardMaterial({ color: 0xe6eaef, roughness: .5, metalness: .2 }); R3.disp.push(m); return m; })()));
+  const parts = [];
+  parts.push(addBox(g, fr, v.alt, E + 0.01, x0 + fr / 2, (y0 + y1) / 2, 0, fm), addBox(g, fr, v.alt, E + 0.01, x1 - fr / 2, (y0 + y1) / 2, 0, fm), addBox(g, v.larg, fr, E + 0.01, (x0 + x1) / 2, y1 - fr / 2, 0, fm));
+  if (v.tipo === 'janela') {
+    parts.push(addBox(g, v.larg, fr, E + 0.01, (x0 + x1) / 2, y0 + fr / 2, 0, fm), addBox(g, 0.03, v.alt - 2 * fr, 0.04, (x0 + x1) / 2, (y0 + y1) / 2, 0, fm));
+    const gm = mcache.glass || (mcache.glass = (() => { const m = new T.MeshStandardMaterial({ color: 0x9fc8e8, transparent: true, opacity: .35, roughness: .05, metalness: .1 }); R3.disp.push(m); return m; })());
+    parts.push(addBox(g, v.larg - 2 * fr, v.alt - 2 * fr, 0.01, (x0 + x1) / 2, (y0 + y1) / 2, 0, gm));
+  } else {
+    const lm = mcache.leaf || (mcache.leaf = (() => { const m = new T.MeshStandardMaterial({ color: 0xa8743f, roughness: .7 }); R3.disp.push(m); return m; })());
+    parts.push(addBox(g, v.larg - 2 * fr, v.alt - fr, 0.035, (x0 + x1) / 2, y0 + (v.alt - fr) / 2, E / 2 - 0.03, lm));
+  }
+  parts.filter(Boolean).forEach(m => m.userData.sel = sel);
+}
+
+/* ---------- Seleção e destaque ---------- */
+function pick(e) {
+  if (!R3.ren || !R3.cam) return; const T = R3.T, r = R3.ren.domElement.getBoundingClientRect();
+  const v = new T.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  const rc = new T.Raycaster(); rc.setFromCamera(v, R3.cam);
+  const hits = rc.intersectObjects(R3.root ? R3.root.children : [], true).filter(h => h.object.isMesh && h.object.userData.sel);
+  const K = C(); K.E.sel = hits.length ? { ...hits[0].object.userData.sel } : null; highlight(); K.panel(); req();
+}
+function highlight() {
+  const T = R3.T; if (!T || !R3.root) return;
+  if (R3.hl) { R3.root.remove(R3.hl); R3.hl.traverse(o => { if (o.geometry) o.geometry.dispose(); }); R3.hl = null; }
+  const s = C().E.sel; if (!s) return req();
+  const grp = new T.Group(), mat = new T.LineBasicMaterial({ color: 0xF5A623, depthTest: false, transparent: true }); R3.disp.push(mat);
+  R3.root.updateMatrixWorld(true);
+  R3.root.traverse(o => { if (o.isMesh && o.userData.sel && o.userData.sel.k === s.k && o.userData.sel.id === s.id) { const eg = new T.EdgesGeometry(o.geometry), l = new T.LineSegments(eg, mat); l.applyMatrix4(o.matrixWorld); l.renderOrder = 10; grp.add(l); } });
+  R3.hl = grp; R3.root.add(grp); req();
+}
+function select(s) { C().E.sel = s; highlight(); }
+
+/* ---------- Câmeras e vistas ---------- */
+function setView(k, keepTarget) {
+  const T = R3.T, box = document.getElementById('st3d'); if (!T || !box || !R3.ren) return;
+  R3.view = k; document.querySelectorAll('[data-a="st3dView"]').forEach(b => { if (b.closest('.st-views')) b.classList.toggle('pr', b.dataset.v === k); });
+  const w = box.clientWidth || 600, h = box.clientHeight || 400, a = w / h, s = R3.size, [cx, cz] = R3.center, H = R3.maxH || 2.7;
+  if (R3.ctr) { R3.ctr.dispose(); R3.ctr = null; }
+  let cam;
+  R3.maxH = Math.max(2.7, ...C().ST().paredes.map(w => w.alt || 0));
+  if (k === 'persp') {
+    const fov = 45, r = radius(), vf = fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * a), d = Math.max(r / Math.sin(vf), r / Math.sin(hf)) * 1.05, dir = [-0.55, 0.62, 0.72], n = Math.hypot(...dir);
+    cam = new T.PerspectiveCamera(fov, a, 0.05, 1000); cam.position.set(cx + dir[0] / n * d, H * 0.35 + dir[1] / n * d, cz + dir[2] / n * d);
+  } else {
+    const hs = orthoHalf(a); cam = new T.OrthographicCamera(-hs * a, hs * a, hs, -hs, -500, 1000);
+    if (k === 'topo') { cam.position.set(cx, 50, cz); cam.up.set(0, 0, -1); }
+    else if (k === 'frente') cam.position.set(cx, H / 2, cz + 50);
+    else if (k === 'lado') cam.position.set(cx + 50, H / 2, cz);
+    else cam.position.set(cx - 30, 30 * 0.816, cz + 30);
+  }
+  R3.cam = cam;
+  const OC = window.STUDIO3D.OrbitControls, ctr = new OC(cam, R3.ren.domElement);
+  ctr.target.set(cx, k === 'topo' ? 0 : H * 0.35, cz); ctr.enableDamping = false; ctr.screenSpacePanning = true; ctr.maxPolarAngle = Math.PI * 0.495; ctr.minDistance = 0.5; ctr.maxDistance = 200;
+  if (k === 'topo') { ctr.enableRotate = false; }
+  ctr.addEventListener('change', req); ctr.update(); R3.ctr = ctr;
+  const st = C().ST(); st.cam3 = { view: k }; resize(); req();
+}
+function dirty(force) { if (!R3.mounted) return; clearTimeout(R3.tmr); R3.tmr = setTimeout(() => { const v = R3.view, cam = R3.cam, ctr = R3.ctr; const keep = cam && ctr ? { p: cam.position.clone(), t: ctr.target.clone(), z: cam.zoom } : null; build(false); if (force) { const st = C().ST(); document.querySelectorAll('[data-a="st3dLayer"]').forEach(i => i.checked = !!st.camadas[i.dataset.v]); } if (keep && R3.cam === cam) { cam.position.copy(keep.p); ctr.target.copy(keep.t); cam.zoom = keep.z; cam.updateProjectionMatrix(); ctr.update(); } req(); }, 60); }
+window.Studio3D = { html, mount, unmount, dirty, view: setView, select, _r: R3 };
+})();
+
 </script>
 </body>
 </html>
