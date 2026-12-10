@@ -306,6 +306,21 @@ details.st-d[open]>summary::after{content:'▾'}
 .st-len select{border:1px solid var(--inBd);border-radius:8px;background:var(--in);color:var(--tx);padding:6px;font-size:14px}
 #stRet input{width:70px}
 label.st-tb{cursor:pointer}
+/* edição rápida */
+.st-quick{position:absolute;left:8px;top:8px;right:56px;z-index:3;background:color-mix(in srgb,var(--card) 96%,transparent);border:1px solid var(--pri);border-radius:12px;padding:8px 10px 10px;box-shadow:0 8px 24px rgba(0,0,0,.18);backdrop-filter:blur(6px)}
+.st-quick .qh{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.st-quick .qh b{font-size:.88rem}.st-quick .qh small{font-weight:400;color:var(--tx3);margin-left:4px}
+.st-quick .qh .sp{flex:1}
+.st-quick .ib2{width:34px;height:34px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--tx);display:grid;place-items:center;font-size:1rem;flex:none}
+.st-quick .ib2 .ic{width:16px;height:16px}
+.st-quick .qf{display:flex;gap:8px;flex-wrap:wrap}
+.st-quick label.q{display:flex;flex-direction:column;gap:2px;flex:1 1 88px;min-width:80px;max-width:150px}
+.st-quick label.q span{font-size:.68rem;color:var(--tx3);text-transform:uppercase;letter-spacing:.03em}
+.st-quick label.q div{display:flex;align-items:center;border:1px solid var(--inBd);border-radius:9px;background:var(--in);overflow:hidden}
+.st-quick label.q div:focus-within{border-color:var(--pri);box-shadow:0 0 0 3px var(--priS)}
+.st-quick input{border:0;background:transparent;color:var(--tx);padding:8px;font-size:16px;font-weight:600;width:100%;min-width:0;text-align:right;outline:0}
+.st-quick input[data-st=t]{text-align:left;font-weight:500}
+.st-quick em{font-style:normal;color:var(--tx3);font-size:.75rem;padding-right:8px}
 </style>
 </head>
 <body>
@@ -376,7 +391,7 @@ function setSaved(){const e=$('#saved');if(e)e.textContent=saveSt}
 
 /* ---------- 3. Modelo de dados ---------- */
 const VERSAO=1; /* versão do formato de dados (backups) */
-const APP_VERSION='2.1.1'; /* versão do aplicativo — manter igual ao service-worker.js */
+const APP_VERSION='2.1.2'; /* versão do aplicativo — manter igual ao service-worker.js */
 const UNIDADES=[['un','Unidade'],['milheiro','Milheiro'],['m','Metro'],['m²','Metro quadrado'],['m³','Metro cúbico'],['kg','Quilograma'],['t','Tonelada'],['L','Litro'],['saco','Saco'],['barra','Barra'],['cx','Caixa'],['carrada','Carrada']];
 const INDIV=new Set(['un','saco','barra','cx']);
 const CATS_MAT=['Aglomerantes','Agregados','Concreto','Aço','Blocos e tijolos','Madeira e formas','Argamassas','Elétrica','Hidráulica','Revestimentos','Pintura','Cobertura','Outros'];
@@ -1744,7 +1759,8 @@ function classify(st) {
   if (!st.paredes.length) return; const fs = faces(st); if (!fs.length) return;
   const outer = fs.reduce((a, b) => Math.abs(polyArea(b)) > Math.abs(polyArea(a)) ? b : a);
   const onOuter = p => outer.some((q, i) => projSeg(p, q, outer[(i + 1) % outer.length]).d < 0.003);
-  st.paredes.forEach(w => { if (w.tipoManual) return; w.tipo = onOuter(mul2(add2(w.a, w.b), 0.5)) ? 'externa' : 'interna'; });
+  const onAny = p => fs.some(f => f.some((q, i) => projSeg(p, q, f[(i + 1) % f.length]).d < 0.003));
+  st.paredes.forEach(w => { if (w.tipoManual) return; const m = mul2(add2(w.a, w.b), 0.5); w.tipo = onOuter(m) || !onAny(m) ? 'externa' : 'interna'; });
 }
 function commit(msg) { const st0 = ST_(); if (st0) classify(st0); const o = OB(); if (msg && o && typeof logObra === 'function') logObra(o, 'Studio: ' + msg); save(); draw(); panel(); if (window.Studio3D) Studio3D.dirty(); }
 
@@ -2020,6 +2036,7 @@ function onDown(e) {
   if (E.pointers.size === 2) { const [p, q] = [...E.pointers.values()]; E.pinch = { d: dist(p, q), m: mul2(add2(p, q), .5), c: { ...cam() } }; E.drag = null; return; }
   const s = evPt(e), raw = toW(...s);
   E.down = { s, t: Date.now(), raw, moved: false };
+  if (E.sel && !['sel', 'mao', 'refmove'].includes(E.tool)) { E.sel = null; quick(); }
   if (E.tool === 'mao' || e.button === 1 || e.button === 2) { E.drag = { k: 'pan', s, c: { ...cam() } }; return; }
   if (E.tool === 'parede') { E.wd = { start: snapPoint(raw, E.cur.length ? null : null).p, active: false }; return; }
   if (E.tool === 'ret') { const g = ST_().cfg; const sp = snapPoint(raw, null); E.rd = { start: sp.p, active: false }; return; }
@@ -2075,7 +2092,7 @@ function onUp(e) {
   }
   if (!E.down) return;
   const moved = E.down.moved, s = evPt(e); E.down = null;
-  if (E.tool === 'parede' && E.wd) { const wd = E.wd; E.wd = null; if (wd.active) { const end = snapPoint(toW(...s), wd.start).p; if (dist(wd.start, end) >= 0.02) { addWall(wd.start, end); E.cur = [end]; } lenBox(); draw(); return; } }
+  if (E.tool === 'parede' && E.wd) { const wd = E.wd; E.wd = null; if (wd.active) { const end = snapPoint(toW(...s), wd.start).p; if (dist(wd.start, end) >= 0.02) { addWall(wd.start, end); const st = ST_(), nw = st.paredes.find(w => same(w.a, wd.start) && same(w.b, end)) || st.paredes[st.paredes.length - 1]; E.cur = []; E.sel = nw ? { k: 'parede', id: nw.id } : null; panel(); draw(); focusQuick('comp'); } lenBox(); return; } }
   if (E.tool === 'ret') { const rd = E.rd; E.rd = null; if (rd && rd.active) { const b = snapPoint(toW(...s), null).p, a = rd.start; const x0 = Math.min(a[0], b[0]), y0 = Math.min(a[1], b[1]); addRoom(rectPts([x0, y0], Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]))); return; }
     const dm = retDims(); if (!dm) { toast('Arraste de um canto ao outro, ou digite largura e profundidade abaixo do desenho.'); return; }
     const p = snapPoint(toW(...s), null).p; addRoom(rectPts(p, dm.aw, dm.ad), dm.m === 'int' ? [dm.W, dm.D] : null); return; }
@@ -2142,7 +2159,7 @@ function addRoom(pts, dimInt) {
   push(); const ids = [];
   for (let i = 0; i < 4; i++) { const w = { id: sid('w'), nome: proxNome(st, 'P'), a: pts[i].slice(), b: pts[(i + 1) % 4].slice(), esp: st.cfg.esp, alt: st.cfg.alt, tipo: 'externa', mat: st.cfg.mat, oculto: false }; st.paredes.push(w); ids.push(w.id); }
   const a = { id: sid('a'), nome: 'Cômodo ' + (st.ambientes.length + 1), pts: pts.map(q => q.slice()), piso: 'ceramico', oculto: false, paredes: ids, dimInt: dimInt || null };
-  st.ambientes.push(a); unir(st); E.sel = { k: 'amb', id: a.id }; commit('cômodo ' + a.nome);
+  st.ambientes.push(a); unir(st); E.sel = { k: 'amb', id: a.id }; commit('cômodo ' + a.nome); if (!dimInt) focusQuick('largI');
 }
 /* Une paredes sobrepostas (mesmo eixo) e cria os nós em T — fonte única, sem parede duplicada */
 function unir(st) {
@@ -2295,8 +2312,50 @@ function aiHTML(st) {
   ${sg ? `<div class="st-sug"><b>${sg.paredes.length} parede(s) e ${sg.vaos.length} vão(s) sugeridos</b><p class="muted small" style="margin:4px 0 8px">Linhas tracejadas em roxo na planta. Revise antes de aceitar.</p><div class="bts"><button class="btn sm pr" data-a="stSugOk">Aceitar sugestões</button><button class="btn sm dg" data-a="stSugNo">Descartar</button></div></div>` : ''}
   </details>`;
 }
+/* ---------- Edição rápida sobre o desenho (sem rolar a tela) ---------- */
+const isRect = a => a.pts.length === 4 && a.pts.every((p, i) => { const q = a.pts[(i + 1) % 4]; return Math.abs(p[0] - q[0]) < 1e-3 || Math.abs(p[1] - q[1]) < 1e-3; });
+function roomEsp(st, a) { const ws = (a.paredes || []).map(id => st.paredes.find(w => w.id === id)).filter(Boolean); return ws.length ? ws.reduce((s, w) => s + stN(w.esp), 0) / ws.length : st.cfg.esp; }
+function roomDims(st, a) { const xs = a.pts.map(p => p[0]), ys = a.pts.map(p => p[1]), e = roomEsp(st, a); return { W: Math.max(...xs) - Math.min(...xs) - e, D: Math.max(...ys) - Math.min(...ys) - e, e, xs, ys }; }
+function resizeRoom(st, a, f, v) {
+  const r = roomDims(st, a), horiz = f === 'largI', cur = horiz ? r.W : r.D, delta = v - cur; if (Math.abs(delta) < 1e-6) return;
+  const lim = horiz ? Math.max(...r.xs) : Math.max(...r.ys), k = horiz ? 0 : 1;
+  const moved = a.pts.filter(p => Math.abs(p[k] - lim) < 1e-3).map(p => p.slice());
+  const mv = p => { if (moved.some(m => same(m, p))) p[k] = stR(p[k] + delta); };
+  st.paredes.forEach(w => { mv(w.a); mv(w.b); }); st.ambientes.forEach(o => o.pts.forEach(mv));
+  if (a.dimInt) a.dimInt = horiz ? [v, a.dimInt[1]] : [a.dimInt[0], v];
+  st.vaos.forEach(x => validaVao(st, x));
+}
+const qN = (k, l, v, u = 'm', w) => `<label class="q"${w ? ` style="flex-basis:${w}"` : ''}><span>${l}</span><div><input data-sp="${k}" inputmode="decimal" value="${v == null ? '' : String(stR(v, 3)).replace('.', ',')}" autocomplete="off" enterkeyhint="done"><em>${u}</em></div></label>`;
+const qT = (k, l, v, w) => `<label class="q"${w ? ` style="flex-basis:${w}"` : ''}><span>${l}</span><div><input data-sp="${k}" data-st="t" value="${esc(v ?? '')}" autocomplete="off" enterkeyhint="done"></div></label>`;
+function quick() {
+  const el = document.getElementById('stQuick'); if (!el) return;
+  const st = ST_(), s = E.sel, foc = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.sp : null;
+  if (!s) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  let t = '', f = '', b = '';
+  if (s.k === 'parede') { const w = st.paredes.find(z => z.id === s.id); if (!w) return quickOff(el); const p = 'parede:' + w.id + ':', i = wallInfo(st, w);
+    t = `${esc(w.nome)} <small>${w.tipo === 'interna' ? 'interna' : 'externa'} · ${stNum(i.liquida, 2)} m² líq.</small>`;
+    f = qN(p + 'comp', 'Comprimento', i.L) + qN(p + 'esp', 'Espessura', w.esp) + qN(p + 'alt', 'Altura', w.alt);
+    b = `<button class="ib2" data-a="stInv" title="Inverter sentido (troca a ponta que se move)">⇄</button>`; }
+  else if (s.k === 'vao') { const v = st.vaos.find(z => z.id === s.id); if (!v) return quickOff(el); const p = 'vao:' + v.id + ':';
+    t = `${esc(v.nome)} <small>${v.tipo === 'porta' ? 'porta' : 'janela'}</small>`;
+    f = qN(p + 'larg', 'Largura', v.larg) + qN(p + 'alt', 'Altura', v.alt) + (v.tipo === 'janela' ? qN(p + 'peit', 'Peitoril', v.peit) : '') + qN(p + 'pos', 'Do início', v.pos); }
+  else if (s.k === 'amb') { const a = st.ambientes.find(z => z.id === s.id); if (!a) return quickOff(el); const p = 'amb:' + a.id + ':';
+    t = `${esc(a.nome)} <small>${stNum(areaUtil(st, a), 2)} m² úteis</small>`;
+    f = qT(p + 'nome', 'Nome', a.nome, '130px') + (isRect(a) ? (() => { const d = roomDims(st, a); return qN(p + 'largI', 'Largura int.', a.dimInt ? a.dimInt[0] : d.W) + qN(p + 'profI', 'Prof. int.', a.dimInt ? a.dimInt[1] : d.D); })() : ''); }
+  else if (s.k === 'cota') { const k = st.cotas.find(z => z.id === s.id); if (!k) return quickOff(el);
+    t = `Cota <small>${stNum(dist(k.a, k.b), 3)} m</small>`; f = qN('cota:' + k.id + ':off', 'Afastamento', k.off); }
+  el.innerHTML = `<div class="qh"><b>${t}</b><span class="sp"></span>${b}<button class="ib2" data-a="stDel" title="Apagar">${ic('trash')}</button><button class="ib2" data-a="stMore" title="Mais opções">⋯</button><button class="ib2" data-a="stDesel" title="Fechar">✕</button></div><div class="qf">${f}</div>`;
+  el.style.display = '';
+  if (foc) { const i = el.querySelector(`[data-sp="${foc}"]`); if (i) i.focus({ preventScroll: true }); }
+}
+function quickOff(el) { el.style.display = 'none'; el.innerHTML = ''; }
+function focusQuick(field) {
+  const el = document.getElementById('stQuick'); if (!el) return; const i = el.querySelector(`[data-sp$=":${field}"]`); if (!i) return;
+  i.focus({ preventScroll: true }); try { i.select(); } catch (e) { }
+  const box = document.querySelector('.st-stage'); if (box) { const top = box.getBoundingClientRect().top + window.scrollY - 84; if (Math.abs(window.scrollY - top) > 4) window.scrollTo({ top, behavior: 'smooth' }); }
+}
 function panel() {
-  const el = document.getElementById('stSide'); if (!el) return; const st = ST_(), r = resumo(st);
+  quick(); const el = document.getElementById('stSide'); if (!el) return; const st = ST_(), r = resumo(st);
   const meas = E.measure && E.measure.length === 2 ? `<div class="av ok">${icx('ruler')}<span>Medida: <b>${stNum(dist(E.measure[0], E.measure[1]), 3)} m</b></span></div>` : '';
   el.innerHTML = `<section class="card st-props">${selHTML(st)}${meas}</section>
   <section class="card"><div class="ch" style="margin-bottom:6px"><h3>Resumo da planta</h3></div>
@@ -2323,7 +2382,7 @@ function onSP(t) {
   push();
   if (k === 'parede') {
     const w = st.paredes.find(z => z.id === id); if (!w) return;
-    if (f === 'comp') { if (!(v > 0.01)) { E.undo.pop(); return toast('Comprimento inválido.'); } const d = wDir(w), nb = add2(w.a, mul2(d, v)), old = w.b.slice(); st.paredes.forEach(z => ['a', 'b'].forEach(q => { if (same(z[q], old)) z[q] = [stR(nb[0]), stR(nb[1])]; })); vaosDe(st, w).forEach(x => validaVao(st, x)); }
+    if (f === 'comp') { if (!(v > 0.01)) { E.undo.pop(); return toast('Comprimento inválido.'); } if (v > 25 && !confirm(`Confirma ${stNum(v, 2)} m para esta parede?`)) { E.undo.pop(); return panel(); } const d = wDir(w), nb = add2(w.a, mul2(d, v)), old = w.b.slice(); st.paredes.forEach(z => ['a', 'b'].forEach(q => { if (same(z[q], old)) z[q] = [stR(nb[0]), stR(nb[1])]; })); vaosDe(st, w).forEach(x => validaVao(st, x)); }
     else if (f === 'esp' || f === 'alt') { if (!(v > 0)) { E.undo.pop(); return toast('Valor inválido.'); } w[f] = v; if (f === 'alt') vaosDe(st, w).forEach(x => { if (x.peit + x.alt > v) toast(`${x.nome} ultrapassa a nova altura.`); }); }
     else { w[f] = v; if (f === 'tipo') w.tipoManual = true; }
   } else if (k === 'vao') {
@@ -2331,7 +2390,7 @@ function onSP(t) {
     if (['larg', 'alt'].includes(f) && !(v > 0)) { E.undo.pop(); return toast('Valor inválido.'); }
     x[f] = v; if (f === 'tipo') { if (v === 'porta') x.peit = 0; else if (!x.peit) x.peit = 1.10; }
     const m = validaVao(st, x); if (m) { Object.assign(x, JSON.parse(old)); E.undo.pop(); toast(m); return panel(); }
-  } else if (k === 'amb') { const a = st.ambientes.find(z => z.id === id); if (a) a[f] = v; }
+  } else if (k === 'amb') { const a = st.ambientes.find(z => z.id === id); if (!a) return; if (f === 'largI' || f === 'profI') { if (!(v > 0.1)) { E.undo.pop(); toast('Medida inválida.'); return panel(); } resizeRoom(st, a, f, v); } else a[f] = v; }
   else if (k === 'cota') { const c = st.cotas.find(z => z.id === id); if (c) c[f] = v; }
   commit();
 }
@@ -2373,6 +2432,8 @@ Object.assign(ACT, {
   stZin: () => { zoomAt(1.3, E.W / 2, E.H / 2); draw(); }, stZout: () => { zoomAt(1 / 1.3, E.W / 2, E.H / 2); draw(); },
   stTg: el => { const st = ST_(), k = el.dataset.v; st.cfg[k] = !st.cfg[k]; el.classList.toggle('on', st.cfg[k]); save(); draw(); },
   stFin: () => finishWall(),
+  stDesel: () => { E.sel = null; panel(); draw(); if (window.Studio3D) Studio3D.select(null); },
+  stMore: () => { const el = document.getElementById('stSide'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   stLenOk: () => typedLen(document.getElementById('stLenIn').value),
   stPick: el => { E.sel = { k: el.dataset.k, id: el.dataset.id }; if (E.tool !== 'sel') setTool('sel'); panel(); draw(); if (window.Studio3D) Studio3D.select(E.sel); },
   stDel: () => { const st = ST_(), s = E.sel; if (!s) return; push(); if (s.k === 'parede') { st.paredes = st.paredes.filter(z => z.id !== s.id); st.vaos = st.vaos.filter(v => v.paredeId !== s.id); st.ambientes.forEach(a => { if (a.paredes) a.paredes = a.paredes.filter(x => x !== s.id); }); } else if (s.k === 'vao') st.vaos = st.vaos.filter(z => z.id !== s.id); else if (s.k === 'amb') st.ambientes = st.ambientes.filter(z => z.id !== s.id); else if (s.k === 'cota') st.cotas = st.cotas.filter(z => z.id !== s.id); E.sel = null; commit('elemento excluído'); },
@@ -2426,7 +2487,7 @@ V.studio = o => {
       <span class="st-sep"></span>
       <button class="st-tb tg${st.cfg.gradeVis ? ' on' : ''}" data-a="stTg" data-v="gradeVis" title="Grade">${icx('grid')}<span>Grade</span></button><button class="st-tb tg${st.cfg.snap ? ' on' : ''}" data-a="stTg" data-v="snap" title="Atrair à grade">${icx('magnet')}<span>Atrair</span></button><button class="st-tb tg${st.cfg.orto ? ' on' : ''}" data-a="stTg" data-v="orto" title="Ângulos de 15° e 90°">${icx('ortho')}<span>Orto</span></button>
     </div>
-    <div class="st-canvas" id="stBox"><canvas id="stCv"></canvas>
+    <div class="st-canvas" id="stBox"><canvas id="stCv"></canvas><div class="st-quick" id="stQuick" style="display:none"></div>
       <div class="st-zoom"><button data-a="stZin" aria-label="Ampliar">+</button><button data-a="stZout" aria-label="Reduzir">−</button><button data-a="stFit" aria-label="Enquadrar">${icx('fit')}</button></div>
       <div class="st-hint"><span class="msg" id="stMsg">${(TOOLS.find(t => t[0] === E.tool) || [, , , ''])[3]}</span></div>
     </div>
@@ -2454,7 +2515,7 @@ window.studioAfterRender = () => {
   else { if (window.Studio3D) Studio3D.unmount(); mount(); }
 };
 /* API interna compartilhada com o módulo 3D (mesma fonte de dados) */
-window.StudioCore = { ST: ST_, juntas, vaosDe, wLen, wDir, wNor, wallInfo, polyArea, polyPer, centroid, push, commit, panel, draw, E, selHTML, kv, fN, fT, fS, stNum, MATS2, COR_PAD, PISOS, onSP, icx, resumo, faces, novoStudio, validaVao };
+window.StudioCore = { quick, ST: ST_, juntas, vaosDe, wLen, wDir, wNor, wallInfo, polyArea, polyPer, centroid, push, commit, panel, draw, E, selHTML, kv, fN, fT, fS, stNum, MATS2, COR_PAD, PISOS, onSP, icx, resumo, faces, novoStudio, validaVao };
 })();
 
 </script>
@@ -2479,7 +2540,7 @@ function html(st) {
       <span class="sp"></span>
       <div class="st-layers">${LAYERS.map(([k, l]) => `<label><input type="checkbox" data-a="st3dLayer" data-v="${k}" ${st.camadas[k] ? 'checked' : ''}>${l}</label>`).join('')}</div>
     </div>
-    <div class="st-3d" id="st3d"><div class="st-load" id="st3dMsg">Carregando o modelo 3D…</div>
+    <div class="st-3d" id="st3d"><div class="st-quick" id="stQuick" style="display:none"></div><div class="st-load" id="st3dMsg">Carregando o modelo 3D…</div>
       <div class="st-zoom"><button data-a="st3dView" data-v="${R3.view}" aria-label="Enquadrar">${K.icx('fit')}</button></div></div>
     <div class="st-status"><span>Arraste para girar · dois dedos ou botão direito para mover · pinça ou roda para ampliar · toque em um elemento para selecionar</span></div>
   </div><aside class="st-side" id="stSide"></aside></div>`;
