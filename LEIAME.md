@@ -2,6 +2,28 @@
 
 Aplicativo web (HTML5 + CSS3 + JavaScript) que funciona offline e pode ser instalado na tela inicial do celular ou do tablet (PWA). Não precisa de servidor próprio, banco de dados externo nem de nenhum programa instalado no computador.
 
+## Novidades da versão 2.2.0 — Studio: cotagem, edição contextual e exibição
+
+**Cotagem**
+- As cotas agora têm linhas de chamada, linha de cota e traços a 45°. O valor fica centralizado e acompanha a direção da medida.
+- A ferramenta Cota permite escolher a referência (face externa, face interna, eixo ou livre entre dois pontos) e o tipo (individual, consecutiva ou total).
+- As cotas ficam vinculadas às paredes e às portas/janelas. Elas se atualizam sozinhas quando um elemento muda e consideram a espessura e as uniões. As dimensões cadastradas não são alteradas.
+- Para arrastar uma cota, selecione-a e arraste; o lado (dentro ou fora) pode ser invertido. Ao tocar numa cota, os pontos medidos ficam destacados.
+- As cotas automáticas mostram a face externa por fora e a face interna de cada ambiente por dentro. Uma cota automática pode virar editável.
+- Cotas de versões anteriores são convertidas automaticamente.
+
+**Edição contextual (botão ⋯ no cartão)**
+- O menu oferece Duplicar, Dividir, Girar 90°, Espelhar ↔/↕, Bloquear/Desbloquear, Inverter abertura e Trocar dobradiça (portas), Selecionar vários e Excluir.
+- Seleção múltipla: toque e segure um elemento, ou use ⋯ › Selecionar vários. Os itens selecionados podem ser movidos, duplicados, girados, espelhados, unidos, bloqueados ou excluídos juntos.
+- Contra movimentos acidentais, só se arrasta o que já está selecionado. Elementos bloqueados não se movem e pedem confirmação antes de serem excluídos.
+
+**Atração (ímã)**
+- O ímã reconhece extremidades, pontos médios, quinas reais, interseções de eixos, face externa, face interna e eixo, com marcador e nome do ponto.
+- Com o Atrair desligado, o desenho fica livre (vale só o Orto).
+
+**Exibir (menu compacto)**
+- Liga e desliga cotas externas, cotas internas, cotas automáticas, nomes e áreas dos ambientes, identificação das paredes, dimensões de portas e janelas e a grade.
+
 ## Novidades da versão 2.1.4 — Studio: Unir paredes (Wall Join)
 
 - **Unir paredes:** toque em uma parede, depois em **Unir** (no cartão ou no painel). Toque nas outras paredes do encontro e confirme em **Unir paredes**. Dá para selecionar 2 ou mais paredes de uma vez.
