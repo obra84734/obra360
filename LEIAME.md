@@ -2,6 +2,18 @@
 
 Aplicativo web (HTML5 + CSS3 + JavaScript) que funciona offline e pode ser instalado na tela inicial do celular ou do tablet (PWA). Não precisa de servidor próprio, banco de dados externo nem de nenhum programa instalado no computador.
 
+## Novidades da versão 2.4.0 — Studio: percurso inteligente no Desenho Direcional
+
+- **Análise do percurso:** antes de criar uma parede, o modo direcional verifica se o caminho passa sobre paredes que já existem, em qualquer sentido em que tenham sido desenhadas.
+  - **Sobreposição total:** só desloca o ponto ativo, exatamente na distância informada, sem criar parede.
+  - **Sobreposição parcial:** cria somente os trechos que ainda não têm parede.
+  - **Sem sobreposição:** cria a parede normalmente.
+- **Divisões internas:** dá para andar sobre uma parede existente e virar para criar uma divisória. A ponta que chega no meio da parede vira uma união em T. A parede existente não é dividida, não muda de medida e os vãos dela ficam onde estão.
+- **Sem duplicidade:** a parede existente não é contada de novo. Comprimento, áreas, volume, materiais, custos e o 3D usam só as paredes realmente criadas.
+- **Prévia:** o percurso aparece em laranja tracejado, os trechos existentes em laranja e os trechos novos em verde. Um resumo mostra o percurso, quanto passa sobre parede existente e quanto é parede nova. Quando só há deslocamento, o botão vira "→ Deslocar ponto".
+- **Segurança:** paredes paralelas próximas, mas fora do alinhamento, não são reaproveitadas, e o app pede confirmação antes de criar uma parede sobreposta. Se o trecho novo continua uma parede com outra espessura ou altura, o app avisa antes e usa as medidas dela para ficar alinhado.
+- **Desfazer/Refazer** também valem para os deslocamentos.
+
 ## Novidades da versão 2.3.0 — Studio: Desenho Direcional
 
 - **Ferramenta Parede:** ganhou dois modos, **Livre** (o de antes) e **Direcional**. A troca fica na barra abaixo do desenho e pode ser feita a qualquer momento.

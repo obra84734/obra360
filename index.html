@@ -369,6 +369,8 @@ label.st-tb{cursor:pointer}
 .st-dir .dd-i{margin:8px 0 0;font-size:.78rem;color:var(--tx2);line-height:1.35}
 .st-dir .btn:disabled{opacity:.45;pointer-events:none}
 .st-dir.side{left:auto;right:8px;width:min(380px,calc(100% - 16px))}
+.st-dir .dd-sum{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--tx) 6%,transparent);font-size:.8rem}
+.st-dir .dd-sum b{font-weight:700}.st-dir .dd-sum .ex b{color:#F5A623}.st-dir .dd-sum .nv b{color:#00a884}.st-dir .dd-sum .wn{color:#e5484d;font-weight:600}
 </style>
 </head>
 <body>
@@ -439,7 +441,7 @@ function setSaved(){const e=$('#saved');if(e)e.textContent=saveSt}
 
 /* ---------- 3. Modelo de dados ---------- */
 const VERSAO=1; /* versão do formato de dados (backups) */
-const APP_VERSION='2.3.0'; /* versão do aplicativo — manter igual ao service-worker.js */
+const APP_VERSION='2.4.0'; /* versão do aplicativo — manter igual ao service-worker.js */
 const UNIDADES=[['un','Unidade'],['milheiro','Milheiro'],['m','Metro'],['m²','Metro quadrado'],['m³','Metro cúbico'],['kg','Quilograma'],['t','Tonelada'],['L','Litro'],['saco','Saco'],['barra','Barra'],['cx','Caixa'],['carrada','Carrada']];
 const INDIV=new Set(['un','saco','barra','cx']);
 const CATS_MAT=['Aglomerantes','Agregados','Concreto','Aço','Blocos e tijolos','Madeira e formas','Argamassas','Elétrica','Hidráulica','Revestimentos','Pintura','Cobertura','Outros'];
@@ -2231,64 +2233,120 @@ function menuItens(st, list) {
 }
 function menuHTML(st, list) { return `<div class="qm">${menuItens(st, list).map(([a, i, l]) => `<button class="mi${a === 'stDel' ? ' dg' : ''}" data-a="${a}">${icx(i)}<span>${l}</span></button>`).join('')}</div>`; }
 
-/* ======================= DESENHO DIRECIONAL (2.3) =======================
-   Sequência de paredes por seta + comprimento. O comprimento informado vale para a linha de referência escolhida
-   (face interna, face externa ou eixo) e é preservado exatamente: o eixo de cada parede é obtido deslocando a linha
-   de referência de meia espessura para o lado do corpo da parede. As quinas ficam em nós comuns (tratamento automático). */
+/* ======================= DESENHO DIRECIONAL (2.3 / 2.4 percurso inteligente) =======================
+   Sequência de segmentos por seta + comprimento. O comprimento vale para a linha de referência (face interna, face externa
+   ou eixo) e é preservado exatamente. Antes de criar, cada segmento é comparado com as paredes existentes:
+   trecho já construído = só percorrido (o ponto ativo anda, nada é criado); trecho livre = parede nova. */
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }, DIR_NOME = { up: 'para cima', down: 'para baixo', left: 'para a esquerda', right: 'para a direita' };
-const nL = d => [-d[1], d[0]];
+const nL = d => [-d[1], d[0]], dot2 = (a, b) => a[0] * b[0] + a[1] * b[1], crs2 = (a, b) => a[0] * b[1] - a[1] * b[0];
+const DD_TOL = 0.006;
 function lineX(p, d, q, e) { const cr = d[0] * e[1] - d[1] * e[0]; if (Math.abs(cr) < 1e-9) return null; const r = sub2(q, p), t = (r[0] * e[1] - r[1] * e[0]) / cr; return add2(p, mul2(d, t)); }
-/* lado interno da sequência: +1 = lado do normal esquerdo (nL) — definido pelo sentido das curvas */
-function ddSigma(D, extra) { const ds = D.segs.map(s => s.d).concat(extra ? [extra] : []); if (D.anchor && D.anchor.din) ds.unshift(D.anchor.din); let t = 0; for (let i = 1; i < ds.length; i++) t += ds[i - 1][0] * ds[i][1] - ds[i - 1][1] * ds[i][0]; return (t < -1e-9 ? -1 : 1) * (D.flip || 1); }
-/* calcula linha de referência e eixos; extra = segmento de prévia {d, L, e} */
+/* lado do corpo de cada segmento (+1 = lado do normal esquerdo). O lado de dentro (σ) vem do primeiro trecho percorrido
+   sobre parede existente ou da primeira curva; um retorno (seta oposta) inverte o lado relativo, mantendo o lado físico. */
+function ddSides(D, segs) {
+  const all = (D.anchor && D.anchor.din ? [{ d: D.anchor.din, virt: 1 }] : []).concat(segs), o = [1];
+  for (let i = 1; i < all.length; i++) o[i] = o[i - 1] * (dot2(all[i - 1].d, all[i].d) < -0.999 ? -1 : 1);
+  let base = null; const ref = D.ref;
+  all.forEach((x, i) => { if (base == null && x.sInf != null && ref !== 'eixo') base = (ref === 'int' ? -x.sInf : x.sInf) * o[i]; });
+  if (base == null) for (let i = 1; i < all.length; i++) { const c = crs2(all[i - 1].d, all[i].d); if (Math.abs(c) > 1e-9) { base = Math.sign(c) * o[i - 1]; break; } }
+  if (base == null) base = 1; base *= (D.flip || 1);
+  const off = all.length - segs.length;
+  return segs.map((sg, i) => { const sig = base * o[i + off]; return { sig, s: ref === 'eixo' ? 0 : (sg.sOv != null ? sg.sOv : (ref === 'int' ? -sig : sig)) }; });
+}
+const segE = sg => sg.eOv != null ? sg.eOv : sg.e;
 function ddSolve(st, D, extra) {
   const segs = D.segs.map(s => ({ ...s })).concat(extra ? [extra] : []); if (!segs.length) return null;
-  const sig = ddSigma(D, extra && extra.d), s = D.ref === 'eixo' ? 0 : (D.ref === 'int' ? -sig : sig), off = sg => mul2(nL(sg.d), s * sg.e / 2);
+  const SD = ddSides(D, segs), off = i => D.ref === 'eixo' && segs[i].sOv == null ? [0, 0] : mul2(nL(segs[i].d), SD[i].s * segE(segs[i]) / 2);
   const A = D.anchor; let R0;
   if (A.type === 'free') R0 = A.P;
-  else { const s0 = segs[0], l0p = sub2(A.P, off(s0)); let bp, bd;
-    if (A.type === 'end') { bd = A.din; bp = sub2(A.P, mul2(nL(A.din), s * A.e / 2)); if (bd[0] * s0.d[0] + bd[1] * s0.d[1] < -0.999) return { err: 'volta' }; }
-    else { bd = A.wd; const nw = nL(A.wd), sgn = Math.sign(nw[0] * s0.d[0] + nw[1] * s0.d[1]) || 1; bp = D.ref === 'eixo' ? A.P : add2(A.P, mul2(nw, sgn * A.e / 2)); }
-    R0 = lineX(l0p, s0.d, bp, bd) || l0p; }
+  else { const d0 = segs[0].d, l0p = sub2(A.P, off(0));
+    /* referência inicial: face (ou eixo) da parede transversal que chega ao ponto de partida */
+    let Q = null, bq = 1e-3; st.paredes.forEach(z => { const at = same(z.a, A.P) || same(z.b, A.P) || projSeg(A.P, z.a, z.b).d < 1e-4; if (!at) return; const c = Math.abs(crs2(wDir(z), d0)); if (c > bq) { bq = c; Q = z; } });
+    if (Q) { const nq = wNor(Q), sg = Math.sign(dot2(nq, d0)) || 1, side = D.ref === 'eixo' ? 0 : (D.ref === 'int' ? sg : -sg); R0 = lineX(l0p, d0, add2(Q.a, mul2(nq, side * stN(Q.esp) / 2)), wDir(Q)) || l0p; }
+    else R0 = l0p; }
   const R = [R0]; segs.forEach((sg, i) => R.push(add2(R[i], mul2(sg.d, sg.L))));
-  const ax = segs.map((sg, i) => ({ p: add2(R[i], off(sg)), d: sg.d })), N = segs.length, Av = [];
+  const ax = segs.map((sg, i) => ({ p: add2(R[i], off(i)), d: sg.d })), N = segs.length, Av = [];
   Av[0] = A.type === 'free' ? ax[0].p : A.P;
-  for (let i = 1; i < N; i++) Av[i] = lineX(ax[i - 1].p, ax[i - 1].d, ax[i].p, ax[i].d) || add2(R[i], off(segs[i]));
-  Av[N] = add2(R[N], off(segs[N - 1]));
-  const gap = sub2(R[N], R0), closed = N > 2 && Math.hypot(...gap) < 0.005;
+  for (let i = 1; i < N; i++) Av[i] = lineX(ax[i - 1].p, ax[i - 1].d, ax[i].p, ax[i].d) || add2(R[i], off(i));
+  Av[N] = add2(R[N], off(N - 1));
+  const gap = sub2(R[N], R0), closed = N > 2 && Math.hypot(...gap) < 0.005 && segs[N - 1].kind !== 'mov';
   if (closed) { const X = lineX(ax[N - 1].p, ax[N - 1].d, ax[0].p, ax[0].d); if (X) { Av[N] = X; if (A.type === 'free') Av[0] = X; } }
-  return { R, Av, gap, closed, sig, s };
+  return { R, Av, ax, gap, closed, SD, segs };
 }
+/* paredes paralelas que o segmento i percorre: alinhadas (mesma face/eixo) ou desalinhadas (sobreposição perigosa) */
+function ddOver(st, D, sol, i, skip) {
+  const sg = sol.segs[i], d = sg.d, n = nL(d), R0 = sol.R[i], L = sg.L, G = geo(st), al = [], mis = [];
+  for (const z of st.paredes) {
+    if (skip && skip.has(z.id)) continue; if (Math.abs(crs2(wDir(z), d)) > 1e-3) continue;
+    const hz = stN(z.esp) / 2, del = dot2(n, sub2(z.a, R0)), tgt = D.ref === 'eixo' ? 0 : hz;
+    const P = G.P[z.id], ts = P.map(p => dot2(d, sub2(p, R0))), lo = Math.max(0, Math.min(...ts)), hi = Math.min(L, Math.max(...ts));
+    if (hi - lo < 0.005) continue;
+    if (Math.abs(Math.abs(del) - tgt) < DD_TOL) al.push({ z, lo, hi, sz: Math.sign(del) || 1 });
+    else if (Math.abs(del) < hz + segE(sg) / 2 + tgt - 0.002) mis.push({ z, off: Math.abs(Math.abs(del) - tgt) });
+  }
+  return { al, mis };
+}
+/* trechos livres (a construir) do eixo do segmento i, descontando as paredes percorridas */
+function ddPieces(st, sol, i, cov) {
+  const sg = sol.segs[i], d = sg.d, O = sol.ax[i].p, tA = dot2(d, sub2(sol.Av[i], O)), tB = dot2(d, sub2(sol.Av[i + 1], O));
+  const iv = cov.map(id => st.paredes.find(z => z.id === id)).filter(Boolean).map(z => { const a = dot2(d, sub2(z.a, O)), b = dot2(d, sub2(z.b, O)); return [Math.min(a, b), Math.max(a, b)]; }).sort((a, b) => a[0] - b[0]);
+  const out = []; let cur = tA; iv.forEach(([a, b]) => { if (b <= cur + 1e-6) return; if (a > cur + 0.005) out.push([cur, Math.min(a, tB)]); cur = Math.max(cur, b); }); if (tB > cur + 0.005) out.push([cur, tB]);
+  return out.filter(([a, b]) => b - a > 0.005).map(([a, b]) => [add2(O, mul2(d, a)), add2(O, mul2(d, b))]);
+}
+function ddRefCover(sol, i, al) { const L = sol.segs[i].L, iv = al.map(x => [x.lo, x.hi]).sort((a, b) => a[0] - b[0]); let c = 0, cur = 0; iv.forEach(([a, b]) => { a = Math.max(a, cur); if (b > a) { c += b - a; cur = b; } }); return Math.min(L, c); }
 function ddApply(st, D) {
-  const r = ddSolve(st, D); if (!r || r.err) return r;
-  D.segs.forEach((sg, i) => { const w = st.paredes.find(z => z.id === sg.id); if (!w) return; w.a = [stR(r.Av[i][0], 4), stR(r.Av[i][1], 4)]; w.b = [stR(r.Av[i + 1][0], 4), stR(r.Av[i + 1][1], 4)]; });
+  const r = ddSolve(st, D); if (!r) return r;
+  D.segs.forEach((sg, i) => { const ids = sg.ids || (sg.id ? [sg.id] : []); if (!ids.length) return;
+    const pcs = sg.cov && sg.cov.length ? ddPieces(st, r, i, sg.cov) : [[r.Av[i], r.Av[i + 1]]];
+    ids.forEach((id, k) => { const w = st.paredes.find(z => z.id === id), p = pcs[k]; if (!w || !p) return; w.a = [stR(p[0][0], 4), stR(p[0][1], 4)]; w.b = [stR(p[1][0], 4), stR(p[1][1], 4)]; }); });
   return r;
 }
-function ddProps(st, D) { const w = D.segs.length ? st.paredes.find(z => z.id === D.segs[D.segs.length - 1].id) : (D.anchor.w && st.paredes.find(z => z.id === D.anchor.w)); return w ? { esp: stN(w.esp), alt: w.alt, tipo: w.tipo, mat: w.mat, cor: w.cor || null } : { esp: st.cfg.esp, alt: st.cfg.alt, tipo: 'externa', mat: st.cfg.mat, cor: null }; }
-/* inicia a sequência num ponto livre, numa extremidade ou num ponto de uma parede */
+function ddProps(st, D) { for (let i = D.segs.length - 1; i >= 0; i--) { const ids = D.segs[i].ids || []; const w = ids.length && st.paredes.find(z => z.id === ids[ids.length - 1]); if (w) return { esp: stN(w.esp), alt: w.alt, tipo: w.tipo, mat: w.mat, cor: w.cor || null }; }
+  const w = D.anchor.w && st.paredes.find(z => z.id === D.anchor.w); return w ? { esp: stN(w.esp), alt: w.alt, tipo: w.tipo, mat: w.mat, cor: w.cor || null } : { esp: st.cfg.esp, alt: st.cfg.alt, tipo: 'externa', mat: st.cfg.mat, cor: null }; }
+function ddNew(D) { return { ref: D.ref, segs: [], dir: null, flip: 1, hist: [], fut: [], anchor: D.anchor }; }
 function ddStart(st, raw, sp) {
-  const D = { ref: st.cfg.dirRef || 'int', segs: [], dir: null, flip: 1 };
+  const D = { ref: st.cfg.dirRef || 'int' };
   const src = sp && sp.src, w = src && src.w && st.paredes.find(z => z.id === src.w);
   if (w && src.f === 'pt') { const P = src.e ? w.b : w.a, O = src.e ? w.a : w.b, d = sub2(P, O), L = Math.hypot(...d) || 1; D.anchor = { type: 'end', P: P.slice(), din: [d[0] / L, d[1] / L], e: stN(w.esp), w: w.id }; }
   else { let hw = null, best = 1e9; st.paredes.forEach(z => { const pr = projSeg(sp.p, z.a, z.b); if (pr.d < stN(z.esp) / 2 + 0.01 && pr.d < best && pr.t > 0.001 && pr.t < 0.999) { best = pr.d; hw = { z, q: pr.q }; } });
     if (hw) D.anchor = { type: 'mid', P: hw.q, wd: wDir(hw.z), e: stN(hw.z.esp), w: hw.z.id }; else D.anchor = { type: 'free', P: sp.p.slice() }; }
-  E.dd = D; ddUI(); draw();
+  E.dd = ddNew(D); ddUI(); draw();
 }
-function ddFromWall(st, w, end) { const P = end ? w.b : w.a, O = end ? w.a : w.b, d = sub2(P, O), L = Math.hypot(...d) || 1; E.dd = { ref: st.cfg.dirRef || 'int', segs: [], dir: null, flip: 1, anchor: { type: 'end', P: P.slice(), din: [d[0] / L, d[1] / L], e: stN(w.esp), w: w.id, end } }; }
+function ddFromWall(st, w, end) { const P = end ? w.b : w.a, O = end ? w.a : w.b, d = sub2(P, O), L = Math.hypot(...d) || 1; E.dd = ddNew({ ref: st.cfg.dirRef || 'int', anchor: { type: 'end', P: P.slice(), din: [d[0] / L, d[1] / L], e: stN(w.esp), w: w.id, end } }); }
 function ddLenVal() { const i = document.getElementById('stDirL'); const v = i ? parseNum(i.value) : NaN; return Number.isFinite(v) && v > 0 ? v : null; }
+/* analisa o segmento proposto: devolve o segmento ajustado, os trechos novos e o resumo */
+function ddPlan(st, D, L) {
+  const pr = ddProps(st, D), sg = { d: DIRS[D.dir], dn: D.dir, L, e: stN(pr.esp) };
+  let sol = ddSolve(st, D, sg); const i = D.segs.length;
+  let ov = ddOver(st, D, sol, i);
+  if (ov.al.length) { const z = ov.al[0]; let sz = z.sz;
+    /* no primeiro trecho, percorre a face certa: interna = lado de dentro da parede percorrida; externa = lado de fora */
+    if (i === 0 && D.ref !== 'eixo') { const so = sideOut(st, z.z); if (so) { const out = mul2(wNor(z.z), so), want = (D.ref === 'int' ? 1 : -1) * (Math.sign(dot2(nL(sg.d), out)) || 1); sz = want; } }
+    if (D.ref !== 'eixo') { sg.sOv = sz; sg.sInf = sz; } sg.eOv = stN(z.z.esp); sol = ddSolve(st, D, sg); ov = ddOver(st, D, sol, i); }
+  const cov = ov.al.map(x => x.z.id), pieces = ddPieces(st, sol, i, cov), exist = ddRefCover(sol, i, ov.al), nova = pieces.reduce((s, [a, b]) => s + dist(a, b), 0);
+  sg.kind = !pieces.length ? 'mov' : cov.length ? 'mix' : 'wall'; sg.cov = cov;
+  return { sg, sol, ov, pieces, exist, nova: sg.kind === 'wall' ? L : Math.max(0, L - exist), pr, base: ov.al[0] && ov.al[0].z };
+}
 function ddAdd(st) {
   const D = E.dd; if (!D) return; if (!D.dir) return toast('Escolha a direção (setas).');
   const L = ddLenVal(); if (!L) { const i = document.getElementById('stDirL'); if (i) i.focus(); return toast('Informe o comprimento em metros.'); }
   if (L > 25 && !confirm(`Comprimento de ${stNum(L, 2)} m. Confirmar?`)) return;
-  const pr = ddProps(st, D), sg = { d: DIRS[D.dir], dn: D.dir, L, e: stN(D.esp || pr.esp) };
-  const test = ddSolve(st, D, sg); if (!test || test.err) return toast('Essa direção volta sobre a parede anterior. Escolha outra.');
+  const P = ddPlan(st, D, L), sg = P.sg;
+  if (P.ov.mis.length) { const m = P.ov.mis[0]; if (!confirm(`O percurso passa sobre ${m.z.nome}, mas fora do alinhamento (${stNum(m.off * 100, 1)} cm de diferença). Criar a parede assim geraria sobreposição. Continuar mesmo assim?`)) return; }
+  let props = P.pr;
+  if (P.pieces.length && P.base) { const z = P.base, dE = Math.abs(stN(z.esp) - stN(props.esp)) > 1e-4, dH = Math.abs(stN(z.alt) - stN(props.alt)) > 1e-4;
+    if ((dE || dH) && !confirm(`O trecho novo continua ${z.nome} (espessura ${stNum(stN(z.esp), 2)} m, altura ${stNum(stN(z.alt), 2)} m). Para ficar alinhado, a parte nova usará essas medidas${dE ? ` em vez de ${stNum(stN(props.esp), 2)} m de espessura` : ''}. Continuar?`)) return;
+    props = { ...props, esp: stN(z.esp), alt: z.alt }; }
+  D.hist.push({ n: D.segs.length, flip: D.flip }); D.fut = [];
   push();
-  const w = { id: sid('w'), nome: proxNome(st, 'P'), a: [0, 0], b: [1, 0], esp: sg.e, alt: pr.alt, tipo: pr.tipo, mat: pr.mat, cor: pr.cor, oculto: false, dimRef: { ref: D.ref, L } };
-  st.paredes.push(w); sg.id = w.id; D.segs.push(sg);
+  sg.ids = P.pieces.map(() => { const w = { id: sid('w'), nome: proxNome(st, 'P'), a: [0, 0], b: [1, 0], esp: props.esp, alt: props.alt, tipo: props.tipo, mat: props.mat, cor: props.cor, oculto: false }; if (sg.kind === 'wall') w.dimRef = { ref: D.ref, L }; st.paredes.push(w); return w.id; });
+  D.segs.push(sg);
   const r = ddApply(st, D);
-  commit(`parede ${w.nome} adicionada`);
-  const i = document.getElementById('stDirL'); if (i) { i.value = ''; }
-  if (r && r.closed) { ddEnd(st, true); toast(`Ambiente fechado: o último segmento encontrou o ponto inicial. ${D.segs.length} paredes, medidas pela ${REF_NOME[D.ref]}.`); return; }
+  commit(sg.kind === 'mov' ? 'ponto ativo deslocado' : `parede ${(st.paredes.find(z => z.id === sg.ids[0]) || {}).nome || ''} adicionada`);
+  const inp = document.getElementById('stDirL'); if (inp) inp.value = '';
+  if (sg.kind === 'mov') toast(`Percorrido ${stNum(L, 2)} m sobre parede existente. Nenhuma parede criada.`);
+  else if (sg.kind === 'mix') toast(`Percurso ${stNum(L, 2)} m: ${stNum(P.exist, 2)} m sobre parede existente, ${stNum(P.nova, 2)} m de parede nova.`);
+  if (r && r.closed) { ddEnd(st, true); toast(`Ambiente fechado: o último segmento encontrou o ponto inicial (medidas pela ${REF_NOME[D.ref]}).`); return; }
   D.dir = null; ddUI(); ddKeep(st, r); draw();
 }
 function ddKeep(st, r) {
@@ -2298,45 +2356,67 @@ function ddKeep(st, r) {
   let dx = 0, dy = 0; if (q[0] < 30) dx = 30 - q[0] + 40; else if (q[0] > x1) dx = x1 - q[0] - 40; if (q[1] < 30) dy = 30 - q[1] + 40; else if (q[1] > y1) dy = y1 - q[1] - 40;
   if (dx || dy) { c.ox += dx; c.oy += dy; }
 }
+/* ao finalizar: pontas que chegam no meio de outra parede formam união em T (sem dividir nem alterar a parede existente) */
+function ddTJoins(st, D) {
+  const ids = new Set(D.segs.flatMap(s => s.ids || [])); let n = 0;
+  st.paredes.filter(w => ids.has(w.id)).forEach(w => [w.a, w.b].forEach(p => st.paredes.forEach(z => { if (z === w || ids.has(z.id) || same(z.a, p) || same(z.b, p)) return; const pr = projSeg(p, z.a, z.b); if (pr.d > 1e-3 || pr.t < 1e-3 || pr.t > 1 - 1e-3 || Math.abs(crs2(wDir(z), wDir(w))) < 1e-3) return;
+    if (!(st.unioes || []).some(u => u.paredes.includes(w.id) && u.paredes.includes(z.id))) { st.unioes = st.unioes || []; st.unioes.push({ id: sid('u'), paredes: [w.id, z.id] }); n++; } })));
+  return n;
+}
 function ddEnd(st, quiet) {
-  const D = E.dd; E.dd = null; if (D && D.segs.length) { unir(st); const last = D.segs[D.segs.length - 1]; commit(); if (!quiet) toast(`Sequência finalizada: ${D.segs.length} parede(s).`); }
+  const D = E.dd; E.dd = null; const made = D ? D.segs.reduce((s, g) => s + (g.ids || []).length, 0) : 0;
+  if (D && D.segs.length) { ddTJoins(st, D); commit(); if (!quiet) toast(made ? `Sequência finalizada: ${made} parede(s) nova(s).` : 'Sequência finalizada sem paredes novas.'); }
   ddUI(); draw();
 }
-function ddUndoSync(st) { const D = E.dd; if (!D) return; while (D.segs.length && !st.paredes.some(w => w.id === D.segs[D.segs.length - 1].id)) D.segs.pop(); ddUI(); }
+function ddHistUndo() { const D = E.dd; if (!D || !D.hist || !D.hist.length) return; const h = D.hist.pop(); D.fut.push({ segs: D.segs.slice(h.n), flip: D.flip }); D.segs.length = h.n; D.flip = h.flip; ddUI(); }
+function ddHistRedo() { const D = E.dd; if (!D || !D.fut || !D.fut.length) return; const f = D.fut.pop(); D.hist.push({ n: D.segs.length, flip: D.flip }); D.segs.push(...f.segs); D.flip = f.flip; ddUI(); }
 function ddPanel(st) {
   const D = E.dd, on = st.cfg.wallMode === 'dir' && E.tool === 'parede'; if (!on) return '';
   if (E.ddMin) return `<button class="dd-pill" data-a="stDirMin">${icx('dirpad')}<span>Direcional</span>▴</button>`;
   const b = k => `<button class="dd-ar${D && D.dir === k ? ' on' : ''}" data-a="stDirSet" data-v="${k}" aria-label="${DIR_NOME[k]}"${D ? '' : ' disabled'}>${icx('ar_' + k)}</button>`;
-  const r = D && D.segs.length ? ddSolve(st, D) : null, gap = r ? Math.hypot(...r.gap) : 0;
+  const r = D && D.segs.length ? ddSolve(st, D) : null, gap = r ? Math.hypot(...r.gap) : 0, made = D ? D.segs.reduce((s, g) => s + (g.ids || []).length, 0) : 0;
   const info = !D ? 'Toque no desenho para escolher o ponto inicial: uma extremidade, um ponto de parede ou um ponto livre.'
-    : `${D.anchor.type === 'end' ? 'Continuando da extremidade de ' + esc((st.paredes.find(z => z.id === D.anchor.w) || {}).nome || '') : D.anchor.type === 'mid' ? 'Começando no meio de ' + esc((st.paredes.find(z => z.id === D.anchor.w) || {}).nome || '') : 'Começando em ponto livre'} · ${D.segs.length} parede(s)${D.segs.length > 1 ? ` · até o início: ${stNum(gap, 2)} m` : ''}`;
+    : `${D.anchor.type === 'end' ? 'Partindo da extremidade de ' + esc((st.paredes.find(z => z.id === D.anchor.w) || {}).nome || '') : D.anchor.type === 'mid' ? 'Partindo do meio de ' + esc((st.paredes.find(z => z.id === D.anchor.w) || {}).nome || '') : 'Partindo de ponto livre'} · ${made} parede(s) nova(s)${D.segs.length > 1 ? ` · até o início: ${stNum(gap, 2)} m` : ''}`;
   return `<div class="dd-h"><b>Desenho direcional</b><select data-sp="cfg:dirRef" data-st="t" aria-label="Referência do comprimento"${D && D.segs.length ? ' disabled' : ''}>${['int', 'ext', 'eixo'].map(v => `<option value="${v}"${(D ? D.ref : st.cfg.dirRef || 'int') === v ? ' selected' : ''}>${REF_NOME[v]}</option>`).join('')}</select><button class="ib2" data-a="stDirMin" title="Recolher">▾</button></div>
   <div class="dd-b"><div class="dd-pad"><span></span>${b('up')}<span></span>${b('left')}<span class="dd-c">${D ? '<i></i>' : ''}</span>${b('right')}<span></span>${b('down')}<span></span></div>
   <div class="dd-f"><label class="q"><span>Comprimento</span><div><input id="stDirL" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0,00"${D ? '' : ' disabled'}><em>m</em></div></label>
-  <button class="btn pr dd-add" data-a="stDirAdd"${D && D.dir ? '' : ' disabled'}>+ Adicionar parede</button>
+  <button class="btn pr dd-add" data-a="stDirAdd"${D && D.dir ? '' : ' disabled'}>+ Adicionar</button>
   <div class="dd-row"><button class="btn sm" data-a="stDirFlip"${D && D.ref !== 'eixo' ? '' : ' disabled'} title="Troca o lado em que fica o corpo da parede">⇄ Lado</button><button class="btn sm" data-a="stDirEnd"${D ? '' : ' disabled'}>Finalizar</button></div></div></div>
+  <div class="dd-sum" id="stDirSum"></div>
   <p class="dd-i">${info}${D && D.dir ? ` · Direção: ${DIR_NOME[D.dir]}` : ''}</p>`;
 }
-function ddUI() { const st = ST_(), el = document.getElementById('stDir'); if (!el) return; const on = st.cfg.wallMode === 'dir' && E.tool === 'parede'; el.style.display = on ? '' : 'none'; el.classList.toggle('min', !!E.ddMin); const hm = document.getElementById('stMsg'); if (hm) hm.style.visibility = on && !E.ddMin ? 'hidden' : ''; const bx = document.getElementById('stBox'); if (bx) { const r = bx.getBoundingClientRect(); el.classList.toggle('side', r.width > r.height * 1.35 && r.width > 640); } const v = document.getElementById('stDirL'), keep = v ? v.value : ''; el.innerHTML = ddPanel(st); const n = document.getElementById('stDirL'); if (n && keep) n.value = keep; const m = document.getElementById('stWm'); if (m) { m.classList.toggle('on', E.tool === 'parede'); m.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === (st.cfg.wallMode || 'livre'))); } }
+/* resumo compacto do percurso proposto (atualizado na prévia) */
+function ddSum(st) {
+  const el = document.getElementById('stDirSum'); if (!el) return; const D = E.dd, L = ddLenVal();
+  if (!D || !D.dir || !L) { el.innerHTML = ''; el.style.display = 'none'; return null; }
+  const P = ddPlan(st, D, L); el.style.display = '';
+  el.innerHTML = `<span>Percurso <b>${stNum(L, 2)} m</b></span><span class="ex">Parede existente <b>${stNum(P.exist, 2)} m</b></span><span class="nv">Nova parede <b>${stNum(P.nova, 2)} m</b></span>${P.ov.mis.length ? `<span class="wn">⚠ desalinhado com ${esc(P.ov.mis[0].z.nome)}</span>` : ''}`;
+  const b = document.querySelector('#stDir .dd-add'); if (b) b.textContent = P.sg.kind === 'mov' ? '→ Deslocar ponto' : '+ Adicionar parede';
+  return P;
+}
+function ddUI() { const st = ST_(), el = document.getElementById('stDir'); if (!el) return; const on = st.cfg.wallMode === 'dir' && E.tool === 'parede'; el.style.display = on ? '' : 'none'; el.classList.toggle('min', !!E.ddMin); const hm = document.getElementById('stMsg'); if (hm) hm.style.visibility = on && !E.ddMin ? 'hidden' : ''; const bx = document.getElementById('stBox'); if (bx) { const r = bx.getBoundingClientRect(); el.classList.toggle('side', r.width > r.height * 1.35 && r.width > 640); } const v = document.getElementById('stDirL'), keep = v ? v.value : ''; el.innerHTML = ddPanel(st); const n = document.getElementById('stDirL'); if (n && keep) n.value = keep; ddSum(st); const m = document.getElementById('stWm'); if (m) { m.classList.toggle('on', E.tool === 'parede'); m.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === (st.cfg.wallMode || 'livre'))); } }
 function drawDD(x, st, col) {
   const D = E.dd; if (!D) return;
-  const W = toS, L = ddLenVal(), pr = ddProps(st, D), ex = D.dir ? { d: DIRS[D.dir], L: L || 0, e: stN(D.esp || pr.esp) } : null;
-  const r = ex && L ? ddSolve(st, D, ex) : (D.segs.length ? ddSolve(st, D) : null);
+  const W = toS, L = ddLenVal(), P = D.dir && L ? ddPlan(st, D, L) : null, r = P ? P.sol : (D.segs.length ? ddSolve(st, D) : null);
   x.save();
-  if (r && !r.err && ex && L) { /* prévia: contorno tracejado da nova parede e a linha de referência */
-    const N = r.Av.length - 1, a = r.Av[N - 1], b = r.Av[N], d = ex.d, n = mul2(nL(d), ex.e / 2), poly = [add2(a, n), add2(b, n), sub2(b, n), sub2(a, n)].map(W);
-    x.setLineDash([7, 5]); x.strokeStyle = '#F5A623'; x.lineWidth = 2; x.beginPath(); poly.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.stroke();
-    const ra = W(r.R[N - 1]), rb = W(r.R[N]); x.setLineDash([]); x.strokeStyle = COTA_COR[D.ref] || '#F5A623'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(ra[0], ra[1]); x.lineTo(rb[0], rb[1]); x.stroke();
-    const m = mul2(add2(ra, rb), 0.5); x.font = '700 13px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; const t = stNum(L, 2) + ' m'; const tw = x.measureText(t).width + 12; x.fillStyle = css('--card'); x.fillRect(m[0] - tw / 2, m[1] - 22, tw, 18); x.fillStyle = '#F5A623'; x.fillText(t, m[0], m[1] - 13);
+  if (P && r) { const N = r.Av.length - 1, ra = W(r.R[N - 1]), rb = W(r.R[N]);
+    /* percurso (laranja tracejado) */
+    x.setLineDash([8, 6]); x.strokeStyle = '#F5A623'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(ra[0], ra[1]); x.lineTo(rb[0], rb[1]); x.stroke(); x.setLineDash([]);
+    const ud = sub2(rb, ra), lu = Math.hypot(...ud) || 1, u = [ud[0] / lu, ud[1] / lu]; x.beginPath(); x.moveTo(rb[0] - u[0] * 10 - u[1] * 6, rb[1] - u[1] * 10 + u[0] * 6); x.lineTo(rb[0], rb[1]); x.lineTo(rb[0] - u[0] * 10 + u[1] * 6, rb[1] - u[1] * 10 - u[0] * 6); x.stroke();
+    /* trechos existentes que serão só percorridos */
+    P.ov.al.forEach(a => { const s0 = W(add2(r.R[N - 1], mul2(P.sg.d, a.lo))), s1 = W(add2(r.R[N - 1], mul2(P.sg.d, a.hi))); x.strokeStyle = 'rgba(245,166,35,.45)'; x.lineWidth = 7; x.lineCap = 'round'; x.beginPath(); x.moveTo(s0[0], s0[1]); x.lineTo(s1[0], s1[1]); x.stroke(); x.lineCap = 'butt'; });
+    /* trechos novos (verde) */
+    const e = segE(P.sg); P.pieces.forEach(([a, b]) => { const n = mul2(nL(P.sg.d), e / 2), poly = [add2(a, n), add2(b, n), sub2(b, n), sub2(a, n)].map(W); x.fillStyle = 'rgba(0,168,132,.28)'; x.strokeStyle = '#00a884'; x.lineWidth = 2; x.setLineDash([6, 4]); x.beginPath(); poly.forEach((p, k) => k ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fill(); x.stroke(); x.setLineDash([]); });
+    P.ov.mis.forEach(m => { const poly = geo(st).P[m.z.id].map(W); x.strokeStyle = '#e5484d'; x.lineWidth = 2.5; x.beginPath(); poly.forEach((p, k) => k ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.stroke(); });
+    const m = mul2(add2(ra, rb), 0.5); x.font = '700 13px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; const t = stNum(L, 2) + ' m'; const tw = x.measureText(t).width + 12; x.fillStyle = css('--card'); x.fillRect(m[0] - tw / 2, m[1] - 24, tw, 18); x.fillStyle = '#F5A623'; x.fillText(t, m[0], m[1] - 15);
     if (r.closed) { x.fillStyle = '#00a884'; x.fillText('fecha o ambiente ✓', m[0], m[1] + 14); }
   }
-  /* ponto inicial e extremidade ativa */
-  const R0 = r && !r.err ? r.R[0] : D.anchor.P, s0 = W(R0); x.fillStyle = '#00a884'; x.beginPath(); x.arc(s0[0], s0[1], 6, 0, 7); x.fill();
-  const act = D.segs.length ? (ddSolve(st, D) || {}).Av : null, P = act ? act[act.length - 1] : D.anchor.P, sp = W(P), ph = (Date.now() / 600) % 1;
+  const R0 = r && r.R ? r.R[0] : D.anchor.P, s0 = W(R0); x.fillStyle = '#00a884'; x.beginPath(); x.arc(s0[0], s0[1], 6, 0, 7); x.fill();
+  const cur = D.segs.length ? ddSolve(st, D) : null, Pa = cur ? cur.Av[cur.Av.length - 1] : D.anchor.P, sp = W(Pa), ph = (Date.now() / 600) % 1;
   x.strokeStyle = '#F5A623'; x.lineWidth = 2; x.globalAlpha = 1 - ph; x.beginPath(); x.arc(sp[0], sp[1], 9 + ph * 12, 0, 7); x.stroke(); x.globalAlpha = 1;
   x.fillStyle = '#F5A623'; x.strokeStyle = css('--figbg') || '#fff'; x.lineWidth = 2.5; x.beginPath(); x.arc(sp[0], sp[1], 8, 0, 7); x.fill(); x.stroke();
   x.restore();
-  if (!E.ddAnim) { E.ddAnim = true; setTimeout(() => { E.ddAnim = false; if (E.dd && E.tool === "parede") draw(); }, 90); }
+  if (!E.ddAnim) { E.ddAnim = true; setTimeout(() => { E.ddAnim = false; if (E.dd && E.tool === 'parede') draw(); }, 90); }
 }
 
 /* ---------- Snap e alinhamento ---------- */
@@ -2954,7 +3034,7 @@ function onSP(t) {
 }
 document.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.sp) onSP(t); if (t.dataset && t.dataset.stup) { const f = t.files[0]; t.value = ''; if (!f) return; if (t.dataset.stup === 'sug') loadSug(f); else importRef(f); } });
 document.addEventListener('input', e => { const t = e.target; if (t.dataset && t.dataset.sp && t.type === 'range') onSP(t); });
-document.addEventListener('input', e => { if (e.target && e.target.id === 'stDirL') { const b = document.querySelector('#stDir .dd-add'); if (b && E.dd) b.disabled = !(E.dd.dir && ddLenVal()); draw(); } });
+document.addEventListener('input', e => { if (e.target && e.target.id === 'stDirL') { const b = document.querySelector('#stDir .dd-add'); if (b && E.dd) b.disabled = !(E.dd.dir && ddLenVal()); ddSum(ST_()); draw(); } });
 
 /* ---------- Obra360 AI (contrato preparado) ---------- */
 /* Contrato esperado do serviço: POST {imagem: dataURL, largura, altura} → {unidade:'px'|'m', paredes:[{a:[x,y],b:[x,y],esp?}], vaos:[{tipo:'porta'|'janela', a:[x,y], b:[x,y], alt?, peit?}]}
@@ -2985,8 +3065,8 @@ function aceitarSug() {
 /* ---------- Ações ---------- */
 Object.assign(ACT, {
   stTool: el => setTool(el.dataset.v),
-  stUndo: () => { E.multi = null; E.more = false; setTimeout(() => ddUndoSync(ST_()), 0); const s = E.undo.pop(); if (!s) return toast('Nada para desfazer'); E.redo.push(snap(ST_())); restore(s); E.sel = null; commit(); },
-  stRedo: () => { E.multi = null; E.more = false; setTimeout(() => ddUndoSync(ST_()), 0); const s = E.redo.pop(); if (!s) return toast('Nada para refazer'); E.undo.push(snap(ST_())); restore(s); E.sel = null; commit(); },
+  stUndo: () => { E.multi = null; E.more = false; if (E.undo.length) ddHistUndo(); const s = E.undo.pop(); if (!s) return toast('Nada para desfazer'); E.redo.push(snap(ST_())); restore(s); E.sel = null; commit(); },
+  stRedo: () => { E.multi = null; E.more = false; if (E.redo.length) ddHistRedo(); const s = E.redo.pop(); if (!s) return toast('Nada para refazer'); E.undo.push(snap(ST_())); restore(s); E.sel = null; commit(); },
   stFit: () => { fit(); draw(); save(); },
   stZin: () => { zoomAt(1.3, E.W / 2, E.H / 2); draw(); }, stZout: () => { zoomAt(1 / 1.3, E.W / 2, E.H / 2); draw(); },
   stTg: el => { const st = ST_(), k = el.dataset.v; st.cfg[k] = !st.cfg[k]; el.classList.toggle('on', st.cfg[k]); save(); draw(); },
@@ -3012,7 +3092,7 @@ Object.assign(ACT, {
   stDirSet: el => { if (!E.dd) return; E.dd.dir = el.dataset.v; ddUI(); draw(); const i = document.getElementById('stDirL'); if (i) { i.focus(); i.select(); } },
   stDirAdd: () => ddAdd(ST_()),
   stDirEnd: () => ddEnd(ST_()),
-  stDirFlip: () => { const st = ST_(), D = E.dd; if (!D) return; D.flip = -(D.flip || 1); if (D.segs.length) { push(); ddApply(st, D); commit('lado das paredes invertido'); } ddUI(); draw(); },
+  stDirFlip: () => { const st = ST_(), D = E.dd; if (!D) return; if (D.segs.length) { D.hist.push({ n: D.segs.length, flip: D.flip }); D.fut = []; } D.flip = -(D.flip || 1); if (D.segs.length) { push(); ddApply(st, D); commit('lado das paredes invertido'); } ddUI(); draw(); },
   stDirMin: () => { E.ddMin = !E.ddMin; ddUI(); },
   stDirFrom: () => { const st = ST_(), w = elOf(st, E.sel); if (!w) return; const end = E.lastRaw && dist(E.lastRaw, w.a) < dist(E.lastRaw, w.b) ? 0 : 1; st.cfg.wallMode = 'dir'; setTool('parede'); ddFromWall(st, w, end); ddUI(); draw(); toast(`Continuando da ponta ${end ? 'final' : 'inicial'} de ${w.nome}. Escolha a seta e o comprimento.`); },
   stVis: () => { const p = document.getElementById('stVisP'); if (!p) return; if (p.style.display !== 'none') { p.style.display = 'none'; return; } const st = ST_(), V = st.cfg.vis, ck = (k, l, v) => `<label class="chk"><input type="checkbox" data-sp="${k}" ${v ? 'checked' : ''}><span>${l}</span></label>`;
@@ -3101,7 +3181,7 @@ window.studioAfterRender = () => {
   else { if (window.Studio3D) Studio3D.unmount(); mount(); }
 };
 /* API interna compartilhada com o módulo 3D (mesma fonte de dados) */
-window.StudioCore = { migraCotas, autoCotas, cotaLay, cotaLabel, sideOut, faceIv, snapPoint, hit, quick, ST: ST_, juntas, cortes, joinKind, cutPoly, uniPares, inPoly, vaosDe, wLen, wDir, wNor, wallInfo, polyArea, polyPer, centroid, push, commit, panel, draw, E, selHTML, kv, fN, fT, fS, stNum, MATS2, COR_PAD, PISOS, onSP, icx, resumo, faces, novoStudio, validaVao };
+window.StudioCore = { ddStart, wLen, migraCotas, autoCotas, cotaLay, cotaLabel, sideOut, faceIv, snapPoint, hit, quick, ST: ST_, juntas, cortes, joinKind, cutPoly, uniPares, inPoly, vaosDe, wLen, wDir, wNor, wallInfo, polyArea, polyPer, centroid, push, commit, panel, draw, E, selHTML, kv, fN, fT, fS, stNum, MATS2, COR_PAD, PISOS, onSP, icx, resumo, faces, novoStudio, validaVao };
 })();
 
 </script>
