@@ -2,6 +2,17 @@
 
 Aplicativo web (HTML5 + CSS3 + JavaScript) que funciona offline e pode ser instalado na tela inicial do celular ou do tablet (PWA). Não precisa de servidor próprio, banco de dados externo nem de nenhum programa instalado no computador.
 
+## Novidades da versão 2.3.0 — Studio: Desenho Direcional
+
+- **Ferramenta Parede:** ganhou dois modos, **Livre** (o de antes) e **Direcional**. A troca fica na barra abaixo do desenho e pode ser feita a qualquer momento.
+- **Como usar:** toque no ponto inicial (um ponto livre, a extremidade de uma parede ou um ponto no meio de uma parede). Depois escolha a seta, digite o comprimento e toque em **Adicionar parede**. A ponta final vira automaticamente o início da próxima parede.
+- **Referência do comprimento:** face interna, face externa ou eixo, mantida durante toda a sequência. O comprimento digitado é preservado exatamente naquela referência, considerando a espessura; as quinas são tratadas automaticamente.
+- **Prévia:** a nova parede aparece tracejada antes de confirmar. A extremidade ativa pisca em amarelo e o ponto inicial fica em verde.
+- **Fechamento:** o app avisa quando o último segmento encontra o ponto inicial e fecha o ambiente. Quando não fecha, mostra quanto falta, sem ajuste silencioso.
+- A espessura, a altura, o tipo e o material vêm da parede anterior. **⇄ Lado** troca o lado do corpo da parede. **Desfazer** volta um segmento.
+- **Continuar de uma parede existente:** selecione a parede e use ⋯ › Continuar desenho daqui.
+- O painel é flutuante e pode ser recolhido. Com o tablet deitado, ele vai para a direita. O campo de comprimento abre o teclado numérico.
+
 ## Novidades da versão 2.2.0 — Studio: cotagem, edição contextual e exibição
 
 **Cotagem**

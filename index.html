@@ -341,6 +341,34 @@ label.st-tb{cursor:pointer}
 .st-vis .chk i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .st-tb:disabled{opacity:.35}
 #stCot select{max-width:150px}
+/* 2.3 — desenho direcional */
+.st-wm .btn.on{background:var(--pri);color:#101B2D;border-color:var(--pri)}
+.st-dir{position:absolute;left:8px;bottom:8px;z-index:4;width:min(400px,calc(100% - 16px));background:color-mix(in srgb,var(--card) 96%,transparent);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.st-dir.min{width:auto;padding:0;background:transparent;border:0;box-shadow:none}
+.st-dir .dd-pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--pri);background:var(--card);color:var(--tx);font-weight:700}
+.st-dir .dd-pill .ic{width:18px;height:18px}
+.st-dir .dd-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.st-dir .dd-h b{flex:1;font-size:.9rem}
+.st-dir .dd-h select{border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);padding:6px 8px;font-size:14px}
+.st-dir .ib2{width:34px;height:34px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+.st-dir .dd-b{display:flex;gap:12px;align-items:center}
+.st-dir .dd-pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:4px;flex:0 0 auto}
+.st-dir .dd-ar{width:48px;height:48px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);display:flex;align-items:center;justify-content:center}
+.st-dir .dd-ar .ic{width:22px;height:22px}
+.st-dir .dd-ar.on{background:#F5A623;border-color:#F5A623;color:#101B2D}
+.st-dir .dd-ar:disabled{opacity:.4}
+.st-dir .dd-c{display:flex;align-items:center;justify-content:center}
+.st-dir .dd-c i{width:12px;height:12px;border-radius:50%;background:#F5A623;box-shadow:0 0 0 4px color-mix(in srgb,#F5A623 30%,transparent)}
+.st-dir .dd-f{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.st-dir .q span{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--tx2)}
+.st-dir .q div{display:flex;align-items:center;border:1px solid var(--bd);border-radius:10px;background:var(--card);padding:0 10px}
+.st-dir .q input{flex:1;min-width:0;border:0;background:transparent;color:var(--tx);font-size:20px;font-weight:700;padding:8px 0;outline:0;text-align:right}
+.st-dir .q em{font-style:normal;color:var(--tx2);margin-left:6px}
+.st-dir .dd-add{min-height:46px;font-weight:700}
+.st-dir .dd-row{display:flex;gap:6px}.st-dir .dd-row .btn{flex:1;min-height:38px}
+.st-dir .dd-i{margin:8px 0 0;font-size:.78rem;color:var(--tx2);line-height:1.35}
+.st-dir .btn:disabled{opacity:.45;pointer-events:none}
+.st-dir.side{left:auto;right:8px;width:min(380px,calc(100% - 16px))}
 </style>
 </head>
 <body>
@@ -411,7 +439,7 @@ function setSaved(){const e=$('#saved');if(e)e.textContent=saveSt}
 
 /* ---------- 3. Modelo de dados ---------- */
 const VERSAO=1; /* versão do formato de dados (backups) */
-const APP_VERSION='2.2.0'; /* versão do aplicativo — manter igual ao service-worker.js */
+const APP_VERSION='2.3.0'; /* versão do aplicativo — manter igual ao service-worker.js */
 const UNIDADES=[['un','Unidade'],['milheiro','Milheiro'],['m','Metro'],['m²','Metro quadrado'],['m³','Metro cúbico'],['kg','Quilograma'],['t','Tonelada'],['L','Litro'],['saco','Saco'],['barra','Barra'],['cx','Caixa'],['carrada','Carrada']];
 const INDIV=new Set(['un','saco','barra','cx']);
 const CATS_MAT=['Aglomerantes','Agregados','Concreto','Aço','Blocos e tijolos','Madeira e formas','Argamassas','Elétrica','Hidráulica','Revestimentos','Pintura','Cobertura','Outros'];
@@ -1645,7 +1673,7 @@ const PISOS = { ceramico: 'Cerâmico', cimentado: 'Cimentado', madeira: 'Madeira
 
 function novoStudio() {
   return { v: STV, paredes: [], vaos: [], ambientes: [], cotas: [], unioes: [], sug: null, seq: { P: 0, PT: 0, J: 0, A: 0 },
-    cfg: { grade: 0.10, snap: true, orto: true, alt: 2.70, esp: 0.14, mat: 'tijolo', cotasAuto: true, mostraRef: true, mostraDxf: true, opRef: 0.55, gradeVis: true, cotaRef: 'ext', cotaTipo: 'ind', vis: { cExt: true, cInt: true, ambNome: true, ambArea: true, wallId: false, vaoDim: true } },
+    cfg: { grade: 0.10, snap: true, orto: true, alt: 2.70, esp: 0.14, mat: 'tijolo', cotasAuto: true, mostraRef: true, mostraDxf: true, opRef: 0.55, gradeVis: true, cotaRef: 'ext', cotaTipo: 'ind', wallMode: 'livre', dirRef: 'int', vis: { cExt: true, cInt: true, ambNome: true, ambArea: true, wallId: false, vaoDim: true } },
     ref: null, dxf: null, cam2: null, cam3: null, camadas: { paredes: true, esquadrias: true, pisos: true, terreno: true } };
 }
 const MIG = new WeakSet();
@@ -1810,6 +1838,8 @@ const TOOLS = [
   ['apagar', 'Borracha', 'eraser', 'Toque em uma parede, porta, janela, ambiente ou cota para apagar. Desfazer recupera.']
 ];
 const ICX = {
+  ar_up: '<path d="M12 19V5M6 11l6-6 6 6"/>', ar_down: '<path d="M12 5v14M6 13l6 6 6-6"/>', ar_left: '<path d="M19 12H5M11 6l-6 6 6 6"/>', ar_right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  dirpad: '<path d="M12 3v6M12 15v6M3 12h6M15 12h6"/><circle cx="12" cy="12" r="1.5"/>',
   dup: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>', cut: '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 8l12 10M8 16 20 6"/>',
   swap: '<path d="M7 7h13l-4-4M17 17H4l4 4"/>', mirror: '<path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 6 3 18h6zM15 6l6 12h-6z"/>', mirrorv: '<path d="M3 12h18" stroke-dasharray="2 2"/><path d="M6 9 18 3v6zM6 15l12 6v-6z"/>',
   rot: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', unlock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>',
@@ -2189,7 +2219,7 @@ function menuItens(st, list) {
   const one = list.length === 1 ? list[0] : null, o = one && elOf(st, one), ws = list.filter(s => s.k === 'parede'), it = [];
   const lk = list.length && list.every(s => { const z = elOf(st, s); return z && z.bloq; });
   it.push(['stDup', 'dup', 'Duplicar']);
-  if (one && one.k === 'parede') it.push(['stSplit', 'cut', 'Dividir'], ['stInv', 'swap', 'Inverter sentido']);
+  if (one && one.k === 'parede') it.push(['stDirFrom', 'dirpad', 'Continuar desenho daqui'], ['stSplit', 'cut', 'Dividir'], ['stInv', 'swap', 'Inverter sentido']);
   if (one && one.k === 'vao' && o.tipo === 'porta') it.push(['stDoorSide', 'mirror', 'Inverter abertura'], ['stDoorHinge', 'swap', 'Trocar dobradiça']);
   if (!(one && one.k === 'vao')) it.push(['stRot', 'rot', 'Girar 90°'], ['stMirH', 'mirror', 'Espelhar ↔'], ['stMirV', 'mirrorv', 'Espelhar ↕']);
   if (one && one.k === 'cota') it.push(['stCotaSide', 'swap', 'Inverter lado']);
@@ -2200,6 +2230,114 @@ function menuItens(st, list) {
   return it;
 }
 function menuHTML(st, list) { return `<div class="qm">${menuItens(st, list).map(([a, i, l]) => `<button class="mi${a === 'stDel' ? ' dg' : ''}" data-a="${a}">${icx(i)}<span>${l}</span></button>`).join('')}</div>`; }
+
+/* ======================= DESENHO DIRECIONAL (2.3) =======================
+   Sequência de paredes por seta + comprimento. O comprimento informado vale para a linha de referência escolhida
+   (face interna, face externa ou eixo) e é preservado exatamente: o eixo de cada parede é obtido deslocando a linha
+   de referência de meia espessura para o lado do corpo da parede. As quinas ficam em nós comuns (tratamento automático). */
+const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }, DIR_NOME = { up: 'para cima', down: 'para baixo', left: 'para a esquerda', right: 'para a direita' };
+const nL = d => [-d[1], d[0]];
+function lineX(p, d, q, e) { const cr = d[0] * e[1] - d[1] * e[0]; if (Math.abs(cr) < 1e-9) return null; const r = sub2(q, p), t = (r[0] * e[1] - r[1] * e[0]) / cr; return add2(p, mul2(d, t)); }
+/* lado interno da sequência: +1 = lado do normal esquerdo (nL) — definido pelo sentido das curvas */
+function ddSigma(D, extra) { const ds = D.segs.map(s => s.d).concat(extra ? [extra] : []); if (D.anchor && D.anchor.din) ds.unshift(D.anchor.din); let t = 0; for (let i = 1; i < ds.length; i++) t += ds[i - 1][0] * ds[i][1] - ds[i - 1][1] * ds[i][0]; return (t < -1e-9 ? -1 : 1) * (D.flip || 1); }
+/* calcula linha de referência e eixos; extra = segmento de prévia {d, L, e} */
+function ddSolve(st, D, extra) {
+  const segs = D.segs.map(s => ({ ...s })).concat(extra ? [extra] : []); if (!segs.length) return null;
+  const sig = ddSigma(D, extra && extra.d), s = D.ref === 'eixo' ? 0 : (D.ref === 'int' ? -sig : sig), off = sg => mul2(nL(sg.d), s * sg.e / 2);
+  const A = D.anchor; let R0;
+  if (A.type === 'free') R0 = A.P;
+  else { const s0 = segs[0], l0p = sub2(A.P, off(s0)); let bp, bd;
+    if (A.type === 'end') { bd = A.din; bp = sub2(A.P, mul2(nL(A.din), s * A.e / 2)); if (bd[0] * s0.d[0] + bd[1] * s0.d[1] < -0.999) return { err: 'volta' }; }
+    else { bd = A.wd; const nw = nL(A.wd), sgn = Math.sign(nw[0] * s0.d[0] + nw[1] * s0.d[1]) || 1; bp = D.ref === 'eixo' ? A.P : add2(A.P, mul2(nw, sgn * A.e / 2)); }
+    R0 = lineX(l0p, s0.d, bp, bd) || l0p; }
+  const R = [R0]; segs.forEach((sg, i) => R.push(add2(R[i], mul2(sg.d, sg.L))));
+  const ax = segs.map((sg, i) => ({ p: add2(R[i], off(sg)), d: sg.d })), N = segs.length, Av = [];
+  Av[0] = A.type === 'free' ? ax[0].p : A.P;
+  for (let i = 1; i < N; i++) Av[i] = lineX(ax[i - 1].p, ax[i - 1].d, ax[i].p, ax[i].d) || add2(R[i], off(segs[i]));
+  Av[N] = add2(R[N], off(segs[N - 1]));
+  const gap = sub2(R[N], R0), closed = N > 2 && Math.hypot(...gap) < 0.005;
+  if (closed) { const X = lineX(ax[N - 1].p, ax[N - 1].d, ax[0].p, ax[0].d); if (X) { Av[N] = X; if (A.type === 'free') Av[0] = X; } }
+  return { R, Av, gap, closed, sig, s };
+}
+function ddApply(st, D) {
+  const r = ddSolve(st, D); if (!r || r.err) return r;
+  D.segs.forEach((sg, i) => { const w = st.paredes.find(z => z.id === sg.id); if (!w) return; w.a = [stR(r.Av[i][0], 4), stR(r.Av[i][1], 4)]; w.b = [stR(r.Av[i + 1][0], 4), stR(r.Av[i + 1][1], 4)]; });
+  return r;
+}
+function ddProps(st, D) { const w = D.segs.length ? st.paredes.find(z => z.id === D.segs[D.segs.length - 1].id) : (D.anchor.w && st.paredes.find(z => z.id === D.anchor.w)); return w ? { esp: stN(w.esp), alt: w.alt, tipo: w.tipo, mat: w.mat, cor: w.cor || null } : { esp: st.cfg.esp, alt: st.cfg.alt, tipo: 'externa', mat: st.cfg.mat, cor: null }; }
+/* inicia a sequência num ponto livre, numa extremidade ou num ponto de uma parede */
+function ddStart(st, raw, sp) {
+  const D = { ref: st.cfg.dirRef || 'int', segs: [], dir: null, flip: 1 };
+  const src = sp && sp.src, w = src && src.w && st.paredes.find(z => z.id === src.w);
+  if (w && src.f === 'pt') { const P = src.e ? w.b : w.a, O = src.e ? w.a : w.b, d = sub2(P, O), L = Math.hypot(...d) || 1; D.anchor = { type: 'end', P: P.slice(), din: [d[0] / L, d[1] / L], e: stN(w.esp), w: w.id }; }
+  else { let hw = null, best = 1e9; st.paredes.forEach(z => { const pr = projSeg(sp.p, z.a, z.b); if (pr.d < stN(z.esp) / 2 + 0.01 && pr.d < best && pr.t > 0.001 && pr.t < 0.999) { best = pr.d; hw = { z, q: pr.q }; } });
+    if (hw) D.anchor = { type: 'mid', P: hw.q, wd: wDir(hw.z), e: stN(hw.z.esp), w: hw.z.id }; else D.anchor = { type: 'free', P: sp.p.slice() }; }
+  E.dd = D; ddUI(); draw();
+}
+function ddFromWall(st, w, end) { const P = end ? w.b : w.a, O = end ? w.a : w.b, d = sub2(P, O), L = Math.hypot(...d) || 1; E.dd = { ref: st.cfg.dirRef || 'int', segs: [], dir: null, flip: 1, anchor: { type: 'end', P: P.slice(), din: [d[0] / L, d[1] / L], e: stN(w.esp), w: w.id, end } }; }
+function ddLenVal() { const i = document.getElementById('stDirL'); const v = i ? parseNum(i.value) : NaN; return Number.isFinite(v) && v > 0 ? v : null; }
+function ddAdd(st) {
+  const D = E.dd; if (!D) return; if (!D.dir) return toast('Escolha a direção (setas).');
+  const L = ddLenVal(); if (!L) { const i = document.getElementById('stDirL'); if (i) i.focus(); return toast('Informe o comprimento em metros.'); }
+  if (L > 25 && !confirm(`Comprimento de ${stNum(L, 2)} m. Confirmar?`)) return;
+  const pr = ddProps(st, D), sg = { d: DIRS[D.dir], dn: D.dir, L, e: stN(D.esp || pr.esp) };
+  const test = ddSolve(st, D, sg); if (!test || test.err) return toast('Essa direção volta sobre a parede anterior. Escolha outra.');
+  push();
+  const w = { id: sid('w'), nome: proxNome(st, 'P'), a: [0, 0], b: [1, 0], esp: sg.e, alt: pr.alt, tipo: pr.tipo, mat: pr.mat, cor: pr.cor, oculto: false, dimRef: { ref: D.ref, L } };
+  st.paredes.push(w); sg.id = w.id; D.segs.push(sg);
+  const r = ddApply(st, D);
+  commit(`parede ${w.nome} adicionada`);
+  const i = document.getElementById('stDirL'); if (i) { i.value = ''; }
+  if (r && r.closed) { ddEnd(st, true); toast(`Ambiente fechado: o último segmento encontrou o ponto inicial. ${D.segs.length} paredes, medidas pela ${REF_NOME[D.ref]}.`); return; }
+  D.dir = null; ddUI(); ddKeep(st, r); draw();
+}
+function ddKeep(st, r) {
+  if (!r || !r.Av) return; const P = r.Av[r.Av.length - 1], cv = E.cv, el = document.getElementById('stDir'); if (!cv) return;
+  const W = cv.clientWidth, H = cv.clientHeight, pr = el && el.style.display !== 'none' && !E.ddMin ? el.getBoundingClientRect() : null, cr = cv.getBoundingClientRect();
+  const side = el && el.classList.contains('side'), x1 = pr && side ? pr.left - cr.left - 24 : W - 30, y1 = pr && !side ? pr.top - cr.top - 24 : H - 30, c = cam(), q = toS(P);
+  let dx = 0, dy = 0; if (q[0] < 30) dx = 30 - q[0] + 40; else if (q[0] > x1) dx = x1 - q[0] - 40; if (q[1] < 30) dy = 30 - q[1] + 40; else if (q[1] > y1) dy = y1 - q[1] - 40;
+  if (dx || dy) { c.ox += dx; c.oy += dy; }
+}
+function ddEnd(st, quiet) {
+  const D = E.dd; E.dd = null; if (D && D.segs.length) { unir(st); const last = D.segs[D.segs.length - 1]; commit(); if (!quiet) toast(`Sequência finalizada: ${D.segs.length} parede(s).`); }
+  ddUI(); draw();
+}
+function ddUndoSync(st) { const D = E.dd; if (!D) return; while (D.segs.length && !st.paredes.some(w => w.id === D.segs[D.segs.length - 1].id)) D.segs.pop(); ddUI(); }
+function ddPanel(st) {
+  const D = E.dd, on = st.cfg.wallMode === 'dir' && E.tool === 'parede'; if (!on) return '';
+  if (E.ddMin) return `<button class="dd-pill" data-a="stDirMin">${icx('dirpad')}<span>Direcional</span>▴</button>`;
+  const b = k => `<button class="dd-ar${D && D.dir === k ? ' on' : ''}" data-a="stDirSet" data-v="${k}" aria-label="${DIR_NOME[k]}"${D ? '' : ' disabled'}>${icx('ar_' + k)}</button>`;
+  const r = D && D.segs.length ? ddSolve(st, D) : null, gap = r ? Math.hypot(...r.gap) : 0;
+  const info = !D ? 'Toque no desenho para escolher o ponto inicial: uma extremidade, um ponto de parede ou um ponto livre.'
+    : `${D.anchor.type === 'end' ? 'Continuando da extremidade de ' + esc((st.paredes.find(z => z.id === D.anchor.w) || {}).nome || '') : D.anchor.type === 'mid' ? 'Começando no meio de ' + esc((st.paredes.find(z => z.id === D.anchor.w) || {}).nome || '') : 'Começando em ponto livre'} · ${D.segs.length} parede(s)${D.segs.length > 1 ? ` · até o início: ${stNum(gap, 2)} m` : ''}`;
+  return `<div class="dd-h"><b>Desenho direcional</b><select data-sp="cfg:dirRef" data-st="t" aria-label="Referência do comprimento"${D && D.segs.length ? ' disabled' : ''}>${['int', 'ext', 'eixo'].map(v => `<option value="${v}"${(D ? D.ref : st.cfg.dirRef || 'int') === v ? ' selected' : ''}>${REF_NOME[v]}</option>`).join('')}</select><button class="ib2" data-a="stDirMin" title="Recolher">▾</button></div>
+  <div class="dd-b"><div class="dd-pad"><span></span>${b('up')}<span></span>${b('left')}<span class="dd-c">${D ? '<i></i>' : ''}</span>${b('right')}<span></span>${b('down')}<span></span></div>
+  <div class="dd-f"><label class="q"><span>Comprimento</span><div><input id="stDirL" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0,00"${D ? '' : ' disabled'}><em>m</em></div></label>
+  <button class="btn pr dd-add" data-a="stDirAdd"${D && D.dir ? '' : ' disabled'}>+ Adicionar parede</button>
+  <div class="dd-row"><button class="btn sm" data-a="stDirFlip"${D && D.ref !== 'eixo' ? '' : ' disabled'} title="Troca o lado em que fica o corpo da parede">⇄ Lado</button><button class="btn sm" data-a="stDirEnd"${D ? '' : ' disabled'}>Finalizar</button></div></div></div>
+  <p class="dd-i">${info}${D && D.dir ? ` · Direção: ${DIR_NOME[D.dir]}` : ''}</p>`;
+}
+function ddUI() { const st = ST_(), el = document.getElementById('stDir'); if (!el) return; const on = st.cfg.wallMode === 'dir' && E.tool === 'parede'; el.style.display = on ? '' : 'none'; el.classList.toggle('min', !!E.ddMin); const hm = document.getElementById('stMsg'); if (hm) hm.style.visibility = on && !E.ddMin ? 'hidden' : ''; const bx = document.getElementById('stBox'); if (bx) { const r = bx.getBoundingClientRect(); el.classList.toggle('side', r.width > r.height * 1.35 && r.width > 640); } const v = document.getElementById('stDirL'), keep = v ? v.value : ''; el.innerHTML = ddPanel(st); const n = document.getElementById('stDirL'); if (n && keep) n.value = keep; const m = document.getElementById('stWm'); if (m) { m.classList.toggle('on', E.tool === 'parede'); m.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === (st.cfg.wallMode || 'livre'))); } }
+function drawDD(x, st, col) {
+  const D = E.dd; if (!D) return;
+  const W = toS, L = ddLenVal(), pr = ddProps(st, D), ex = D.dir ? { d: DIRS[D.dir], L: L || 0, e: stN(D.esp || pr.esp) } : null;
+  const r = ex && L ? ddSolve(st, D, ex) : (D.segs.length ? ddSolve(st, D) : null);
+  x.save();
+  if (r && !r.err && ex && L) { /* prévia: contorno tracejado da nova parede e a linha de referência */
+    const N = r.Av.length - 1, a = r.Av[N - 1], b = r.Av[N], d = ex.d, n = mul2(nL(d), ex.e / 2), poly = [add2(a, n), add2(b, n), sub2(b, n), sub2(a, n)].map(W);
+    x.setLineDash([7, 5]); x.strokeStyle = '#F5A623'; x.lineWidth = 2; x.beginPath(); poly.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.stroke();
+    const ra = W(r.R[N - 1]), rb = W(r.R[N]); x.setLineDash([]); x.strokeStyle = COTA_COR[D.ref] || '#F5A623'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(ra[0], ra[1]); x.lineTo(rb[0], rb[1]); x.stroke();
+    const m = mul2(add2(ra, rb), 0.5); x.font = '700 13px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; const t = stNum(L, 2) + ' m'; const tw = x.measureText(t).width + 12; x.fillStyle = css('--card'); x.fillRect(m[0] - tw / 2, m[1] - 22, tw, 18); x.fillStyle = '#F5A623'; x.fillText(t, m[0], m[1] - 13);
+    if (r.closed) { x.fillStyle = '#00a884'; x.fillText('fecha o ambiente ✓', m[0], m[1] + 14); }
+  }
+  /* ponto inicial e extremidade ativa */
+  const R0 = r && !r.err ? r.R[0] : D.anchor.P, s0 = W(R0); x.fillStyle = '#00a884'; x.beginPath(); x.arc(s0[0], s0[1], 6, 0, 7); x.fill();
+  const act = D.segs.length ? (ddSolve(st, D) || {}).Av : null, P = act ? act[act.length - 1] : D.anchor.P, sp = W(P), ph = (Date.now() / 600) % 1;
+  x.strokeStyle = '#F5A623'; x.lineWidth = 2; x.globalAlpha = 1 - ph; x.beginPath(); x.arc(sp[0], sp[1], 9 + ph * 12, 0, 7); x.stroke(); x.globalAlpha = 1;
+  x.fillStyle = '#F5A623'; x.strokeStyle = css('--figbg') || '#fff'; x.lineWidth = 2.5; x.beginPath(); x.arc(sp[0], sp[1], 8, 0, 7); x.fill(); x.stroke();
+  x.restore();
+  if (!E.ddAnim) { E.ddAnim = true; setTimeout(() => { E.ddAnim = false; if (E.dd && E.tool === "parede") draw(); }, 90); }
+}
 
 /* ---------- Snap e alinhamento ---------- */
 const tolPx = () => E.ptype === 'touch' ? 24 : (E.ptype === 'pen' ? 16 : 12);
@@ -2344,7 +2482,8 @@ function draw() {
     else if (pts.length) { const q = pts.length === 1 && m ? [pts[0], m] : pts; if (q.length === 2) { const a = W(q[0]), b = W(q[1]); x.strokeStyle = t === 'cal' ? '#ef4444' : col.sel; x.lineWidth = 2; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); x.setLineDash([]); label(x, (t === 'cal' ? (st.ref ? stNum(dist(q[0], q[1]), 3) + ' m (atual)' : '') : stNum(dist(q[0], q[1]), 3) + ' m'), add2(mul2(add2(a, b), 0.5), [0, -16]), col, true); } }
   }
   /* cursor e snap */
-  if (m && !['sel', 'mao', 'apagar'].includes(t)) drawSnapMark(x, W(m), col);
+  if (E.dd && t === 'parede') drawDD(x, st, col);
+  if (m && !['sel', 'mao', 'apagar'].includes(t) && !(t === 'parede' && E.dd)) drawSnapMark(x, W(m), col);
   status();
 }
 function drawSnapMark(x, s, col) {
@@ -2368,7 +2507,7 @@ function status() { const u = document.querySelector('[data-a="stUndo"]'), r0 = 
 /* ---------- Interação ---------- */
 function setTool(t) {
   E.multi = null; E.more = false; if (t !== E.tool) E.sel = null;
-  if (E.tool === 'parede' && t !== 'parede') finishWall();
+  if (E.tool === 'parede' && t !== 'parede') { finishWall(); if (E.dd) ddEnd(ST_(), true); }
   E.tool = t; E.cur = []; E.cota = null; E.cal = []; E.guides = []; E.wd = null; E.rd = null; E.hover = null;
   if (t !== 'medir') E.measure = null;
   document.querySelectorAll('[data-a="stTool"]').forEach(b => b.classList.toggle('on', b.dataset.v === t));
@@ -2376,15 +2515,16 @@ function setTool(t) {
   lenBox(); draw();
 }
 function cotBox() { const c = document.getElementById('stCot'); if (!c) return; c.classList.toggle('on', E.tool === 'cota'); const st = ST_(), b = document.getElementById('stCotOk'), multi = (st.cfg.cotaTipo || 'ind') !== 'ind' && st.cfg.cotaRef !== 'livre', n = E.cota && E.cota.ws ? E.cota.ws.length : 0; if (b) { b.style.display = multi ? '' : 'none'; b.disabled = !n; b.textContent = n ? `Criar cota (${n})` : 'Criar cota'; } const t = document.getElementById('stCotT'); if (t) t.disabled = st.cfg.cotaRef === 'livre'; }
-function lenBox() { cotBox(); const r = document.getElementById('stRet'); if (r) r.classList.toggle('on', E.tool === 'ret'); const b = document.getElementById('stLen'); if (b) b.classList.toggle('on', E.tool === 'parede' && E.cur.length > 0); const f = document.getElementById('stFin'); if (f) f.style.display = E.tool === 'parede' && E.cur.length > 1 ? '' : 'none'; }
+function lenBox() { cotBox(); const r = document.getElementById('stRet'); if (r) r.classList.toggle('on', E.tool === 'ret'); const dm = ST_().cfg.wallMode === 'dir'; ddUI(); const b = document.getElementById('stLen'); if (b) b.classList.toggle('on', E.tool === 'parede' && !dm && E.cur.length > 0); const f = document.getElementById('stFin'); if (f) f.style.display = E.tool === 'parede' && E.cur.length > 1 ? '' : 'none'; }
 function evPt(e) { const r = E.cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
 function onDown(e) {
   E.cv.setPointerCapture(e.pointerId); E.pointers.set(e.pointerId, evPt(e));
   if (E.pointers.size === 2) { const [p, q] = [...E.pointers.values()]; E.pinch = { d: dist(p, q), m: mul2(add2(p, q), .5), c: { ...cam() } }; E.drag = null; return; }
-  const s = evPt(e), raw = toW(...s); E.ptype = e.pointerType || 'mouse';
+  const s = evPt(e), raw = toW(...s); E.ptype = e.pointerType || 'mouse'; E.lastRaw = raw;
   E.down = { s, t: Date.now(), raw, moved: false };
   if (E.sel && !['sel', 'mao', 'refmove'].includes(E.tool)) { E.sel = null; quick(); }
   if (E.tool === 'mao' || e.button === 1 || e.button === 2) { E.drag = { k: 'pan', s, c: { ...cam() } }; return; }
+  if (E.tool === 'parede' && ST_().cfg.wallMode === 'dir') { E.drag = { k: 'pan', s, c: { ...cam() }, ddTap: true }; return; }
   if (E.tool === 'parede') { E.wd = { start: snapPoint(raw, E.cur.length ? null : null).p, active: false }; return; }
   if (E.tool === 'ret') { const g = ST_().cfg; const sp = snapPoint(raw, null); E.rd = { start: sp.p, active: false }; return; }
   if (E.tool === 'refmove' && ST_().ref) { push(); E.drag = { k: 'ref', s, r: { x: ST_().ref.x, y: ST_().ref.y } }; return; }
@@ -2453,6 +2593,7 @@ function onUp(e) {
   const D = E.drag; E.drag = null; clearTimeout(E.lpT);
   if (E.down && E.down.lp) { E.down = null; return; }
   if (D) {
+    if (D.k === 'pan' && D.ddTap) { save(); if (E.down && !E.down.moved) { const st = ST_(), raw = E.down.raw; if (!E.dd || !E.dd.segs.length) ddStart(st, raw, snapPoint(raw, null)); else toast('Use as setas e o comprimento. Para começar em outro ponto, toque em Finalizar.'); } E.down = null; return; }
     if (D.k === 'pan') { save(); if (D.tapSel && E.down && !E.down.moved) { const h = hit(E.down.raw); if (h && h.k !== 'acota') { const i = E.multi.findIndex(m => m.k === h.k && m.id === h.id); if (i >= 0) E.multi.splice(i, 1); else E.multi.push(h); multiMsg(); } } E.down = null; return; }
     if (D.k === 'locked' || D.k === 'acota') { E.down = null; panel(); draw(); return; }
     if (D.k === 'room0') { E.undo.pop(); E.down = null; return; }
@@ -2651,6 +2792,7 @@ function selHTML(st) {
     return `<div class="ch" style="margin-bottom:8px"><h3>${esc(w.nome)}</h3><span class="tag">${w.tipo === 'interna' ? 'Interna' : 'Externa'}</span></div>
     <div class="fg">${fT(p + 'nome', 'Identificação', w.nome)}${fS(p + 'tipo', 'Tipo', w.tipo, [['externa', 'Externa'], ['interna', 'Interna']])}
     ${fN(p + 'comp', 'Comprimento', 'm', i.L)}${fN(p + 'esp', 'Espessura', 'm', w.esp)}${fN(p + 'alt', 'Altura', 'm', w.alt)}${fS(p + 'mat', 'Material (3D)', w.mat || 'tijolo', Object.entries(MATS2))}</div>
+    ${w.dimRef ? kv([[`Comprimento informado (${REF_NOME[w.dimRef.ref]})`, stNum(w.dimRef.L, 2) + ' m — desenho direcional']]) : ''}
     ${i.unida ? kv([['Comprimento efetivo (com união)', stNum(i.Lq, 3) + ' m'], ['Unida com', unidasCom(st, w).map(z => esc(z.nome)).join(', ') || '—']]) : ''}
     ${kv([['Área bruta', stNum(i.bruta, 2) + ' m²'], ['Área de aberturas', stNum(i.aberturas, 2) + ' m²'], ['Área líquida', stNum(i.liquida, 2) + ' m²', 1], ['Volume', stNum(i.vol, 3) + ' m³'], ['Vãos', i.nV]])}
     <div class="bts" style="margin-top:12px"><button class="btn sm" data-a="stJoin">${icx('join')}Unir paredes</button>${unidasCom(st, w).length ? '<button class="btn sm" data-a="stUnjoin">Desfazer união</button>' : ''}<button class="btn sm" data-a="stInv">Inverter sentido</button><button class="btn sm" data-a="stSplit">Dividir ao meio</button><button class="btn sm" data-a="stHide">${w.oculto ? 'Exibir' : 'Ocultar'}</button><button class="btn sm dg" data-a="stDel">${ic('trash')}Excluir</button></div>
@@ -2738,7 +2880,7 @@ function quick() {
   if (!s) { el.style.display = 'none'; el.innerHTML = ''; return; }
   let t = '', f = '', b = '';
   if (s.k === 'parede') { const w = st.paredes.find(z => z.id === s.id); if (!w) return quickOff(el); const p = 'parede:' + w.id + ':', i = wallInfo(st, w);
-    t = `${esc(w.nome)} <small>${w.tipo === 'interna' ? 'interna' : 'externa'} · ${stNum(i.liquida, 2)} m² líq.${i.unida ? ' · unida' : ''}</small>`;
+    t = `${esc(w.nome)} <small>${w.tipo === 'interna' ? 'interna' : 'externa'} · ${stNum(i.liquida, 2)} m² líq.${i.unida ? ' · unida' : ''}${w.dimRef ? ` · informado ${stNum(w.dimRef.L, 2)} (${REF_NOME[w.dimRef.ref]})` : ''}</small>`;
     f = qN(p + 'comp', 'Comprimento', i.L) + qN(p + 'esp', 'Espessura', w.esp) + qN(p + 'alt', 'Altura', w.alt);
     b = `<button class="ib2 jn" data-a="stJoin" title="Unir com outra parede (canto, T ou X)">${icx('join')}<span>Unir</span></button>`; }
   else if (s.k === 'vao') { const v = st.vaos.find(z => z.id === s.id); if (!v) return quickOff(el); const p = 'vao:' + v.id + ':';
@@ -2785,6 +2927,7 @@ function onSP(t) {
   if (!txt && t.type !== 'checkbox' && t.type !== 'range' && (v == null || isNaN(v))) { t.classList.add('err'); return; }
   if (t.type === 'range') v = parseFloat(t.value);
   if (k === 'vis') { st.cfg.vis[id] = v; save(); draw(); return; }
+  if (k === 'cfg' && id === 'dirRef') { st.cfg.dirRef = v; if (E.dd && !E.dd.segs.length) E.dd.ref = v; save(); ddUI(); draw(); return; }
   if (k === 'cfg' && id === 'cotasAuto') { st.cfg.cotasAuto = v; save(); draw(); panel(); return; }
   if (k === 'cfg' && (id === 'cotaRef' || id === 'cotaTipo')) { st.cfg[id] = v; E.cota = null; save(); cotBox(); draw(); return; }
   if (['parede', 'vao', 'amb', 'cota'].includes(k) && isLocked(st, { k, id })) { toast('Elemento bloqueado. Use ⋯ › Desbloquear para editar.'); return panel(); }
@@ -2796,6 +2939,7 @@ function onSP(t) {
   push();
   if (k === 'parede') {
     const w = st.paredes.find(z => z.id === id); if (!w) return;
+    if (f === 'comp') delete w.dimRef;
     if (f === 'comp') { if (!(v > 0.01)) { E.undo.pop(); return toast('Comprimento inválido.'); } if (v > 25 && !confirm(`Confirma ${stNum(v, 2)} m para esta parede?`)) { E.undo.pop(); return panel(); } const d = wDir(w), nb = add2(w.a, mul2(d, v)), old = w.b.slice(); st.paredes.forEach(z => ['a', 'b'].forEach(q => { if (same(z[q], old)) z[q] = [stR(nb[0]), stR(nb[1])]; })); vaosDe(st, w).forEach(x => validaVao(st, x)); }
     else if (f === 'esp' || f === 'alt') { if (!(v > 0)) { E.undo.pop(); return toast('Valor inválido.'); } w[f] = v; if (f === 'alt') vaosDe(st, w).forEach(x => { if (x.peit + x.alt > v) toast(`${x.nome} ultrapassa a nova altura.`); }); }
     else { w[f] = v; if (f === 'tipo') w.tipoManual = true; }
@@ -2810,6 +2954,7 @@ function onSP(t) {
 }
 document.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.sp) onSP(t); if (t.dataset && t.dataset.stup) { const f = t.files[0]; t.value = ''; if (!f) return; if (t.dataset.stup === 'sug') loadSug(f); else importRef(f); } });
 document.addEventListener('input', e => { const t = e.target; if (t.dataset && t.dataset.sp && t.type === 'range') onSP(t); });
+document.addEventListener('input', e => { if (e.target && e.target.id === 'stDirL') { const b = document.querySelector('#stDir .dd-add'); if (b && E.dd) b.disabled = !(E.dd.dir && ddLenVal()); draw(); } });
 
 /* ---------- Obra360 AI (contrato preparado) ---------- */
 /* Contrato esperado do serviço: POST {imagem: dataURL, largura, altura} → {unidade:'px'|'m', paredes:[{a:[x,y],b:[x,y],esp?}], vaos:[{tipo:'porta'|'janela', a:[x,y], b:[x,y], alt?, peit?}]}
@@ -2840,8 +2985,8 @@ function aceitarSug() {
 /* ---------- Ações ---------- */
 Object.assign(ACT, {
   stTool: el => setTool(el.dataset.v),
-  stUndo: () => { E.multi = null; E.more = false; const s = E.undo.pop(); if (!s) return toast('Nada para desfazer'); E.redo.push(snap(ST_())); restore(s); E.sel = null; commit(); },
-  stRedo: () => { E.multi = null; E.more = false; const s = E.redo.pop(); if (!s) return toast('Nada para refazer'); E.undo.push(snap(ST_())); restore(s); E.sel = null; commit(); },
+  stUndo: () => { E.multi = null; E.more = false; setTimeout(() => ddUndoSync(ST_()), 0); const s = E.undo.pop(); if (!s) return toast('Nada para desfazer'); E.redo.push(snap(ST_())); restore(s); E.sel = null; commit(); },
+  stRedo: () => { E.multi = null; E.more = false; setTimeout(() => ddUndoSync(ST_()), 0); const s = E.redo.pop(); if (!s) return toast('Nada para refazer'); E.undo.push(snap(ST_())); restore(s); E.sel = null; commit(); },
   stFit: () => { fit(); draw(); save(); },
   stZin: () => { zoomAt(1.3, E.W / 2, E.H / 2); draw(); }, stZout: () => { zoomAt(1 / 1.3, E.W / 2, E.H / 2); draw(); },
   stTg: el => { const st = ST_(), k = el.dataset.v; st.cfg[k] = !st.cfg[k]; el.classList.toggle('on', st.cfg[k]); save(); draw(); },
@@ -2863,6 +3008,13 @@ Object.assign(ACT, {
   stUnjoin: () => { const st = ST_(), w = st.paredes.find(z => E.sel && z.id === E.sel.id); if (w) { joinRemove(st, w); toast('União desfeita. As paredes continuam como estavam.'); } },
   stDesel: () => { E.multi = null; E.more = false; E.sel = null; multiMsg(); panel(); draw(); if (window.Studio3D) Studio3D.select(null); },
   stMore: () => { E.more = !E.more; quick(); },
+  stWMode: el => { const st = ST_(), v = el.dataset.v; if (st.cfg.wallMode === v) return; if (E.dd) ddEnd(st, true); finishWall(); st.cfg.wallMode = v; save(); ddUI(); draw(); if (v === 'dir') toast('Desenho direcional: toque no ponto inicial (ou numa extremidade), escolha a seta e o comprimento.'); },
+  stDirSet: el => { if (!E.dd) return; E.dd.dir = el.dataset.v; ddUI(); draw(); const i = document.getElementById('stDirL'); if (i) { i.focus(); i.select(); } },
+  stDirAdd: () => ddAdd(ST_()),
+  stDirEnd: () => ddEnd(ST_()),
+  stDirFlip: () => { const st = ST_(), D = E.dd; if (!D) return; D.flip = -(D.flip || 1); if (D.segs.length) { push(); ddApply(st, D); commit('lado das paredes invertido'); } ddUI(); draw(); },
+  stDirMin: () => { E.ddMin = !E.ddMin; ddUI(); },
+  stDirFrom: () => { const st = ST_(), w = elOf(st, E.sel); if (!w) return; const end = E.lastRaw && dist(E.lastRaw, w.a) < dist(E.lastRaw, w.b) ? 0 : 1; st.cfg.wallMode = 'dir'; setTool('parede'); ddFromWall(st, w, end); ddUI(); draw(); toast(`Continuando da ponta ${end ? 'final' : 'inicial'} de ${w.nome}. Escolha a seta e o comprimento.`); },
   stVis: () => { const p = document.getElementById('stVisP'); if (!p) return; if (p.style.display !== 'none') { p.style.display = 'none'; return; } const st = ST_(), V = st.cfg.vis, ck = (k, l, v) => `<label class="chk"><input type="checkbox" data-sp="${k}" ${v ? 'checked' : ''}><span>${l}</span></label>`;
     p.innerHTML = `<div class="vh"><b>Exibir</b><button class="ib2" data-a="stVis" aria-label="Fechar">✕</button></div>` + ck('vis:cExt', '<i style="background:#00a884"></i>Cotas externas', V.cExt) + ck('vis:cInt', '<i style="background:#257de0"></i>Cotas internas', V.cInt) + ck('cfg:cotasAuto', 'Cotas automáticas', st.cfg.cotasAuto) + ck('vis:ambNome', 'Nomes dos ambientes', V.ambNome) + ck('vis:ambArea', 'Áreas dos ambientes', V.ambArea) + ck('vis:wallId', 'Identificação das paredes', V.wallId) + ck('vis:vaoDim', 'Dimensões de portas e janelas', V.vaoDim) + ck('cfg:gradeVis', 'Grade de desenho', st.cfg.gradeVis);
     p.style.display = ''; },
@@ -2895,10 +3047,12 @@ Object.assign(ACT, {
 document.addEventListener('keydown', e => {
   if (VIEW !== 'studio' || SUB.studio !== '2d') return; const tag = e.target.tagName;
   if (e.key === 'Enter' && e.target.id === 'stLenIn') { e.preventDefault(); typedLen(e.target.value); return; }
+  if (e.key === 'Enter' && e.target.id === 'stDirL') { e.preventDefault(); ddAdd(ST_()); return; }
+  if (E.dd && E.tool === 'parede' && /^Arrow/.test(e.key) && e.target.id !== 'stDirL') { e.preventDefault(); E.dd.dir = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key]; ddUI(); draw(); const i = document.getElementById('stDirL'); if (i) i.focus(); return; }
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? ACT.stRedo() : ACT.stUndo(); }
   else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); ACT.stRedo(); }
-  else if (e.key === 'Escape') { if (E.tool === 'parede') finishWall(); else { E.cur = []; E.cota = null; E.cal = []; E.sel = null; panel(); draw(); } }
+  else if (e.key === 'Escape') { if (E.tool === 'parede') { finishWall(); if (E.dd) ddEnd(ST_()); } else { E.cur = []; E.cota = null; E.cal = []; E.sel = null; panel(); draw(); } }
   else if (e.key === 'Enter' && E.tool === 'parede') finishWall();
   else if ((e.key === 'Delete' || e.key === 'Backspace') && E.sel) { e.preventDefault(); ACT.stDel(); }
   else if (/^[0-9]$/.test(e.key) && E.tool === 'parede' && E.cur.length) { const i = document.getElementById('stLenIn'); if (i) { i.focus(); i.value = e.key; e.preventDefault(); } }
@@ -2919,11 +3073,11 @@ V.studio = o => {
       <span class="st-sep"></span>
       <button class="st-tb tg${st.cfg.gradeVis ? ' on' : ''}" data-a="stTg" data-v="gradeVis" title="Grade">${icx('grid')}<span>Grade</span></button><button class="st-tb tg${st.cfg.snap ? ' on' : ''}" data-a="stTg" data-v="snap" title="Atrair: extremidades, faces, eixos, quinas, interseções e grade">${icx('magnet')}<span>Atrair</span></button><button class="st-tb tg${st.cfg.orto ? ' on' : ''}" data-a="stTg" data-v="orto" title="Ângulos de 15° e 90°">${icx('ortho')}<span>Orto</span></button><button class="st-tb" data-a="stVis" id="stVisB" title="Exibir ou ocultar informações">${icx('eye')}<span>Exibir</span></button>
     </div>
-    <div class="st-canvas" id="stBox"><canvas id="stCv"></canvas><div class="st-quick" id="stQuick" style="display:none"></div><div class="st-vis" id="stVisP" style="display:none"></div>
+    <div class="st-canvas" id="stBox"><canvas id="stCv"></canvas><div class="st-quick" id="stQuick" style="display:none"></div><div class="st-vis" id="stVisP" style="display:none"></div><div class="st-dir" id="stDir" style="display:none"></div>
       <div class="st-zoom"><button data-a="stZin" aria-label="Ampliar">+</button><button data-a="stZout" aria-label="Reduzir">−</button><button data-a="stFit" aria-label="Enquadrar">${icx('fit')}</button></div>
       <div class="st-hint"><span class="msg" id="stMsg">${(TOOLS.find(t => t[0] === E.tool) || [, , , ''])[3]}</span></div>
     </div>
-    <div class="st-bar"><div class="st-status" id="stStatus"></div><div class="st-drawbar"><span class="st-len" id="stLen">Comprimento <input id="stLenIn" inputmode="decimal" placeholder="m" autocomplete="off"><button class="btn sm pr" data-a="stLenOk">OK</button></span><button class="btn sm" id="stFin" data-a="stFin" style="display:none">${icx('ok')}Concluir</button><span class="st-len" id="stRet">Cômodo <input id="stRetW" inputmode="decimal" placeholder="larg." value="${E.retW || ''}" autocomplete="off">×<input id="stRetD" inputmode="decimal" placeholder="prof." value="${E.retD || ''}" autocomplete="off"><select id="stRetM"><option value="int"${E.retM !== 'eixo' ? ' selected' : ''}>internas</option><option value="eixo"${E.retM === 'eixo' ? ' selected' : ''}>pelos eixos</option></select></span><span class="st-len" id="stCot">Cota <select data-sp="cfg:cotaRef" data-st="t" aria-label="Referência">${[['ext', 'Face externa'], ['int', 'Face interna'], ['eixo', 'Eixo'], ['livre', 'Livre (2 pontos)']].map(([v, l]) => `<option value="${v}"${(st.cfg.cotaRef || 'ext') === v ? ' selected' : ''}>${l}</option>`).join('')}</select><select id="stCotT" data-sp="cfg:cotaTipo" data-st="t" aria-label="Tipo">${[['ind', 'Individual'], ['cons', 'Consecutiva'], ['tot', 'Total']].map(([v, l]) => `<option value="${v}"${(st.cfg.cotaTipo || 'ind') === v ? ' selected' : ''}>${l}</option>`).join('')}</select><button class="btn sm pr" id="stCotOk" data-a="stCotaOk" style="display:none">Criar cota</button></span></div></div>
+    <div class="st-bar"><div class="st-status" id="stStatus"></div><div class="st-drawbar"><span class="st-len st-wm" id="stWm">Modo <button class="btn sm${(st.cfg.wallMode || 'livre') === 'livre' ? ' on' : ''}" data-a="stWMode" data-v="livre">Livre</button><button class="btn sm${st.cfg.wallMode === 'dir' ? ' on' : ''}" data-a="stWMode" data-v="dir">Direcional</button></span><span class="st-len" id="stLen">Comprimento <input id="stLenIn" inputmode="decimal" placeholder="m" autocomplete="off"><button class="btn sm pr" data-a="stLenOk">OK</button></span><button class="btn sm" id="stFin" data-a="stFin" style="display:none">${icx('ok')}Concluir</button><span class="st-len" id="stRet">Cômodo <input id="stRetW" inputmode="decimal" placeholder="larg." value="${E.retW || ''}" autocomplete="off">×<input id="stRetD" inputmode="decimal" placeholder="prof." value="${E.retD || ''}" autocomplete="off"><select id="stRetM"><option value="int"${E.retM !== 'eixo' ? ' selected' : ''}>internas</option><option value="eixo"${E.retM === 'eixo' ? ' selected' : ''}>pelos eixos</option></select></span><span class="st-len" id="stCot">Cota <select data-sp="cfg:cotaRef" data-st="t" aria-label="Referência">${[['ext', 'Face externa'], ['int', 'Face interna'], ['eixo', 'Eixo'], ['livre', 'Livre (2 pontos)']].map(([v, l]) => `<option value="${v}"${(st.cfg.cotaRef || 'ext') === v ? ' selected' : ''}>${l}</option>`).join('')}</select><select id="stCotT" data-sp="cfg:cotaTipo" data-st="t" aria-label="Tipo">${[['ind', 'Individual'], ['cons', 'Consecutiva'], ['tot', 'Total']].map(([v, l]) => `<option value="${v}"${(st.cfg.cotaTipo || 'ind') === v ? ' selected' : ''}>${l}</option>`).join('')}</select><button class="btn sm pr" id="stCotOk" data-a="stCotaOk" style="display:none">Criar cota</button></span></div></div>
   </div><aside class="st-side" id="stSide"></aside></div>`;
 };
 function mount() {
