@@ -247,7 +247,7 @@ svg.iso .nt.inv{fill:#fff;stroke:#101B2D;text-anchor:middle}
 }
 /* ===== Obra360 Studio ===== */
 .st-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-@media(min-width:768px){.st-wrap{grid-template-columns:minmax(0,1fr) 320px;align-items:start}.st-side{position:sticky;top:76px;max-height:calc(100vh - 90px);overflow:auto}}
+@media(min-width:1180px){.st-wrap{grid-template-columns:minmax(0,1fr) 320px;align-items:start}.st-side{position:sticky;top:76px;max-height:calc(100vh - 90px);overflow:auto}}
 .st-stage{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);display:flex;flex-direction:column;min-width:0}
 .st-tools{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--bd);overflow-x:auto;scrollbar-width:thin;background:var(--card2)}
 .st-tools .sp{flex:1;min-width:6px}
@@ -303,6 +303,9 @@ details.st-d>summary::-webkit-details-marker{display:none}
 details.st-d>summary::after{content:'▸';margin-left:auto;color:var(--tx3)}
 details.st-d[open]>summary::after{content:'▾'}
 .st-views,.st-layers{flex-wrap:nowrap}.st-views .btn,.st-layers label{flex:none;white-space:nowrap}
+.st-len select{border:1px solid var(--inBd);border-radius:8px;background:var(--in);color:var(--tx);padding:6px;font-size:14px}
+#stRet input{width:70px}
+label.st-tb{cursor:pointer}
 </style>
 </head>
 <body>
@@ -373,7 +376,7 @@ function setSaved(){const e=$('#saved');if(e)e.textContent=saveSt}
 
 /* ---------- 3. Modelo de dados ---------- */
 const VERSAO=1; /* versão do formato de dados (backups) */
-const APP_VERSION='2.1.0'; /* versão do aplicativo — manter igual ao service-worker.js */
+const APP_VERSION='2.1.1'; /* versão do aplicativo — manter igual ao service-worker.js */
 const UNIDADES=[['un','Unidade'],['milheiro','Milheiro'],['m','Metro'],['m²','Metro quadrado'],['m³','Metro cúbico'],['kg','Quilograma'],['t','Tonelada'],['L','Litro'],['saco','Saco'],['barra','Barra'],['cx','Caixa'],['carrada','Carrada']];
 const INDIV=new Set(['un','saco','barra','cx']);
 const CATS_MAT=['Aglomerantes','Agregados','Concreto','Aço','Blocos e tijolos','Madeira e formas','Argamassas','Elétrica','Hidráulica','Revestimentos','Pintura','Cobertura','Outros'];
@@ -1692,7 +1695,7 @@ function resumo(st) {
   const r = { L: 0, Lext: 0, Lint: 0, bruta: 0, aberturas: 0, liquida: 0, portas: 0, janelas: 0, area: 0 };
   st.paredes.forEach(w => { const i = wallInfo(st, w); r.L += i.L; if (w.tipo === 'interna') r.Lint += i.L; else r.Lext += i.L; r.bruta += i.bruta; r.aberturas += i.aberturas; r.liquida += i.liquida; });
   st.vaos.forEach(v => v.tipo === 'porta' ? r.portas++ : r.janelas++);
-  st.ambientes.forEach(a => r.area += Math.abs(polyArea(a.pts)));
+  st.ambientes.forEach(a => r.area += areaUtil(st, a));
   return r;
 }
 function validaVao(st, v) {
@@ -1710,12 +1713,14 @@ const E = { tool: 'sel', sel: null, cur: [], mouse: null, snap: null, guides: []
 const TOOLS = [
   ['sel', 'Selecionar', 'cursor', 'Toque em um elemento para editar. Arraste extremidades de paredes ou vãos para ajustar.'],
   ['mao', 'Mover', 'hand', 'Arraste para mover a vista. Dois dedos ou a roda do mouse para zoom.'],
-  ['parede', 'Parede', 'wall', 'Toque no início e nos pontos seguintes. Digite o comprimento para precisão. Duplo toque ou “Concluir” encerra.'],
+  ['parede', 'Parede', 'wall', 'Pressione num ponto e arraste o dedo até o fim da parede, como no papel. Também dá para tocar ponto a ponto e digitar o comprimento.'],
+  ['ret', 'Cômodo', 'rect', 'Arraste de um canto ao outro, ou digite largura × profundidade abaixo e toque onde colocar. Arraste o cômodo pronto até outro: as paredes se unem.'],
   ['porta', 'Porta', 'door', 'Toque sobre uma parede para inserir uma porta.'],
   ['janela', 'Janela', 'win', 'Toque sobre uma parede para inserir uma janela.'],
   ['amb', 'Ambiente', 'room', 'Toque dentro de um espaço fechado por paredes para identificar o ambiente.'],
   ['cota', 'Cota', 'dim', 'Toque nos dois pontos e depois no afastamento da linha de cota.'],
-  ['medir', 'Medir', 'ruler', 'Toque em dois pontos para medir a distância.']
+  ['medir', 'Medir', 'ruler', 'Toque em dois pontos para medir a distância.'],
+  ['apagar', 'Borracha', 'eraser', 'Toque em uma parede, porta, janela, ambiente ou cota para apagar. Desfazer recupera.']
 ];
 const ICX = {
   cursor: '<path d="M5 3l14 7-6 2-2 6z"/>', hand: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3 14a1.5 1.5 0 0 1 2.5-1.6L8 15"/>',
@@ -1726,6 +1731,7 @@ const ICX = {
   fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', grid: '<path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16M15 4v16"/>', magnet: '<path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/>',
   ortho: '<path d="M5 19V5M5 19h14"/><path d="M5 12h4v7"/>', ok: '<path d="m5 12 5 5 9-10"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/>',
   cube: '<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', ai: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="3.5"/>',
+  rect: '<rect x="4" y="5" width="16" height="14" rx="1"/><path d="M4 9h3M17 19v-3"/>', eraser: '<path d="m7 21-4-4a1.5 1.5 0 0 1 0-2L13 5a1.5 1.5 0 0 1 2 0l5 5a1.5 1.5 0 0 1 0 2l-9 9z"/><path d="M7 21h13M9 11l6 6"/>', imp: '<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
   cal: '<path d="M4 20 20 4"/><path d="M4 14v6h6M20 10V4h-6"/>', move: '<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>'
 };
 const icx = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICX[n] || ''}</svg>`;
@@ -1769,24 +1775,33 @@ async function loadRefImg() {
 function fileToDataURL(f) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); }); }
 function shrink(src, max = 2600, q = 0.85) { return new Promise(res => { const im = new Image(); im.onload = () => { const s = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); res({ data: c.toDataURL('image/jpeg', q), w: c.width, h: c.height }); }; im.onerror = () => res(null); im.src = src; }); }
 function loadScript(src) { return new Promise((res, rej) => { if (document.querySelector(`script[data-src="${src}"]`)) return res(); const s = document.createElement('script'); s.src = src; s.dataset.src = src; s.onload = res; s.onerror = () => rej(new Error('Não foi possível carregar ' + src + '. Abra o app pelo endereço publicado (GitHub Pages) ao menos uma vez com internet.')); document.head.appendChild(s); }); }
+function blankCanvas(c) { const t = document.createElement('canvas'); t.width = t.height = 48; const x = t.getContext('2d'); x.drawImage(c, 0, 0, 48, 48); const d = x.getImageData(0, 0, 48, 48).data; let sm = 0, sq = 0, n = d.length / 4; for (let i = 0; i < d.length; i += 4) { const v = (d[i] + d[i + 1] + d[i + 2]) / 3; sm += v; sq += v * v; } const mean = sm / n, sd = Math.sqrt(Math.max(0, sq / n - mean * mean)); return sd < 2.5 || (mean < 45 && sd < 12); }
 async function pdfToImage(f) {
   await loadScript('lib/pdf.min.js');
   const lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
-  const pdf = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+  const pdf = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isOffscreenCanvasSupported: false, disableFontFace: true }).promise;
   let pg = 1;
   if (pdf.numPages > 1) { const r = prompt(`O PDF tem ${pdf.numPages} páginas. Qual contém a planta baixa?`, '1'); if (r === null) return null; pg = Math.min(pdf.numPages, Math.max(1, parseInt(r) || 1)); }
-  const page = await pdf.getPage(pg), v1 = page.getViewport({ scale: 1 }), sc = Math.min(4, 2600 / Math.max(v1.width, v1.height)), vp = page.getViewport({ scale: sc });
-  const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-  await page.render({ canvasContext: x, viewport: vp }).promise;
-  return { data: c.toDataURL('image/jpeg', 0.85), w: c.width, h: c.height };
+  const page = await pdf.getPage(pg), v1 = page.getViewport({ scale: 1 });
+  /* Em alguns tablets Android, telas grandes voltam pretas por falta de memória gráfica: testa e tenta de novo menor */
+  for (const max of [2600, 1900, 1400, 1000]) {
+    const sc = Math.min(4, max / Math.max(v1.width, v1.height)), vp = page.getViewport({ scale: sc });
+    const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height); const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    try { await page.render({ canvasContext: x, viewport: vp, background: 'rgb(255,255,255)' }).promise; } catch (e) { continue; }
+    if (blankCanvas(c)) { c.width = c.height = 0; continue; }
+    const data = c.toDataURL('image/png'); const im = await shrink(data, max, 0.9); c.width = c.height = 0;
+    if (im && !(await blankData(im.data))) return im;
+  }
+  throw new Error('o PDF ficou em branco ou preto neste aparelho. Tire um print da planta e use Importar › imagem.');
 }
+function blankData(src) { return new Promise(res => { const im = new Image(); im.onload = () => res(blankCanvas(im)); im.onerror = () => res(true); im.src = src; }); }
 async function importRef(f) {
   const o = OB(), st = ST_();
   try {
     let im;
     if (/\.dxf$/i.test(f.name)) return importDXF(f);
     if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') { toast('Lendo PDF…'); im = await pdfToImage(f); }
-    else if (/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic)$/i.test(f.name)) im = await shrink(await fileToDataURL(f));
+    else if (/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic)$/i.test(f.name)) { im = await shrink(await fileToDataURL(f)); if (im && await blankData(im.data)) im = await shrink(await fileToDataURL(f), 1600); }
     else if (/\.dxf$/i.test(f.name)) return importDXF(f);
     else return toast('Formato não suportado. Use JPG, PNG, PDF ou DXF.');
     if (!im) return toast('Não foi possível abrir o arquivo.');
@@ -1940,7 +1955,7 @@ function draw() {
     if (c.z > 25) labelN(x, v.nome + ' ' + stNum(v.larg, 2), mul2(add2(a, b), 0.5), mul2(n, -1), w.esp / 2, col, on);
   }
   /* rótulos dos ambientes */
-  for (const a of st.ambientes) { const cpt = W(centroid(a.pts)); x.textAlign = 'center'; x.fillStyle = col.tx; x.font = '600 13px system-ui,sans-serif'; x.fillText(a.nome, cpt[0], cpt[1] - 2); x.font = '12px system-ui,sans-serif'; x.fillStyle = col.tx2; x.fillText(stNum(Math.abs(polyArea(a.pts)), 2) + ' m²', cpt[0], cpt[1] + 14); }
+  for (const a of st.ambientes) { const cpt = W(centroid(a.pts)); x.textAlign = 'center'; x.fillStyle = col.tx; x.font = '600 13px system-ui,sans-serif'; x.fillText(a.nome, cpt[0], cpt[1] - 2); x.font = '12px system-ui,sans-serif'; x.fillStyle = col.tx2; x.fillText(stNum(areaUtil(st, a), 2) + ' m²', cpt[0], cpt[1] + 14); }
   /* cotas automáticas das paredes */
   if (st.cfg.cotasAuto && c.z > 14) for (const w of st.paredes) { const L = wLen(w); if (L * c.z < 46) continue; const n = wNor(w), m = mul2(add2(w.a, w.b), 0.5); labelN(x, stNum(L, 2), m, n, w.esp / 2, col, false, true); }
   /* cotas */
@@ -1953,6 +1968,15 @@ function draw() {
   x.setLineDash([3, 4]); x.strokeStyle = 'rgba(245,166,35,.8)'; x.lineWidth = 1; E.guides.forEach(([a, b]) => { const p = W(a), q = W(b); x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); x.stroke(); }); x.setLineDash([]);
   /* em desenho */
   const t = E.tool, m = E.mouse;
+  if (t === 'parede' && E.wd && E.wd.active && m) { const w = { a: E.wd.start, b: m, esp: st.cfg.esp }; if (wLen(w) > EPS) { const pl = wallPoly(w).map(W); x.globalAlpha = 0.55; x.beginPath(); pl.forEach((p, k) => k ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fillStyle = col.amb; x.fill(); x.globalAlpha = 1; label(x, `${stNum(wLen(w), 2)} m`, add2(W(mul2(add2(w.a, m), 0.5)), [0, -22]), col, true); } }
+  if (t === 'ret' && m) { let pts = null, lab = ''; if (E.rd && E.rd.active) { const a = E.rd.start; pts = rectPts([Math.min(a[0], m[0]), Math.min(a[1], m[1])], Math.abs(m[0] - a[0]), Math.abs(m[1] - a[1])); lab = `${stNum(Math.abs(m[0] - a[0]), 2)} × ${stNum(Math.abs(m[1] - a[1]), 2)} m (eixos)`; } else { const dm = retDims(); if (dm) { pts = rectPts(m, dm.aw, dm.ad); lab = `${stNum(dm.W, 2)} × ${stNum(dm.D, 2)} m${dm.m === 'int' ? ' internas' : ''}`; } }
+    if (pts) { x.globalAlpha = .5; for (let i = 0; i < 4; i++) { const pl = wallPoly({ a: pts[i], b: pts[(i + 1) % 4], esp: st.cfg.esp }, st.cfg.esp / 2, st.cfg.esp / 2).map(W); x.beginPath(); pl.forEach((p, k) => k ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fillStyle = col.amb; x.fill(); } x.globalAlpha = 1; label(x, lab, W(centroid(pts)), col, true); } }
+  if (t === 'apagar' && E.hover) { const h = E.hover; x.strokeStyle = '#ef4444'; x.lineWidth = 3; x.setLineDash([5, 4]);
+    if (h.k === 'parede') { const w = st.paredes.find(z => z.id === h.id); if (w) { const pl = wallPoly(w).map(W); x.beginPath(); pl.forEach((p, k) => k ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.stroke(); } }
+    else if (h.k === 'vao') { const v = st.vaos.find(z => z.id === h.id), w = v && st.paredes.find(z => z.id === v.paredeId); if (w) { const d = wDir(w), a = W(add2(w.a, mul2(d, v.pos))), b = W(add2(w.a, mul2(d, v.pos + v.larg))); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); } }
+    else if (h.k === 'amb') { const a = st.ambientes.find(z => z.id === h.id); if (a) { x.beginPath(); a.pts.forEach((p, k) => { const q = W(p); k ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); }); x.closePath(); x.stroke(); } }
+    else if (h.k === 'cota') { const k = st.cotas.find(z => z.id === h.id); if (k) { const g = cotaGeom(k), a = W(g.p1), b = W(g.p2); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); } }
+    x.setLineDash([]); }
   if (t === 'parede' && E.cur.length) {
     const pts = m ? [...E.cur, m] : E.cur; x.globalAlpha = 0.55;
     for (let i = 1; i < pts.length; i++) { const w = { a: pts[i - 1], b: pts[i], esp: st.cfg.esp }; if (wLen(w) < EPS) continue; const pl = wallPoly(w).map(W); x.beginPath(); pl.forEach((p, k) => k ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fillStyle = col.amb; x.fill(); }
@@ -1965,7 +1989,7 @@ function draw() {
     else if (pts.length) { const q = pts.length === 1 && m ? [pts[0], m] : pts; if (q.length === 2) { const a = W(q[0]), b = W(q[1]); x.strokeStyle = t === 'cal' ? '#ef4444' : col.sel; x.lineWidth = 2; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); x.setLineDash([]); label(x, (t === 'cal' ? (st.ref ? stNum(dist(q[0], q[1]), 3) + ' m (atual)' : '') : stNum(dist(q[0], q[1]), 3) + ' m'), add2(mul2(add2(a, b), 0.5), [0, -16]), col, true); } }
   }
   /* cursor e snap */
-  if (m && !['sel', 'mao'].includes(t)) { const s = W(m); x.strokeStyle = col.sel; x.lineWidth = 1.5; x.beginPath(); x.arc(s[0], s[1], E.snap && E.snap.kind && E.snap.kind !== 'grade' ? 7 : 4, 0, 7); x.stroke(); if (E.snap && E.snap.kind && E.snap.kind !== 'grade') { x.font = '11px system-ui'; x.fillStyle = col.sel; x.textAlign = 'left'; x.fillText(E.snap.kind, s[0] + 10, s[1] - 9); } }
+  if (m && !['sel', 'mao', 'apagar'].includes(t)) { const s = W(m); x.strokeStyle = col.sel; x.lineWidth = 1.5; x.beginPath(); x.arc(s[0], s[1], E.snap && E.snap.kind && E.snap.kind !== 'grade' ? 7 : 4, 0, 7); x.stroke(); if (E.snap && E.snap.kind && E.snap.kind !== 'grade') { x.font = '11px system-ui'; x.fillStyle = col.sel; x.textAlign = 'left'; x.fillText(E.snap.kind, s[0] + 10, s[1] - 9); } }
   status();
 }
 function offFor(a, b, m) { const d = sub2(b, a), L = Math.hypot(...d) || 1, n = [-d[1] / L, d[0] / L]; return stR((m[0] - a[0]) * n[0] + (m[1] - a[1]) * n[1], 3); }
@@ -1983,13 +2007,13 @@ function status() { const el = document.getElementById('stStatus'); if (!el) ret
 /* ---------- Interação ---------- */
 function setTool(t) {
   if (E.tool === 'parede' && t !== 'parede') finishWall();
-  E.tool = t; E.cur = []; E.cota = null; E.cal = []; E.guides = [];
+  E.tool = t; E.cur = []; E.cota = null; E.cal = []; E.guides = []; E.wd = null; E.rd = null; E.hover = null;
   if (t !== 'medir') E.measure = null;
   document.querySelectorAll('[data-a="stTool"]').forEach(b => b.classList.toggle('on', b.dataset.v === t));
   const h = document.getElementById('stMsg'); if (h) h.textContent = (TOOLS.find(x => x[0] === t) || [, , , t === 'cal' ? 'Calibração: toque nas duas pontas de uma cota conhecida da imagem e informe a medida real.' : t === 'refmove' ? 'Arraste para posicionar a imagem de referência.' : ''])[3];
   lenBox(); draw();
 }
-function lenBox() { const b = document.getElementById('stLen'); if (b) b.classList.toggle('on', E.tool === 'parede' && E.cur.length > 0); const f = document.getElementById('stFin'); if (f) f.style.display = E.tool === 'parede' && E.cur.length > 1 ? '' : 'none'; }
+function lenBox() { const r = document.getElementById('stRet'); if (r) r.classList.toggle('on', E.tool === 'ret'); const b = document.getElementById('stLen'); if (b) b.classList.toggle('on', E.tool === 'parede' && E.cur.length > 0); const f = document.getElementById('stFin'); if (f) f.style.display = E.tool === 'parede' && E.cur.length > 1 ? '' : 'none'; }
 function evPt(e) { const r = E.cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
 function onDown(e) {
   E.cv.setPointerCapture(e.pointerId); E.pointers.set(e.pointerId, evPt(e));
@@ -1997,11 +2021,18 @@ function onDown(e) {
   const s = evPt(e), raw = toW(...s);
   E.down = { s, t: Date.now(), raw, moved: false };
   if (E.tool === 'mao' || e.button === 1 || e.button === 2) { E.drag = { k: 'pan', s, c: { ...cam() } }; return; }
+  if (E.tool === 'parede') { E.wd = { start: snapPoint(raw, E.cur.length ? null : null).p, active: false }; return; }
+  if (E.tool === 'ret') { const g = ST_().cfg; const sp = snapPoint(raw, null); E.rd = { start: sp.p, active: false }; return; }
   if (E.tool === 'refmove' && ST_().ref) { push(); E.drag = { k: 'ref', s, r: { x: ST_().ref.x, y: ST_().ref.y } }; return; }
   if (E.tool === 'sel') {
     const st = ST_(), tol = 12 / cam().z;
     if (E.sel && E.sel.k === 'parede') { const w = st.paredes.find(z => z.id === E.sel.id); if (w) for (const end of ['a', 'b']) if (dist(w[end], raw) < tol) { push(); const p0 = w[end].slice(); E.drag = { k: 'node', p0, ws: st.paredes.flatMap(z => ['a', 'b'].filter(q => same(z[q], p0)).map(q => [z, q])) }; return; } }
     const h = hit(raw); E.sel = h; panel();
+    if (h && h.k === 'amb') { const a = st.ambientes.find(z => z.id === h.id); if (a && a.paredes && a.paredes.length) { push();
+      /* paredes compartilhadas com outro cômodo são duplicadas para este cômodo poder se soltar */
+      a.paredes = a.paredes.map(id => { const w = st.paredes.find(z => z.id === id); if (!w) return null; const shared = st.ambientes.some(o => o !== a && o.paredes && o.paredes.includes(id)); if (!shared) return id; const c = { ...JSON.parse(JSON.stringify(w)), id: sid('w'), nome: proxNome(st, 'P') }; st.paredes.push(c); return c.id; }).filter(Boolean);
+      const ws = a.paredes.map(id => st.paredes.find(z => z.id === id)).filter(Boolean);
+      E.drag = { k: 'room', a, raw, pts0: a.pts.map(p => p.slice()), ws: ws.map(w => [w, w.a.slice(), w.b.slice()]) }; draw(); return; } }
     if (h && h.k === 'vao') { push(); const v = st.vaos.find(z => z.id === h.id), w = st.paredes.find(z => z.id === v.paredeId); E.drag = { k: 'vao', v, w, off: projSeg(raw, w.a, w.b).t * wLen(w) - v.pos }; }
     else if (h && h.k === 'parede') { push(); const w = st.paredes.find(z => z.id === h.id); const a0 = w.a.slice(), b0 = w.b.slice(); E.drag = { k: 'wall', w, raw, a0, b0, links: st.paredes.flatMap(z => z === w ? [] : ['a', 'b'].filter(q => same(z[q], a0) || same(z[q], b0)).map(q => [z, q, same(z[q], a0) ? 'a' : 'b'])) }; }
     else if (!h) E.drag = { k: 'pan', s, c: { ...cam() } };
@@ -2018,11 +2049,15 @@ function onMove(e) {
     if (D.k === 'pan') { const c = cam(); c.ox = D.c.ox + s[0] - D.s[0]; c.oy = D.c.oy + s[1] - D.s[1]; draw(); return; }
     if (!E.down || !E.down.moved) return;
     if (D.k === 'ref') { const r = ST_().ref, d = mul2(sub2(s, D.s), 1 / cam().z); r.x = D.r.x + d[0]; r.y = D.r.y + d[1]; draw(); return; }
+    if (D.k === 'room') { const st = ST_(); let d = sub2(raw, D.raw); D.a.pts = D.pts0; d = roomSnap(st, D.a, d); D.a.pts = D.pts0.map(p => [stR(p[0] + d[0]), stR(p[1] + d[1])]); D.ws.forEach(([w, a0, b0]) => { w.a = [stR(a0[0] + d[0]), stR(a0[1] + d[1])]; w.b = [stR(b0[0] + d[0]), stR(b0[1] + d[1])]; }); D.moved = true; draw(); return; }
     if (D.k === 'node') { const sp = snapPoint(raw, null); E.snap = sp; D.ws.forEach(([z, q]) => { z[q] = sp.p.slice(); }); D.moved = true; draw(); return; }
     if (D.k === 'vao') { D.v.pos = stR(projSeg(raw, D.w.a, D.w.b).t * wLen(D.w) - D.off, 3); D.v.pos = Math.max(0, Math.min(wLen(D.w) - D.v.larg, D.v.pos)); D.moved = true; draw(); return; }
     if (D.k === 'wall') { let d = sub2(raw, D.raw); const st = ST_(); if (st.cfg.snap && st.cfg.grade) d = [Math.round(d[0] / st.cfg.grade) * st.cfg.grade, Math.round(d[1] / st.cfg.grade) * st.cfg.grade]; D.w.a = add2(D.a0, d); D.w.b = add2(D.b0, d); D.links.forEach(([z, q, which]) => z[q] = add2(which === 'a' ? D.a0 : D.b0, d)); D.moved = true; draw(); return; }
   }
-  if (['parede', 'porta', 'janela', 'cota', 'medir', 'cal', 'amb'].includes(E.tool)) {
+  if (E.tool === 'parede' && E.wd && E.down && E.down.moved) { E.wd.active = true; E.snap = snapPoint(raw, E.wd.start); E.mouse = E.snap.p; draw(); return; }
+  if (E.tool === 'ret' && E.rd && E.down && E.down.moved) { E.rd.active = true; E.snap = snapPoint(raw, null); E.mouse = E.snap.p; draw(); return; }
+  if (E.tool === 'apagar') { E.hover = hit(raw); E.mouse = raw; draw(); return; }
+  if (['parede', 'porta', 'janela', 'cota', 'medir', 'cal', 'amb', 'ret'].includes(E.tool)) {
     const from = E.tool === 'parede' ? E.cur[E.cur.length - 1] : (E.tool === 'cota' && E.cota && E.cota.pts.length === 1 ? E.cota.pts[0] : (E.tool === 'medir' && E.measure && E.measure.length === 1 ? E.measure[0] : null));
     E.snap = E.tool === 'cal' ? { p: raw, kind: '' } : snapPoint(raw, from); E.mouse = E.snap.p;
   } else E.mouse = raw;
@@ -2035,11 +2070,16 @@ function onUp(e) {
   if (D) {
     if (D.k === 'pan') { save(); if (E.down && !E.down.moved && E.tool === 'sel') { } E.down = null; return; }
     if (D.k === 'ref') { commit(); E.down = null; return; }
-    if (D.moved) { if (D.k === 'vao') { const m = validaVao(ST_(), D.v); if (m) toast(m); } commit(); } else E.undo.pop();
+    if (D.moved) { if (D.k === 'vao') { const m = validaVao(ST_(), D.v); if (m) toast(m); } if (D.k === 'room') unir(ST_()); commit(D.k === 'room' ? 'cômodo movido' : undefined); } else { if (D.k === 'room') { const st = ST_(); restore(E.undo.pop()); E.sel = { k: 'amb', id: D.a.id }; } else E.undo.pop(); panel(); }
     E.down = null; return;
   }
   if (!E.down) return;
   const moved = E.down.moved, s = evPt(e); E.down = null;
+  if (E.tool === 'parede' && E.wd) { const wd = E.wd; E.wd = null; if (wd.active) { const end = snapPoint(toW(...s), wd.start).p; if (dist(wd.start, end) >= 0.02) { addWall(wd.start, end); E.cur = [end]; } lenBox(); draw(); return; } }
+  if (E.tool === 'ret') { const rd = E.rd; E.rd = null; if (rd && rd.active) { const b = snapPoint(toW(...s), null).p, a = rd.start; const x0 = Math.min(a[0], b[0]), y0 = Math.min(a[1], b[1]); addRoom(rectPts([x0, y0], Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]))); return; }
+    const dm = retDims(); if (!dm) { toast('Arraste de um canto ao outro, ou digite largura e profundidade abaixo do desenho.'); return; }
+    const p = snapPoint(toW(...s), null).p; addRoom(rectPts(p, dm.aw, dm.ad), dm.m === 'int' ? [dm.W, dm.D] : null); return; }
+  if (E.tool === 'apagar') { const h = hit(toW(...s)); if (!h) return; E.sel = h; E.hover = null; ACT.stDel(); return; }
   if (moved && E.tool !== 'parede') return;
   const now = Date.now(), dbl = now - E.lastTap < 320; E.lastTap = now;
   const raw = toW(...s), from = E.tool === 'parede' ? E.cur[E.cur.length - 1] : null;
@@ -2091,6 +2131,59 @@ function splitAt(st, p) {
     st.vaos.filter(v => v.paredeId === w.id && v.pos + v.larg > cut + 1e-6).forEach(v => { v.pos = Math.max(0, cut - v.larg); });
   }
 }
+function retDims() {
+  const W = parseNum((document.getElementById('stRetW') || {}).value), D = parseNum((document.getElementById('stRetD') || {}).value), m = (document.getElementById('stRetM') || {}).value || 'int';
+  E.retW = (document.getElementById('stRetW') || {}).value || ''; E.retD = (document.getElementById('stRetD') || {}).value || ''; E.retM = m;
+  if (!(W > 0 && D > 0)) return null; const e = m === 'int' ? ST_().cfg.esp : 0; return { W, D, aw: W + e, ad: D + e, m };
+}
+function rectPts(p, aw, ad) { return [[p[0], p[1]], [p[0] + aw, p[1]], [p[0] + aw, p[1] + ad], [p[0], p[1] + ad]].map(q => [stR(q[0]), stR(q[1])]); }
+function addRoom(pts, dimInt) {
+  const st = ST_(); if (Math.abs(polyArea(pts)) < 0.05) return;
+  push(); const ids = [];
+  for (let i = 0; i < 4; i++) { const w = { id: sid('w'), nome: proxNome(st, 'P'), a: pts[i].slice(), b: pts[(i + 1) % 4].slice(), esp: st.cfg.esp, alt: st.cfg.alt, tipo: 'externa', mat: st.cfg.mat, oculto: false }; st.paredes.push(w); ids.push(w.id); }
+  const a = { id: sid('a'), nome: 'Cômodo ' + (st.ambientes.length + 1), pts: pts.map(q => q.slice()), piso: 'ceramico', oculto: false, paredes: ids, dimInt: dimInt || null };
+  st.ambientes.push(a); unir(st); E.sel = { k: 'amb', id: a.id }; commit('cômodo ' + a.nome);
+}
+/* Une paredes sobrepostas (mesmo eixo) e cria os nós em T — fonte única, sem parede duplicada */
+function unir(st) {
+  let guard = 0, changed = true;
+  while (changed && guard++ < 50) {
+    changed = false;
+    outer: for (let i = 0; i < st.paredes.length; i++) for (let j = 0; j < st.paredes.length; j++) {
+      if (i === j) continue; const wi = st.paredes[i], wj = st.paredes[j];
+      const d = wDir(wi), L = wLen(wi); if (L < 1e-3 || wLen(wj) < 1e-3) continue;
+      const dj = wDir(wj); if (Math.abs(d[0] * dj[1] - d[1] * dj[0]) > 1e-3) continue;
+      const n = wNor(wi), off = q => (q[0] - wi.a[0]) * n[0] + (q[1] - wi.a[1]) * n[1];
+      if (Math.abs(off(wj.a)) > 0.003 || Math.abs(off(wj.b)) > 0.003) continue;
+      const t = q => (q[0] - wi.a[0]) * d[0] + (q[1] - wi.a[1]) * d[1];
+      let t0 = t(wj.a), t1 = t(wj.b); const flip = t0 > t1; if (flip) [t0, t1] = [t1, t0];
+      const o0 = Math.max(0, t0), o1 = Math.min(L, t1); if (o1 - o0 < 0.002) continue;
+      /* remove de wj o trecho sobreposto */
+      const at = v => [stR(wi.a[0] + d[0] * v), stR(wi.a[1] + d[1] * v)];
+      const pieces = []; if (o0 - t0 > 0.002) pieces.push([t0, o0]); if (t1 - o1 > 0.002) pieces.push([o1, t1]);
+      const vj = st.vaos.filter(v => v.paredeId === wj.id);
+      const tj = v => { const L2 = wLen(wj), dd = wDir(wj); const c = [wj.a[0] + dd[0] * (v.pos + v.larg / 2), wj.a[1] + dd[1] * (v.pos + v.larg / 2)]; return t(c); };
+      const cj = new Map(vj.map(v => [v.id, tj(v)]));
+      const novos = pieces.map((pc, k) => k === 0 ? Object.assign(wj, { a: at(pc[0]), b: at(pc[1]) }) : { ...JSON.parse(JSON.stringify(wj)), id: sid('w'), nome: proxNome(st, 'P'), a: at(pc[0]), b: at(pc[1]) });
+      vj.forEach(v => { const c = cj.get(v.id); if (c >= o0 && c <= o1) { v.paredeId = wi.id; v.pos = stR(c - o0 + o0 - v.larg / 2, 4); v.pos = stR(c - v.larg / 2, 4); } else { const k = pieces.findIndex(pc => c >= pc[0] && c <= pc[1]); const w = novos[k] || novos[0]; if (!w) { v.paredeId = wi.id; return; } v.paredeId = w.id; v.pos = stR(Math.abs(c - pieces[Math.max(0, k)][0]) - v.larg / 2, 4); } });
+      wi.esp = Math.max(stN(wi.esp), stN(wj.esp)); wi.alt = Math.max(stN(wi.alt), stN(wj.alt));
+      const ref = id => st.ambientes.forEach(a => { if (a.paredes && a.paredes.includes(wj.id)) { if (!a.paredes.includes(wi.id)) a.paredes.push(wi.id); novos.slice(1).forEach(w => a.paredes.push(w.id)); } });
+      ref();
+      if (!pieces.length) { st.paredes.splice(j, 1); st.ambientes.forEach(a => { if (a.paredes) a.paredes = a.paredes.filter(x => x !== wj.id); }); }
+      else novos.slice(1).forEach(w => st.paredes.push(w));
+      changed = true; break outer;
+    }
+  }
+  const pts = []; st.paredes.forEach(w => pts.push(w.a, w.b)); pts.forEach(p => splitAt(st, p));
+  st.vaos.forEach(v => validaVao(st, v));
+}
+function roomSnap(st, room, d) {
+  const tol = 14 / cam().z, own = new Set(room.paredes || []);
+  const verts = room.pts.map(p => add2(p, d)), other = []; st.paredes.forEach(w => { if (!own.has(w.id)) other.push(w.a, w.b); });
+  let bx = null, by = null;
+  for (const v of verts) for (const o of other) { const dx = o[0] - v[0], dy = o[1] - v[1]; if (Math.abs(dx) < tol && (bx === null || Math.abs(dx) < Math.abs(bx))) bx = dx; if (Math.abs(dy) < tol && (by === null || Math.abs(dy) < Math.abs(by))) by = dy; }
+  return [d[0] + (bx || 0), d[1] + (by || 0)];
+}
 function finishWall() { E.cur = []; E.mouse = null; lenBox(); draw(); }
 function typedLen(v) {
   const L = parseNum(v); if (!(L > 0) || !E.cur.length) return;
@@ -2132,6 +2225,11 @@ const fN = (k, l, u, v, o = {}) => `<label class="fld"><span>${l}</span><div cla
 const fT = (k, l, v) => `<label class="fld"><span>${l}</span><div class="ib sm"><input data-sp="${k}" data-st="t" value="${esc(v ?? '')}"></div></label>`;
 const fS = (k, l, v, opts) => `<label class="fld"><span>${l}</span><div class="ib sm"><select data-sp="${k}" data-st="t">${opts.map(([a, b]) => `<option value="${a}"${a === v ? ' selected' : ''}>${b}</option>`).join('')}</select></div></label>`;
 const kv = rows => `<div class="st-kv">${rows.map(([a, b, h]) => `<span>${a}</span><b class="${h ? 'hl' : ''}">${b}</b>`).join('')}</div>`;
+function areaUtil(st, a) {
+  if (a.dimInt) return a.dimInt[0] * a.dimInt[1];
+  const A = Math.abs(polyArea(a.pts)), P = polyPer(a.pts), e = st.paredes.length ? st.paredes.reduce((s, w) => s + stN(w.esp), 0) / st.paredes.length : st.cfg.esp, d = e / 2;
+  return Math.max(0, A - P * d + 4 * d * d);
+}
 function selHTML(st) {
   const s = E.sel;
   if (!s) return `<p class="muted small" style="margin:0">Nenhum elemento selecionado. Use <b>Selecionar</b> e toque em uma parede, porta, janela, ambiente ou cota.</p>`;
@@ -2158,9 +2256,9 @@ function selHTML(st) {
     const a = st.ambientes.find(z => z.id === s.id); if (!a) return ''; const p = 'amb:' + a.id + ':';
     return `<div class="ch" style="margin-bottom:8px"><h3>${esc(a.nome)}</h3><span class="tag">Ambiente</span></div>
     <div class="fg">${fT(p + 'nome', 'Nome', a.nome)}${fS(p + 'piso', 'Piso (3D)', a.piso || 'ceramico', Object.entries(PISOS))}</div>
-    ${kv([['Área (pelos eixos)', stNum(Math.abs(polyArea(a.pts)), 2) + ' m²', 1], ['Perímetro', stNum(polyPer(a.pts), 2) + ' m'], ['Vértices', a.pts.length]])}
+    ${kv([['Área útil (interna)', stNum(areaUtil(st, a), 2) + ' m²' + (a.dimInt ? '' : ' *'), 1], ['Área pelos eixos', stNum(Math.abs(polyArea(a.pts)), 2) + ' m²'], ['Perímetro (eixos)', stNum(polyPer(a.pts), 2) + ' m'], ...(a.dimInt ? [['Medidas internas', stNum(a.dimInt[0], 2) + ' × ' + stNum(a.dimInt[1], 2) + ' m']] : [])])}
     <div class="bts" style="margin-top:12px"><button class="btn sm" data-a="stHide">${a.oculto ? 'Exibir' : 'Ocultar'}</button><button class="btn sm dg" data-a="stDel">${ic('trash')}Excluir</button></div>
-    <p class="muted small" style="margin:10px 0 0">Área medida pelos eixos das paredes. A área útil interna é menor (desconta meia espessura das paredes).</p>`;
+    <p class="muted small" style="margin:10px 0 0">${a.paredes && a.paredes.length ? 'Arraste o cômodo com Selecionar para encaixar em outro: as paredes coincidentes se unem. ' : ''}${a.dimInt ? '' : '* Área útil estimada descontando meia espessura das paredes do contorno.'}</p>`;
   }
   if (s.k === 'cota') {
     const k = st.cotas.find(z => z.id === s.id); if (!k) return '';
@@ -2202,7 +2300,7 @@ function panel() {
   const meas = E.measure && E.measure.length === 2 ? `<div class="av ok">${icx('ruler')}<span>Medida: <b>${stNum(dist(E.measure[0], E.measure[1]), 3)} m</b></span></div>` : '';
   el.innerHTML = `<section class="card st-props">${selHTML(st)}${meas}</section>
   <section class="card"><div class="ch" style="margin-bottom:6px"><h3>Resumo da planta</h3></div>
-  ${kv([['Paredes externas', stNum(r.Lext, 2) + ' m'], ['Paredes internas', stNum(r.Lint, 2) + ' m'], ['Total de paredes (eixo)', stNum(r.L, 2) + ' m', 1], ['Área bruta de paredes', stNum(r.bruta, 2) + ' m²'], ['Área de aberturas', stNum(r.aberturas, 2) + ' m²'], ['Área líquida de paredes', stNum(r.liquida, 2) + ' m²', 1], ['Portas / janelas', r.portas + ' / ' + r.janelas], ['Área dos ambientes', stNum(r.area, 2) + ' m²']])}
+  ${kv([['Paredes externas', stNum(r.Lext, 2) + ' m'], ['Paredes internas', stNum(r.Lint, 2) + ' m'], ['Total de paredes (eixo)', stNum(r.L, 2) + ' m', 1], ['Área bruta de paredes', stNum(r.bruta, 2) + ' m²'], ['Área de aberturas', stNum(r.aberturas, 2) + ' m²'], ['Área líquida de paredes', stNum(r.liquida, 2) + ' m²', 1], ['Portas / janelas', r.portas + ' / ' + r.janelas], ['Área útil dos ambientes', stNum(r.area, 2) + ' m²']])}
   <div class="bts" style="margin-top:10px"><button class="btn sm" data-a="stDetect">${icx('room')}Detectar ambientes</button></div>
   ${listHTML(st)}
   <details class="st-d"><summary>Padrões de desenho</summary><div class="fg" style="margin-top:8px">${fN('cfg:alt', 'Altura das paredes', 'm', st.cfg.alt)}${fN('cfg:esp', 'Espessura', 'm', st.cfg.esp)}${fS('cfg:grade', 'Grade', String(st.cfg.grade), [['0.05', '5 cm'], ['0.1', '10 cm'], ['0.25', '25 cm'], ['0.5', '50 cm'], ['1', '1 m']])}${fS('cfg:mat', 'Material padrão', st.cfg.mat, Object.entries(MATS2))}</div>
@@ -2277,7 +2375,7 @@ Object.assign(ACT, {
   stFin: () => finishWall(),
   stLenOk: () => typedLen(document.getElementById('stLenIn').value),
   stPick: el => { E.sel = { k: el.dataset.k, id: el.dataset.id }; if (E.tool !== 'sel') setTool('sel'); panel(); draw(); if (window.Studio3D) Studio3D.select(E.sel); },
-  stDel: () => { const st = ST_(), s = E.sel; if (!s) return; push(); if (s.k === 'parede') { st.paredes = st.paredes.filter(z => z.id !== s.id); st.vaos = st.vaos.filter(v => v.paredeId !== s.id); } else if (s.k === 'vao') st.vaos = st.vaos.filter(z => z.id !== s.id); else if (s.k === 'amb') st.ambientes = st.ambientes.filter(z => z.id !== s.id); else if (s.k === 'cota') st.cotas = st.cotas.filter(z => z.id !== s.id); E.sel = null; commit('elemento excluído'); },
+  stDel: () => { const st = ST_(), s = E.sel; if (!s) return; push(); if (s.k === 'parede') { st.paredes = st.paredes.filter(z => z.id !== s.id); st.vaos = st.vaos.filter(v => v.paredeId !== s.id); st.ambientes.forEach(a => { if (a.paredes) a.paredes = a.paredes.filter(x => x !== s.id); }); } else if (s.k === 'vao') st.vaos = st.vaos.filter(z => z.id !== s.id); else if (s.k === 'amb') st.ambientes = st.ambientes.filter(z => z.id !== s.id); else if (s.k === 'cota') st.cotas = st.cotas.filter(z => z.id !== s.id); E.sel = null; commit('elemento excluído'); },
   stHide: () => { const st = ST_(), s = E.sel; if (!s) return; const arr = { parede: st.paredes, vao: st.vaos, amb: st.ambientes }[s.k]; const o = arr && arr.find(z => z.id === s.id); if (!o) return; push(); o.oculto = !o.oculto; commit(); },
   stInv: () => { const st = ST_(), w = st.paredes.find(z => E.sel && z.id === E.sel.id); if (!w) return; push(); const L = wLen(w); [w.a, w.b] = [w.b, w.a]; vaosDe(st, w).forEach(v => { v.pos = stR(L - v.pos - v.larg, 4); }); commit(); },
   stSplit: () => { const st = ST_(), w = st.paredes.find(z => E.sel && z.id === E.sel.id); if (!w) return; push(); splitAt(st, mul2(add2(w.a, w.b), 0.5)); commit('parede dividida'); },
@@ -2311,7 +2409,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter' && E.tool === 'parede') finishWall();
   else if ((e.key === 'Delete' || e.key === 'Backspace') && E.sel) { e.preventDefault(); ACT.stDel(); }
   else if (/^[0-9]$/.test(e.key) && E.tool === 'parede' && E.cur.length) { const i = document.getElementById('stLenIn'); if (i) { i.focus(); i.value = e.key; e.preventDefault(); } }
-  else { const m = { v: 'sel', h: 'mao', w: 'parede', p: 'porta', j: 'janela', a: 'amb', c: 'cota', m: 'medir' }[e.key.toLowerCase()]; if (m && !e.ctrlKey && !e.metaKey) setTool(m); }
+  else { const m = { v: 'sel', h: 'mao', w: 'parede', r: 'ret', p: 'porta', j: 'janela', a: 'amb', c: 'cota', m: 'medir', e: 'apagar' }[e.key.toLowerCase()]; if (m && !e.ctrlKey && !e.metaKey) setTool(m); }
 });
 
 /* ---------- Tela ---------- */
@@ -2322,6 +2420,8 @@ V.studio = o => {
   const tb = TOOLS.map(([k, l, i]) => `<button class="st-tb${E.tool === k ? ' on' : ''}" data-a="stTool" data-v="${k}" title="${l}">${icx(i)}<span>${l}</span></button>`).join('');
   return head + `<div class="st-wrap"><div class="st-stage">
     <div class="st-tools">${tb}<span class="st-sep"></span>
+      <label class="st-tb" title="Importar planta (imagem, PDF ou DXF)">${icx('imp')}<span>Importar</span><input type="file" accept="image/*,application/pdf,.pdf,.dxf" data-stup="ref" hidden></label>
+      <span class="st-sep"></span>
       <button class="st-tb" data-a="stUndo" title="Desfazer (Ctrl+Z)">${icx('undo')}<span>Desfazer</span></button><button class="st-tb" data-a="stRedo" title="Refazer (Ctrl+Y)">${icx('redo')}<span>Refazer</span></button>
       <span class="st-sep"></span>
       <button class="st-tb tg${st.cfg.gradeVis ? ' on' : ''}" data-a="stTg" data-v="gradeVis" title="Grade">${icx('grid')}<span>Grade</span></button><button class="st-tb tg${st.cfg.snap ? ' on' : ''}" data-a="stTg" data-v="snap" title="Atrair à grade">${icx('magnet')}<span>Atrair</span></button><button class="st-tb tg${st.cfg.orto ? ' on' : ''}" data-a="stTg" data-v="orto" title="Ângulos de 15° e 90°">${icx('ortho')}<span>Orto</span></button>
@@ -2330,7 +2430,7 @@ V.studio = o => {
       <div class="st-zoom"><button data-a="stZin" aria-label="Ampliar">+</button><button data-a="stZout" aria-label="Reduzir">−</button><button data-a="stFit" aria-label="Enquadrar">${icx('fit')}</button></div>
       <div class="st-hint"><span class="msg" id="stMsg">${(TOOLS.find(t => t[0] === E.tool) || [, , , ''])[3]}</span></div>
     </div>
-    <div class="st-bar"><div class="st-status" id="stStatus"></div><div class="st-drawbar"><span class="st-len" id="stLen">Comprimento <input id="stLenIn" inputmode="decimal" placeholder="m" autocomplete="off"><button class="btn sm pr" data-a="stLenOk">OK</button></span><button class="btn sm" id="stFin" data-a="stFin" style="display:none">${icx('ok')}Concluir</button></div></div>
+    <div class="st-bar"><div class="st-status" id="stStatus"></div><div class="st-drawbar"><span class="st-len" id="stLen">Comprimento <input id="stLenIn" inputmode="decimal" placeholder="m" autocomplete="off"><button class="btn sm pr" data-a="stLenOk">OK</button></span><button class="btn sm" id="stFin" data-a="stFin" style="display:none">${icx('ok')}Concluir</button><span class="st-len" id="stRet">Cômodo <input id="stRetW" inputmode="decimal" placeholder="larg." value="${E.retW || ''}" autocomplete="off">×<input id="stRetD" inputmode="decimal" placeholder="prof." value="${E.retD || ''}" autocomplete="off"><select id="stRetM"><option value="int"${E.retM !== 'eixo' ? ' selected' : ''}>internas</option><option value="eixo"${E.retM === 'eixo' ? ' selected' : ''}>pelos eixos</option></select></span></div></div>
   </div><aside class="st-side" id="stSide"></aside></div>`;
 };
 function mount() {

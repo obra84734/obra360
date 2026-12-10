@@ -1,4 +1,4 @@
-# Obra360 v2.1.0 — Gestão Inteligente de Obras
+# Obra360 v2.1.1 — Gestão Inteligente de Obras
 
 Aplicativo web (HTML5 + CSS3 + JavaScript) que funciona offline e pode ser instalado na tela inicial do celular ou do tablet (PWA). Não precisa de servidor próprio, banco de dados externo nem de nenhum programa instalado no computador.
 
@@ -31,6 +31,15 @@ Novo item no menu: **Obra360 Studio — Modelagem e Engenharia Visual**. A plant
 - **Grade, Atrair e Orto:** grade de 5 cm a 1 m, atração aos pontos e ângulos de 15°/90°, com guias de alinhamento automáticas.
 - **Desfazer / Refazer:** botões ou Ctrl+Z / Ctrl+Y. Zoom: botões, roda do mouse ou pinça com dois dedos.
 - **Paredes externas e internas:** classificação automática pelo contorno; pode ser trocada no painel.
+
+### Ajustes da versão 2.1.1
+- **Parede como no papel:** pressione num ponto e arraste o dedo até o fim da parede. O toque ponto a ponto com comprimento digitado continua.
+- **Cômodo:** arraste de um canto ao outro, ou digite largura × profundidade (medidas internas ou pelos eixos) e toque onde colocar. Arraste o cômodo com **Selecionar** até outro: as paredes coincidentes se unem numa só e os nós em T são criados.
+- **Borracha:** toque em parede, porta, janela, ambiente ou cota para apagar (Desfazer recupera).
+- **Importar** direto na barra de ferramentas.
+- **Área útil** dos ambientes (interna) além da área pelos eixos.
+- **PDF:** se a página sair preta ou em branco no aparelho, o app tenta de novo em resolução menor automaticamente.
+- Painel lateral só em telas largas; em tablet deitado com menu aberto, o desenho ocupa a largura toda.
 
 ### Importação e referência
 - **Foto, esboço, JPG/PNG ou PDF:** a imagem fica por baixo do desenho. Use **Calibrar escala**: toque nas duas pontas de uma cota conhecida e informe a medida real. Ajuste opacidade, rotação e posição.
