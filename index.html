@@ -323,6 +323,7 @@ label.st-tb{cursor:pointer}
 .st-quick em{font-style:normal;color:var(--tx3);font-size:.75rem;padding-right:8px}
 .st-quick .ib2.jn{width:auto;padding:0 10px;display:flex;gap:6px;font-size:.82rem;font-weight:600}
 .st-quick .ib2.jn.on{background:#F5A623;border-color:#F5A623;color:#101B2D}
+.st-quick .ib2[disabled]{opacity:.45}
 </style>
 </head>
 <body>
@@ -393,7 +394,7 @@ function setSaved(){const e=$('#saved');if(e)e.textContent=saveSt}
 
 /* ---------- 3. Modelo de dados ---------- */
 const VERSAO=1; /* versão do formato de dados (backups) */
-const APP_VERSION='2.1.3'; /* versão do aplicativo — manter igual ao service-worker.js */
+const APP_VERSION='2.1.4'; /* versão do aplicativo — manter igual ao service-worker.js */
 const UNIDADES=[['un','Unidade'],['milheiro','Milheiro'],['m','Metro'],['m²','Metro quadrado'],['m³','Metro cúbico'],['kg','Quilograma'],['t','Tonelada'],['L','Litro'],['saco','Saco'],['barra','Barra'],['cx','Caixa'],['carrada','Carrada']];
 const INDIV=new Set(['un','saco','barra','cx']);
 const CATS_MAT=['Aglomerantes','Agregados','Concreto','Aço','Blocos e tijolos','Madeira e formas','Argamassas','Elétrica','Hidráulica','Revestimentos','Pintura','Cobertura','Outros'];
@@ -1626,7 +1627,7 @@ const COR_PAD = { tijolo: '#b5653d', reboco: '#d9d4ca', concreto: '#a9adb3', pin
 const PISOS = { ceramico: 'Cerâmico', cimentado: 'Cimentado', madeira: 'Madeira / vinílico', porcelanato: 'Porcelanato' };
 
 function novoStudio() {
-  return { v: STV, paredes: [], vaos: [], ambientes: [], cotas: [], sug: null, seq: { P: 0, PT: 0, J: 0, A: 0 },
+  return { v: STV, paredes: [], vaos: [], ambientes: [], cotas: [], unioes: [], sug: null, seq: { P: 0, PT: 0, J: 0, A: 0 },
     cfg: { grade: 0.10, snap: true, orto: true, alt: 2.70, esp: 0.14, mat: 'tijolo', cotasAuto: true, mostraRef: true, mostraDxf: true, opRef: 0.55, gradeVis: true },
     ref: null, dxf: null, cam2: null, cam3: null, camadas: { paredes: true, esquadrias: true, pisos: true, terreno: true } };
 }
@@ -1658,6 +1659,56 @@ function juntas(st) {
   }
   return ext;
 }
+/* ---------- União de paredes (Wall Join) ----------
+   As paredes NÃO são deslocadas nem têm o comprimento cadastrado alterado. A união só calcula, para cada extremidade,
+   onde as faces da parede terminam (corte). O complemento da quina e o recorte de saliências saem desses cortes.
+   C[id] = { s:[uEsq,uDir], e:[uEsq,uDir], u:[iniUnida,fimUnida], ov: área em planta a descontar (cruzamento X) } */
+const JREACH = 0.30; /* folga máxima para união em linha */
+function uniPares(st) {
+  const ids = new Set(st.paredes.map(w => w.id)), seen = new Set(), out = [];
+  (st.unioes || []).forEach(U => { const m = U.paredes.filter(id => ids.has(id)); for (let i = 0; i < m.length; i++) for (let j = i + 1; j < m.length; j++) { const k = [m[i], m[j]].sort().join('|'); if (!seen.has(k)) { seen.add(k); out.push([m[i], m[j]]); } } });
+  return out;
+}
+function faceCut(w, f, o, sig) { /* u ao longo de w onde a face f (+1 esq, -1 dir) de w cruza a face sig de o */
+  const d = wDir(w), n = wNor(w), no = wNor(o), h = stN(w.esp) / 2, ho = stN(o.esp) / 2;
+  const P = add2(w.a, mul2(n, f * h)), den = no[0] * d[0] + no[1] * d[1];
+  return (sig * ho - (no[0] * (P[0] - o.a[0]) + no[1] * (P[1] - o.a[1]))) / den;
+}
+function joinKind(w1, w2) {
+  const d1 = wDir(w1), d2 = wDir(w2), cr = d1[0] * d2[1] - d1[1] * d2[0];
+  if (Math.abs(cr) < 1e-3) {
+    const n = wNor(w1), off = Math.abs((w2.a[0] - w1.a[0]) * n[0] + (w2.a[1] - w1.a[1]) * n[1]); if (off > 0.01) return { k: 'paralelas' };
+    const L = wLen(w1), t = q => (q[0] - w1.a[0]) * d1[0] + (q[1] - w1.a[1]) * d1[1]; let t0 = t(w2.a), t1 = t(w2.b); if (t0 > t1) [t0, t1] = [t1, t0];
+    if (t0 >= L - 1e-6 && t0 - L <= JREACH) return { k: 'linha', gap: t0 - L, e1: 1 }; if (t1 <= 1e-6 && -t1 <= JREACH) return { k: 'linha', gap: -t1, e1: 0 };
+    if (t0 < L && t1 > L || t0 < 0 && t1 > 0) return { k: 'sobreposta' }; return { k: 'longe' };
+  }
+  const r = sub2(w2.a, w1.a), X = add2(w1.a, mul2(d1, (r[0] * d2[1] - r[1] * d2[0]) / cr));
+  const role = (w, o) => { const L = wLen(w), d = wDir(w), t = (X[0] - w.a[0]) * d[0] + (X[1] - w.a[1]) * d[1], m = Math.max(2 * stN(w.esp), 0.30), reach = stN(o.esp) + 0.15;
+    if (t > m && t < L - m) return { through: true }; const end = t <= L / 2 ? 0 : 1, gap = end ? t - L : -t; return { end, far: gap > reach }; };
+  const r1 = role(w1, w2), r2 = role(w2, w1);
+  if (r1.far || r2.far) return { k: 'longe' };
+  if (r1.through && r2.through) return { k: 'X', X };
+  if (r1.through) return { k: 'T', stem: w2, end: r2.end, bar: w1, X };
+  if (r2.through) return { k: 'T', stem: w1, end: r1.end, bar: w2, X };
+  return { k: 'L', e1: r1.end, e2: r2.end, X };
+}
+function cortes(st, comJuntas = true) {
+  const ext = comJuntas ? juntas(st) : {}, C = {};
+  st.paredes.forEach(w => { const L = wLen(w), [e0, e1] = ext[w.id] || [0, 0]; C[w.id] = { s: [-e0, -e0], e: [L + e1, L + e1], u: [false, false], ov: 0 }; });
+  const byId = id => st.paredes.find(w => w.id === id);
+  const setC = (w, end, o, near) => { const L = wLen(w), body = end ? w.a : w.b, no = wNor(o), sb = Math.sign(no[0] * (body[0] - o.a[0]) + no[1] * (body[1] - o.a[1])) || 1, sig = near ? sb : -sb;
+    const c = [faceCut(w, 1, o, sig), faceCut(w, -1, o, sig)]; if (!c.every(Number.isFinite) || Math.abs(c[0] - (end ? L : 0)) > L + 5) return; C[w.id][end ? 'e' : 's'] = c; C[w.id].u[end] = true; };
+  for (const [i1, i2] of uniPares(st)) {
+    const w1 = byId(i1), w2 = byId(i2), j = joinKind(w1, w2);
+    if (j.k === 'L') { setC(w1, j.e1, w2, false); setC(w2, j.e2, w1, true); }
+    else if (j.k === 'T') setC(j.stem, j.end, j.bar, true);
+    else if (j.k === 'X') { const d1 = wDir(w1), d2 = wDir(w2), sn = Math.abs(d1[0] * d2[1] - d1[1] * d2[0]); C[w2.id].ov += stN(w1.esp) * stN(w2.esp) / sn; }
+    else if (j.k === 'linha') { const L = wLen(w1), d = wDir(w1), q = j.e1 ? [w2.a, w2.b].reduce((m, p) => Math.min(m, (p[0] - w1.a[0]) * d[0] + (p[1] - w1.a[1]) * d[1]), 1e9) : [w2.a, w2.b].reduce((m, p) => Math.max(m, (p[0] - w1.a[0]) * d[0] + (p[1] - w1.a[1]) * d[1]), -1e9); C[w1.id][j.e1 ? 'e' : 's'] = [q, q]; C[w1.id].u[j.e1] = true; }
+  }
+  return C;
+}
+function cutPoly(w, c) { const d = wDir(w), n = mul2(wNor(w), stN(w.esp) / 2), P = u => add2(w.a, mul2(d, u)); return [add2(P(c.s[0]), n), add2(P(c.e[0]), n), sub2(P(c.e[1]), n), sub2(P(c.s[1]), n)]; }
+function unidasCom(st, w) { const o = new Set(); uniPares(st).forEach(([a, b]) => { if (a === w.id) o.add(b); if (b === w.id) o.add(a); }); return st.paredes.filter(z => o.has(z.id)); }
 function wallPoly(w, e0 = 0, e1 = 0) {
   const d = wDir(w), n = mul2(wNor(w), stN(w.esp) / 2);
   const a = sub2(w.a, mul2(d, e0)), b = add2(w.b, mul2(d, e1));
@@ -1703,14 +1754,15 @@ function faces(st) {
 }
 
 /* ---------- Quantitativos geométricos (sem custos — fase 3) ---------- */
-function wallInfo(st, w) {
-  const L = wLen(w), H = stN(w.alt), vs = vaosDe(st, w);
+function wallInfo(st, w, C) {
+  const L = wLen(w), H = stN(w.alt), vs = vaosDe(st, w), c = (C || cortes(st, false))[w.id];
+  const Lq = c ? Math.max(0, (c.e[0] + c.e[1]) / 2 - (c.s[0] + c.s[1]) / 2 - c.ov / Math.max(stN(w.esp), 1e-3)) : L;
   const aV = vs.reduce((s, v) => s + stN(v.larg) * stN(v.alt), 0);
-  return { L, H, esp: stN(w.esp), bruta: L * H, aberturas: aV, liquida: Math.max(0, L * H - aV), vol: Math.max(0, L * H - aV) * stN(w.esp), nV: vs.length };
+  return { L, Lq, unida: !!c && (c.u[0] || c.u[1] || c.ov > 0), H, esp: stN(w.esp), bruta: Lq * H, aberturas: aV, liquida: Math.max(0, Lq * H - aV), vol: Math.max(0, Lq * H - aV) * stN(w.esp), nV: vs.length };
 }
 function resumo(st) {
-  const r = { L: 0, Lext: 0, Lint: 0, bruta: 0, aberturas: 0, liquida: 0, portas: 0, janelas: 0, area: 0 };
-  st.paredes.forEach(w => { const i = wallInfo(st, w); r.L += i.L; if (w.tipo === 'interna') r.Lint += i.L; else r.Lext += i.L; r.bruta += i.bruta; r.aberturas += i.aberturas; r.liquida += i.liquida; });
+  const r = { L: 0, Lq: 0, Lext: 0, Lint: 0, bruta: 0, aberturas: 0, liquida: 0, portas: 0, janelas: 0, area: 0 };
+  const C = cortes(st, false); st.paredes.forEach(w => { const i = wallInfo(st, w, C); r.L += i.L; r.Lq += i.Lq; if (w.tipo === 'interna') r.Lint += i.L; else r.Lext += i.L; r.bruta += i.bruta; r.aberturas += i.aberturas; r.liquida += i.liquida; });
   st.vaos.forEach(v => v.tipo === 'porta' ? r.portas++ : r.janelas++);
   st.ambientes.forEach(a => r.area += areaUtil(st, a));
   return r;
@@ -1755,7 +1807,7 @@ const ICX = {
 const icx = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICX[n] || ''}</svg>`;
 
 /* ---------- Histórico (desfazer/refazer) ---------- */
-const snap = st => JSON.stringify({ paredes: st.paredes, vaos: st.vaos, ambientes: st.ambientes, cotas: st.cotas, seq: st.seq, ref: st.ref, sug: st.sug });
+const snap = st => JSON.stringify({ paredes: st.paredes, vaos: st.vaos, ambientes: st.ambientes, cotas: st.cotas, unioes: st.unioes || [], seq: st.seq, ref: st.ref, sug: st.sug });
 function push() { const st = ST_(); E.undo.push(snap(st)); if (E.undo.length > 100) E.undo.shift(); E.redo = []; }
 function restore(s) { const st = ST_(); Object.assign(st, JSON.parse(s)); }
 function classify(st) {
@@ -1946,14 +1998,15 @@ function draw() {
     x.fillStyle = on ? 'rgba(245,166,35,.22)' : (a.oculto ? 'rgba(128,128,128,.04)' : 'rgba(245,166,35,.08)'); x.fill();
   }
   /* paredes */
-  const ext = juntas(st);
+  const CT = cortes(st, true), hiW = [];
   for (const w of st.paredes) {
-    const [e0, e1] = ext[w.id] || [0, 0], poly = wallPoly(w, e0, e1).map(W), on = E.sel && E.sel.k === 'parede' && E.sel.id === w.id;
+    const poly = cutPoly(w, CT[w.id]).map(W), on = (E.sel && E.sel.k === 'parede' && E.sel.id === w.id) || (E.join && E.join.includes(w.id));
     x.beginPath(); poly.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath();
-    x.globalAlpha = w.oculto ? 0.25 : 1; x.fillStyle = w.tipo === 'interna' ? col.wallF : col.wall; x.fill();
-    if (on) { x.strokeStyle = col.sel; x.lineWidth = 3; x.stroke(); }
-    x.globalAlpha = 1;
+    /* contorno na própria cor cobre a emenda entre paredes unidas: sem linha divisória */
+    x.globalAlpha = w.oculto ? 0.25 : 1; x.fillStyle = x.strokeStyle = w.tipo === 'interna' ? col.wallF : col.wall; x.lineWidth = 1.2; x.fill(); x.stroke();
+    x.globalAlpha = 1; if (on) hiW.push(poly);
   }
+  hiW.forEach(poly => { x.beginPath(); poly.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.strokeStyle = col.sel; x.lineWidth = 3; x.stroke(); });
   /* vãos */
   for (const v of st.vaos) {
     const w = st.paredes.find(z => z.id === v.paredeId); if (!w) continue;
@@ -2049,9 +2102,7 @@ function onDown(e) {
   if (E.tool === 'refmove' && ST_().ref) { push(); E.drag = { k: 'ref', s, r: { x: ST_().ref.x, y: ST_().ref.y } }; return; }
   if (E.tool === 'sel') {
     const st = ST_(), tol = (tolPx() + 6) / cam().z;
-    if (E.join) { const h = hit(raw), w1 = st.paredes.find(z => z.id === E.join); E.join = null; joinMsg();
-      if (h && h.k === 'parede' && w1 && h.id !== w1.id) { E.down = null; joinWalls(st, w1, st.paredes.find(z => z.id === h.id)); return; }
-      if (h && h.k === 'parede') toast('Toque em outra parede para unir.'); else toast('União cancelada.'); }
+    if (E.join) { const h = hit(raw); E.down = null; if (h && h.k === 'parede') { const i = E.join.indexOf(h.id); if (i >= 0) E.join.splice(i, 1); else E.join.push(h.id); joinMsg(); } return; }
     if (E.sel && E.sel.k === 'parede') { const w = st.paredes.find(z => z.id === E.sel.id); if (w) for (const end of ['a', 'b']) if (dist(w[end], raw) < tol) { push(); const p0 = w[end].slice(); const ws = st.paredes.flatMap(z => ['a', 'b'].filter(q => same(z[q], p0)).map(q => [z, q])); E.drag = { k: 'node', p0, ws, skip: new Set(ws.map(x => x[0])), from: ws.length === 1 ? ws[0][0][ws[0][1] === 'a' ? 'b' : 'a'] : null }; return; } }
     const h = hit(raw); E.sel = h; panel();
     if (h && h.k === 'amb') { const a = st.ambientes.find(z => z.id === h.id); if (a && a.paredes && a.paredes.length) { push();
@@ -2152,7 +2203,7 @@ function splitAt(st, p) {
     if (same(w.a, p) || same(w.b, p)) continue;
     const pr = projSeg(p, w.a, w.b); if (pr.d > 0.003 || pr.t < 0.001 || pr.t > 0.999) continue;
     const L = wLen(w), cut = pr.t * L, w2 = { ...JSON.parse(JSON.stringify(w)), id: sid('w'), nome: proxNome(st, 'P'), a: p.slice(), b: w.b.slice() }; w.b = p.slice();
-    st.paredes.splice(st.paredes.indexOf(w) + 1, 0, w2);
+    st.paredes.splice(st.paredes.indexOf(w) + 1, 0, w2); (st.unioes || []).forEach(u => { if (u.paredes.includes(w.id)) u.paredes.push(w2.id); });
     st.vaos.filter(v => v.paredeId === w.id && v.pos >= cut - 1e-6).forEach(v => { v.paredeId = w2.id; v.pos = stR(v.pos - cut, 4); });
     st.vaos.filter(v => v.paredeId === w.id && v.pos + v.larg > cut + 1e-6).forEach(v => { v.pos = Math.max(0, cut - v.larg); });
   }
@@ -2170,38 +2221,17 @@ function addRoom(pts, dimInt) {
   const a = { id: sid('a'), nome: 'Cômodo ' + (st.ambientes.length + 1), pts: pts.map(q => q.slice()), piso: 'ceramico', oculto: false, paredes: ids, dimInt: dimInt || null };
   st.ambientes.push(a); unir(st); E.sel = { k: 'amb', id: a.id }; commit('cômodo ' + a.nome); if (!dimInt) focusQuick('largI');
 }
-/* ---------- Unir duas paredes (canto em L ou T) ---------- */
-function joinMsg() { const h = document.getElementById('stMsg'); if (h) h.textContent = E.join ? 'Unir: toque na outra parede. O canto é formado no encontro dos eixos.' : (TOOLS.find(x => x[0] === E.tool) || [, , , ''])[3]; const b = document.querySelector('#stQuick [data-a="stJoin"]'); if (b) b.classList.toggle('on', !!E.join); }
-function moveEnd(st, w, end, X) {
-  const p0 = w[end].slice(), L0 = wLen(w);
-  st.paredes.forEach(z => ['a', 'b'].forEach(q => { if (same(z[q], p0)) { const Lz = wLen(z); z[q] = [stR(X[0]), stR(X[1])]; if (q === 'a') vaosDe(st, z).forEach(v => { v.pos = stR(v.pos + wLen(z) - Lz, 4); }); } }));
+/* ---------- Unir paredes: seleção de 2+ paredes ---------- */
+function joinMsg() { const h = document.getElementById('stMsg'); if (h) h.textContent = E.join ? 'Unir paredes: toque nas paredes que se encontram (toque de novo para tirar) e depois em “Unir paredes”.' : (TOOLS.find(x => x[0] === E.tool) || [, , , ''])[3]; quick(); draw(); }
+function joinCreate(st, ids) {
+  const ws = ids.map(id => st.paredes.find(w => w.id === id)).filter(Boolean), tipos = [];
+  for (let i = 0; i < ws.length; i++) for (let j = i + 1; j < ws.length; j++) { const k = joinKind(ws[i], ws[j]).k; if (['L', 'T', 'X', 'linha'].includes(k)) tipos.push(k === 'linha' ? 'em linha' : k); }
+  if (!tipos.length) return toast('Essas paredes não se encontram: estão paralelas ou com folga maior que a espessura. Aproxime as pontas (o ímã ajuda) e tente de novo.');
+  push(); st.unioes = (st.unioes || []); st.unioes.push({ id: sid('u'), paredes: ws.map(w => w.id) });
+  E.join = null; E.sel = { k: 'parede', id: ws[0].id }; commit('paredes unidas'); joinMsg();
+  toast(`União criada (${[...new Set(tipos)].join(', ')}). Comprimentos cadastrados mantidos.`);
 }
-function joinWalls(st, w1, w2) {
-  if (!w1 || !w2) return;
-  const d1 = wDir(w1), d2 = wDir(w2), cr = d1[0] * d2[1] - d1[1] * d2[0];
-  if (Math.abs(cr) < 1e-3) {
-    const n = wNor(w1), off = Math.abs((w2.a[0] - w1.a[0]) * n[0] + (w2.a[1] - w1.a[1]) * n[1]);
-    if (off > 0.01) return toast('As paredes são paralelas e não se encontram. Para alinhá-las, arraste a ponta de uma até a outra.');
-    let best = null; ['a', 'b'].forEach(e1 => ['a', 'b'].forEach(e2 => { const d = dist(w1[e1], w2[e2]); if (!best || d < best.d) best = { e1, e2, d }; }));
-    if (best.d < 0.002) return toast('As paredes já estão unidas.');
-    push(); moveEnd(st, w1, best.e1, w2[best.e2]); unir(st); E.sel = { k: 'parede', id: w1.id }; commit('paredes unidas'); return toast('Paredes unidas em linha.');
-  }
-  /* encontro dos eixos */
-  const r = sub2(w2.a, w1.a), t1 = (r[0] * d2[1] - r[1] * d2[0]) / cr, X = add2(w1.a, mul2(d1, t1));
-  const plan = [];
-  for (const w of [w1, w2]) {
-    const L = wLen(w), t = (X[0] - w.a[0]) * wDir(w)[0] + (X[1] - w.a[1]) * wDir(w)[1], m = Math.max(2 * stN(w.esp), 0.30);
-    if (t > m && t < L - m) plan.push({ w, through: true });
-    else { const end = Math.abs(t) <= Math.abs(L - t) ? 'a' : 'b'; plan.push({ w, end, mv: dist(w[end], X) }); }
-  }
-  if (plan.every(p => p.through)) return toast('As paredes já se cruzam — não há ponta para unir.');
-  if (plan.every(p => p.through || p.mv < 0.002)) return toast('As paredes já estão unidas.');
-  const far = Math.max(...plan.filter(p => !p.through).map(p => p.mv));
-  if (far > 3 && !confirm(`Para formar o canto, uma parede vai mudar ${stNum(far, 2)} m. Continuar?`)) return;
-  push(); plan.filter(p => !p.through && p.mv >= 0.002).forEach(p => moveEnd(st, p.w, p.end, X));
-  unir(st); E.sel = { k: 'parede', id: w1.id }; commit('paredes unidas');
-  toast(plan.some(p => p.through) ? 'Paredes unidas em T.' : 'Canto formado.');
-}
+function joinRemove(st, w) { push(); st.unioes = (st.unioes || []).map(u => ({ ...u, paredes: u.paredes.filter(x => x !== w.id) })).filter(u => u.paredes.length > 1); commit('união desfeita'); }
 /* Une paredes sobrepostas (mesmo eixo) e cria os nós em T — fonte única, sem parede duplicada */
 function unir(st) {
   let guard = 0, changed = true;
@@ -2227,7 +2257,7 @@ function unir(st) {
       wi.esp = Math.max(stN(wi.esp), stN(wj.esp)); wi.alt = Math.max(stN(wi.alt), stN(wj.alt));
       const ref = id => st.ambientes.forEach(a => { if (a.paredes && a.paredes.includes(wj.id)) { if (!a.paredes.includes(wi.id)) a.paredes.push(wi.id); novos.slice(1).forEach(w => a.paredes.push(w.id)); } });
       ref();
-      if (!pieces.length) { st.paredes.splice(j, 1); st.ambientes.forEach(a => { if (a.paredes) a.paredes = a.paredes.filter(x => x !== wj.id); }); }
+      if (!pieces.length) { (st.unioes || []).forEach(u => { u.paredes = [...new Set(u.paredes.map(x => x === wj.id ? wi.id : x))]; }); st.paredes.splice(j, 1); st.ambientes.forEach(a => { if (a.paredes) a.paredes = a.paredes.filter(x => x !== wj.id); }); }
       else novos.slice(1).forEach(w => st.paredes.push(w));
       changed = true; break outer;
     }
@@ -2297,9 +2327,10 @@ function selHTML(st) {
     return `<div class="ch" style="margin-bottom:8px"><h3>${esc(w.nome)}</h3><span class="tag">${w.tipo === 'interna' ? 'Interna' : 'Externa'}</span></div>
     <div class="fg">${fT(p + 'nome', 'Identificação', w.nome)}${fS(p + 'tipo', 'Tipo', w.tipo, [['externa', 'Externa'], ['interna', 'Interna']])}
     ${fN(p + 'comp', 'Comprimento', 'm', i.L)}${fN(p + 'esp', 'Espessura', 'm', w.esp)}${fN(p + 'alt', 'Altura', 'm', w.alt)}${fS(p + 'mat', 'Material (3D)', w.mat || 'tijolo', Object.entries(MATS2))}</div>
+    ${i.unida ? kv([['Comprimento efetivo (com união)', stNum(i.Lq, 3) + ' m'], ['Unida com', unidasCom(st, w).map(z => esc(z.nome)).join(', ') || '—']]) : ''}
     ${kv([['Área bruta', stNum(i.bruta, 2) + ' m²'], ['Área de aberturas', stNum(i.aberturas, 2) + ' m²'], ['Área líquida', stNum(i.liquida, 2) + ' m²', 1], ['Volume', stNum(i.vol, 3) + ' m³'], ['Vãos', i.nV]])}
-    <div class="bts" style="margin-top:12px"><button class="btn sm" data-a="stInv">Inverter sentido</button><button class="btn sm" data-a="stSplit">Dividir ao meio</button><button class="btn sm" data-a="stHide">${w.oculto ? 'Exibir' : 'Ocultar'}</button><button class="btn sm dg" data-a="stDel">${ic('trash')}Excluir</button></div>
-    <p class="muted small" style="margin:10px 0 0">Comprimento pelo eixo. Alterar o comprimento move a extremidade final e as paredes ligadas a ela.</p>`;
+    <div class="bts" style="margin-top:12px"><button class="btn sm" data-a="stJoin">${icx('join')}Unir paredes</button>${unidasCom(st, w).length ? '<button class="btn sm" data-a="stUnjoin">Desfazer união</button>' : ''}<button class="btn sm" data-a="stInv">Inverter sentido</button><button class="btn sm" data-a="stSplit">Dividir ao meio</button><button class="btn sm" data-a="stHide">${w.oculto ? 'Exibir' : 'Ocultar'}</button><button class="btn sm dg" data-a="stDel">${ic('trash')}Excluir</button></div>
+    <p class="muted small" style="margin:10px 0 0">Comprimento cadastrado (de ponta a ponta). A união não o altera: as áreas e o volume usam o comprimento efetivo, com o complemento da quina e sem contar sobreposição duas vezes.</p>`;
   }
   if (s.k === 'vao') {
     const v = st.vaos.find(z => z.id === s.id); if (!v) return ''; const w = st.paredes.find(z => z.id === v.paredeId), p = 'vao:' + v.id + ':';
@@ -2371,10 +2402,13 @@ const qT = (k, l, v, w) => `<label class="q"${w ? ` style="flex-basis:${w}"` : '
 function quick() {
   const el = document.getElementById('stQuick'); if (!el) return;
   const st = ST_(), s = E.sel, foc = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.sp : null;
+  if (E.join) { const ns = E.join.map(id => (st.paredes.find(w => w.id === id) || {}).nome).filter(Boolean);
+    el.innerHTML = `<div class="qh"><b>Unir paredes <small>${ns.length} selecionada(s)${ns.length ? ': ' + ns.map(esc).join(', ') : ''}</small></b><span class="sp"></span><button class="ib2 jn on" data-a="stJoinOk"${ns.length < 2 ? ' disabled' : ''}>${icx('join')}<span>Unir paredes</span></button><button class="ib2" data-a="stJoin" title="Cancelar">✕</button></div><div class="qf"><span class="muted small">Toque nas paredes que se encontram. As paredes não são movidas: só a quina é completada.</span></div>`;
+    el.style.display = ''; return; }
   if (!s) { el.style.display = 'none'; el.innerHTML = ''; return; }
   let t = '', f = '', b = '';
   if (s.k === 'parede') { const w = st.paredes.find(z => z.id === s.id); if (!w) return quickOff(el); const p = 'parede:' + w.id + ':', i = wallInfo(st, w);
-    t = `${esc(w.nome)} <small>${w.tipo === 'interna' ? 'interna' : 'externa'} · ${stNum(i.liquida, 2)} m² líq.</small>`;
+    t = `${esc(w.nome)} <small>${w.tipo === 'interna' ? 'interna' : 'externa'} · ${stNum(i.liquida, 2)} m² líq.${i.unida ? ' · unida' : ''}</small>`;
     f = qN(p + 'comp', 'Comprimento', i.L) + qN(p + 'esp', 'Espessura', w.esp) + qN(p + 'alt', 'Altura', w.alt);
     b = `<button class="ib2 jn${E.join ? ' on' : ''}" data-a="stJoin" title="Unir com outra parede (canto ou T)">${icx('join')}<span>Unir</span></button><button class="ib2" data-a="stInv" title="Inverter sentido (troca a ponta que se move)">⇄</button>`; }
   else if (s.k === 'vao') { const v = st.vaos.find(z => z.id === s.id); if (!v) return quickOff(el); const p = 'vao:' + v.id + ':';
@@ -2400,7 +2434,7 @@ function panel() {
   const meas = E.measure && E.measure.length === 2 ? `<div class="av ok">${icx('ruler')}<span>Medida: <b>${stNum(dist(E.measure[0], E.measure[1]), 3)} m</b></span></div>` : '';
   el.innerHTML = `<section class="card st-props">${selHTML(st)}${meas}</section>
   <section class="card"><div class="ch" style="margin-bottom:6px"><h3>Resumo da planta</h3></div>
-  ${kv([['Paredes externas', stNum(r.Lext, 2) + ' m'], ['Paredes internas', stNum(r.Lint, 2) + ' m'], ['Total de paredes (eixo)', stNum(r.L, 2) + ' m', 1], ['Área bruta de paredes', stNum(r.bruta, 2) + ' m²'], ['Área de aberturas', stNum(r.aberturas, 2) + ' m²'], ['Área líquida de paredes', stNum(r.liquida, 2) + ' m²', 1], ['Portas / janelas', r.portas + ' / ' + r.janelas], ['Área útil dos ambientes', stNum(r.area, 2) + ' m²']])}
+  ${kv([['Paredes externas', stNum(r.Lext, 2) + ' m'], ['Paredes internas', stNum(r.Lint, 2) + ' m'], ['Total de paredes (cadastrado)', stNum(r.L, 2) + ' m', 1], ...(Math.abs(r.Lq - r.L) > 0.0005 ? [['Comprimento efetivo (com uniões)', stNum(r.Lq, 2) + ' m']] : []), ['Área bruta de paredes', stNum(r.bruta, 2) + ' m²'], ['Área de aberturas', stNum(r.aberturas, 2) + ' m²'], ['Área líquida de paredes', stNum(r.liquida, 2) + ' m²', 1], ['Portas / janelas', r.portas + ' / ' + r.janelas], ['Área útil dos ambientes', stNum(r.area, 2) + ' m²']])}
   <div class="bts" style="margin-top:10px"><button class="btn sm" data-a="stDetect">${icx('room')}Detectar ambientes</button></div>
   ${listHTML(st)}
   <details class="st-d"><summary>Padrões de desenho</summary><div class="fg" style="margin-top:8px">${fN('cfg:alt', 'Altura das paredes', 'm', st.cfg.alt)}${fN('cfg:esp', 'Espessura', 'm', st.cfg.esp)}${fS('cfg:grade', 'Grade', String(st.cfg.grade), [['0.05', '5 cm'], ['0.1', '10 cm'], ['0.25', '25 cm'], ['0.5', '50 cm'], ['1', '1 m']])}${fS('cfg:mat', 'Material padrão', st.cfg.mat, Object.entries(MATS2))}</div>
@@ -2473,12 +2507,14 @@ Object.assign(ACT, {
   stZin: () => { zoomAt(1.3, E.W / 2, E.H / 2); draw(); }, stZout: () => { zoomAt(1 / 1.3, E.W / 2, E.H / 2); draw(); },
   stTg: el => { const st = ST_(), k = el.dataset.v; st.cfg[k] = !st.cfg[k]; el.classList.toggle('on', st.cfg[k]); save(); draw(); },
   stFin: () => finishWall(),
-  stJoin: () => { if (!E.sel || E.sel.k !== 'parede') return; const was = E.join; if (E.tool !== 'sel') setTool('sel'); E.join = was ? null : E.sel.id; joinMsg(); },
+  stJoin: () => { const was = E.join; if (E.tool !== 'sel') setTool('sel'); E.join = was ? null : (E.sel && E.sel.k === 'parede' ? [E.sel.id] : []); joinMsg(); },
+  stJoinOk: () => { if (E.join && E.join.length > 1) joinCreate(ST_(), E.join.slice()); },
+  stUnjoin: () => { const st = ST_(), w = st.paredes.find(z => E.sel && z.id === E.sel.id); if (w) { joinRemove(st, w); toast('União desfeita. As paredes continuam como estavam.'); } },
   stDesel: () => { E.join = null; joinMsg(); E.sel = null; panel(); draw(); if (window.Studio3D) Studio3D.select(null); },
   stMore: () => { const el = document.getElementById('stSide'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   stLenOk: () => typedLen(document.getElementById('stLenIn').value),
   stPick: el => { E.sel = { k: el.dataset.k, id: el.dataset.id }; if (E.tool !== 'sel') setTool('sel'); panel(); draw(); if (window.Studio3D) Studio3D.select(E.sel); },
-  stDel: () => { const st = ST_(), s = E.sel; if (!s) return; push(); if (s.k === 'parede') { st.paredes = st.paredes.filter(z => z.id !== s.id); st.vaos = st.vaos.filter(v => v.paredeId !== s.id); st.ambientes.forEach(a => { if (a.paredes) a.paredes = a.paredes.filter(x => x !== s.id); }); } else if (s.k === 'vao') st.vaos = st.vaos.filter(z => z.id !== s.id); else if (s.k === 'amb') st.ambientes = st.ambientes.filter(z => z.id !== s.id); else if (s.k === 'cota') st.cotas = st.cotas.filter(z => z.id !== s.id); E.sel = null; commit('elemento excluído'); },
+  stDel: () => { const st = ST_(), s = E.sel; if (!s) return; push(); if (s.k === 'parede') { st.paredes = st.paredes.filter(z => z.id !== s.id); st.unioes = (st.unioes || []).map(u => ({ ...u, paredes: u.paredes.filter(x => x !== s.id) })).filter(u => u.paredes.length > 1); st.vaos = st.vaos.filter(v => v.paredeId !== s.id); st.ambientes.forEach(a => { if (a.paredes) a.paredes = a.paredes.filter(x => x !== s.id); }); } else if (s.k === 'vao') st.vaos = st.vaos.filter(z => z.id !== s.id); else if (s.k === 'amb') st.ambientes = st.ambientes.filter(z => z.id !== s.id); else if (s.k === 'cota') st.cotas = st.cotas.filter(z => z.id !== s.id); E.sel = null; commit('elemento excluído'); },
   stHide: () => { const st = ST_(), s = E.sel; if (!s) return; const arr = { parede: st.paredes, vao: st.vaos, amb: st.ambientes }[s.k]; const o = arr && arr.find(z => z.id === s.id); if (!o) return; push(); o.oculto = !o.oculto; commit(); },
   stInv: () => { const st = ST_(), w = st.paredes.find(z => E.sel && z.id === E.sel.id); if (!w) return; push(); const L = wLen(w); [w.a, w.b] = [w.b, w.a]; vaosDe(st, w).forEach(v => { v.pos = stR(L - v.pos - v.larg, 4); }); commit(); },
   stSplit: () => { const st = ST_(), w = st.paredes.find(z => E.sel && z.id === E.sel.id); if (!w) return; push(); splitAt(st, mul2(add2(w.a, w.b), 0.5)); commit('parede dividida'); },
@@ -2557,7 +2593,7 @@ window.studioAfterRender = () => {
   else { if (window.Studio3D) Studio3D.unmount(); mount(); }
 };
 /* API interna compartilhada com o módulo 3D (mesma fonte de dados) */
-window.StudioCore = { quick, ST: ST_, juntas, vaosDe, wLen, wDir, wNor, wallInfo, polyArea, polyPer, centroid, push, commit, panel, draw, E, selHTML, kv, fN, fT, fS, stNum, MATS2, COR_PAD, PISOS, onSP, icx, resumo, faces, novoStudio, validaVao };
+window.StudioCore = { quick, ST: ST_, juntas, cortes, joinKind, cutPoly, uniPares, inPoly, vaosDe, wLen, wDir, wNor, wallInfo, polyArea, polyPer, centroid, push, commit, panel, draw, E, selHTML, kv, fN, fT, fS, stNum, MATS2, COR_PAD, PISOS, onSP, icx, resumo, faces, novoStudio, validaVao };
 })();
 
 </script>
@@ -2673,11 +2709,11 @@ function build(first) {
   const sun2 = new T.DirectionalLight(0xffffff, .35); sun2.position.set(10, 6, -8); sc.add(sun2);
   const root = R3.root = new T.Group(); sc.add(root);
   const mcache = {}, edgeMat = new T.LineBasicMaterial({ color: dark ? 0x0b1220 : 0x2b3a52, transparent: true, opacity: .35 }); R3.disp.push(edgeMat);
-  const addBox = (grp, w, h, d, x, y, z, mat, tile, ux, uy) => {
+  const addBox = (grp, w, h, d, x, y, z, mat, tile, ux, uy, noEdge) => {
     if (w <= 1e-4 || h <= 1e-4 || d <= 1e-4) return;
     const g = new T.BoxGeometry(w, h, d); if (tile) boxUV(g, w, h, d, tile, ux || 0, uy || 0); R3.disp.push(g);
     const m = new T.Mesh(g, mat); m.position.set(x, y, z); grp.add(m);
-    const eg = new T.EdgesGeometry(g); R3.disp.push(eg); const l = new T.LineSegments(eg, edgeMat); l.position.copy(m.position); l.raycast = () => { }; grp.add(l);
+    if (!noEdge) { const eg = new T.EdgesGeometry(g); R3.disp.push(eg); const l = new T.LineSegments(eg, edgeMat); l.position.copy(m.position); l.raycast = () => { }; grp.add(l); }
     return m;
   };
   /* limites */
@@ -2700,14 +2736,28 @@ function build(first) {
     m.userData.sel = { k: 'amb', id: a.id }; root.add(m);
   });
   /* paredes com vãos */
-  const ext = K.juntas(st);
+  const CT = K.cortes(st, true), uni = new Set(); K.uniPares(st).forEach(([a, b]) => { uni.add(a); uni.add(b); });
   if (st.camadas.paredes) st.paredes.filter(w => !w.oculto).forEach(w => {
     const L = K.wLen(w); if (L < 0.01) return;
-    const [e0, e1] = ext[w.id] || [0, 0], d = K.wDir(w), H = w.alt, E = w.esp, g = new T.Group();
+    const c = CT[w.id], sIn = Math.max(...c.s), eIn = Math.min(...c.e), noE = uni.has(w.id), d = K.wDir(w), H = w.alt, E = w.esp, g = new T.Group();
     g.position.set(w.a[0], 0, w.a[1]); g.rotation.y = -Math.atan2(d[1], d[0]); g.userData.sel = { k: 'parede', id: w.id };
     const mat = matFor(w.mat || 'tijolo', w.cor, mcache), tile = (texFor(w.mat || 'tijolo') || { userData: { tile: 0 } }).userData.tile;
-    const piece = (x0, x1, y0, y1) => { const m = addBox(g, x1 - x0, y1 - y0, E, (x0 + x1) / 2, (y0 + y1) / 2, 0, mat, tile, x0, y0); if (m) m.userData.sel = g.userData.sel; };
-    let cur = -e0;
+    const piece = (x0, x1, y0, y1) => { const m = addBox(g, x1 - x0, y1 - y0, E, (x0 + x1) / 2, (y0 + y1) / 2, 0, mat, tile, x0, y0, noE); if (m) m.userData.sel = g.userData.sel; };
+    /* extremidade inclinada (união em ângulo): prisma triangular entre o corte e o trecho reto */
+    const cap = pts => { const q = []; pts.forEach(p => { if (!q.some(o => Math.abs(o[0] - p[0]) < 1e-5 && Math.abs(o[1] - p[1]) < 1e-5)) q.push(p); }); if (q.length < 3) return;
+      /* prisma: polígono convexo (u,z) extrudado de 0 a H */
+      const v = [], uv = [], tri = (A, B, C) => { v.push(...A, ...B, ...C); };
+      const P = (p, y) => [p[0], y, p[1]];
+      for (let k = 1; k < q.length - 1; k++) { tri(P(q[0], H), P(q[k + 1], H), P(q[k], H)); tri(P(q[0], 0), P(q[k], 0), P(q[k + 1], 0)); }
+      for (let k = 0; k < q.length; k++) { const A = q[k], B = q[(k + 1) % q.length]; tri(P(A, 0), P(B, 0), P(B, H)); tri(P(A, 0), P(B, H), P(A, H)); }
+      for (let k = 0; k < v.length; k += 3) uv.push((v[k] + v[k + 2]) / (tile || 1), v[k + 1] / (tile || 1));
+      const eg = new T.BufferGeometry(); eg.setAttribute('position', new T.Float32BufferAttribute(v, 3)); eg.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); eg.computeVertexNormals(); R3.disp.push(eg);
+      const m = new T.Mesh(eg, mat); m.userData.sel = g.userData.sel; g.add(m);
+      if (!noE) { const ed = new T.EdgesGeometry(eg); R3.disp.push(ed); const l = new T.LineSegments(ed, edgeMat); l.raycast = () => { }; g.add(l); } };
+    const h2 = E / 2;
+    if (sIn - Math.min(...c.s) > 1e-4) cap([[c.s[0], h2], [sIn, h2], [sIn, -h2], [c.s[1], -h2]]);
+    if (Math.max(...c.e) - eIn > 1e-4) cap([[eIn, h2], [c.e[0], h2], [c.e[1], -h2], [eIn, -h2]]);
+    let cur = sIn;
     for (const v of K.vaosDe(st, w)) {
       const s0 = Math.max(cur, v.pos), s1 = v.pos + v.larg, top = Math.min(H, v.peit + v.alt);
       if (s0 > cur + 1e-4) piece(cur, s0, 0, H);
@@ -2716,10 +2766,27 @@ function build(first) {
       cur = Math.max(cur, s1);
       if (st.camadas.esquadrias && !v.oculto) esquadria(g, v, E, mcache, addBox);
     }
-    if (L + e1 > cur + 1e-4) piece(cur, L + e1, 0, H);
+    if (eIn > cur + 1e-4) piece(cur, eIn, 0, H);
     root.add(g);
   });
-  else if (st.camadas.esquadrias) { /* esquadrias sem paredes: posiciona assim mesmo */
+  /* contorno das paredes unidas: só o perímetro do conjunto, sem linhas divisórias internas */
+  if (st.camadas.paredes && uni.size) {
+    const ps = st.paredes.filter(w => uni.has(w.id) && !w.oculto).map(w => ({ w, P: K.cutPoly(w, CT[w.id]) })), segs = [], inside = q => ps.some(o => K.inPoly(q, o.P));
+    ps.forEach(({ w, P }) => P.forEach((p, i) => {
+      const q = P[(i + 1) % 4], dx = q[0] - p[0], dy = q[1] - p[1], Ls = Math.hypot(dx, dy); if (Ls < 1e-5) return;
+      const ts = [0, 1]; ps.forEach(o => o.P.forEach(v => { const t = ((v[0] - p[0]) * dx + (v[1] - p[1]) * dy) / (Ls * Ls), off = Math.abs((v[0] - p[0]) * dy - (v[1] - p[1]) * dx) / Ls; if (t > 1e-6 && t < 1 - 1e-6 && off < 1e-4) ts.push(t); }));
+      ts.sort((a, b) => a - b); const nx = -dy / Ls * 2e-3, ny = dx / Ls * 2e-3;
+      for (let k = 0; k < ts.length - 1; k++) { if (ts[k + 1] - ts[k] < 1e-6) continue; const m = [p[0] + dx * (ts[k] + ts[k + 1]) / 2, p[1] + dy * (ts[k] + ts[k + 1]) / 2];
+        if (inside([m[0] + nx, m[1] + ny]) && inside([m[0] - nx, m[1] - ny])) continue;
+        segs.push({ a: [p[0] + dx * ts[k], p[1] + dy * ts[k]], b: [p[0] + dx * ts[k + 1], p[1] + dy * ts[k + 1]], H: +w.alt || 0 }); }
+    }));
+    const v = [], key = p => Math.round(p[0] * 1e4) + ',' + Math.round(p[1] * 1e4), ends = new Map();
+    segs.forEach(sg => { v.push(sg.a[0], sg.H, sg.a[1], sg.b[0], sg.H, sg.b[1], sg.a[0], 0, sg.a[1], sg.b[0], 0, sg.b[1]);
+      [sg.a, sg.b].forEach(p => { const k = key(p); if (!ends.has(k)) ends.set(k, { p, H: sg.H, dirs: [] }); ends.get(k).dirs.push(Math.atan2(sg.b[1] - sg.a[1], sg.b[0] - sg.a[0])); }); });
+    ends.forEach(e => { const ds = e.dirs, col = ds.length === 2 && Math.abs(Math.sin(ds[0] - ds[1])) < 1e-3; if (!col) v.push(e.p[0], 0, e.p[1], e.p[0], e.H, e.p[1]); });
+    if (v.length) { const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.Float32BufferAttribute(v, 3)); R3.disp.push(bg); const l = new T.LineSegments(bg, edgeMat); l.raycast = () => { }; root.add(l); }
+  }
+  if (!st.camadas.paredes && st.camadas.esquadrias) { /* esquadrias sem paredes: posiciona assim mesmo */
     st.paredes.forEach(w => { const d = K.wDir(w), g = new T.Group(); g.position.set(w.a[0], 0, w.a[1]); g.rotation.y = -Math.atan2(d[1], d[0]); K.vaosDe(st, w).filter(v => !v.oculto).forEach(v => esquadria(g, v, w.esp, mcache, addBox)); root.add(g); });
   }
   highlight();

@@ -2,6 +2,16 @@
 
 Aplicativo web (HTML5 + CSS3 + JavaScript) que funciona offline e pode ser instalado na tela inicial do celular ou do tablet (PWA). Não precisa de servidor próprio, banco de dados externo nem de nenhum programa instalado no computador.
 
+## Novidades da versão 2.1.4 — Studio: Unir paredes (Wall Join)
+
+- **Unir paredes:** toque em uma parede, depois em **Unir** (no cartão ou no painel). Toque nas outras paredes do encontro e confirme em **Unir paredes**. Dá para selecionar 2 ou mais paredes de uma vez.
+- **As paredes não são movidas:** coordenadas, comprimento, espessura e altura cadastrados continuam iguais. O app calcula o complemento da quina conforme a espessura e o ângulo, e recorta as saliências.
+- Funciona em uniões **L, T, X**, em **ângulos diferentes de 90°** e em **paredes em linha**.
+- A quina fica contínua, **sem linha divisória**, na Planta 2D e no Modelo 3D. Cada parede continua sendo um elemento individual e editável.
+- Ao editar uma parede unida, a quina é **recalculada sozinha**. **Desfazer união** fica no painel da parede, e o botão Desfazer também volta a união.
+- **Quantitativos:** área e volume usam o **comprimento efetivo** (com o complemento e sem contar sobreposição duas vezes). O resumo mostra o total cadastrado e o efetivo.
+- O "Unir" da 2.1.3, que movia as pontas, foi substituído por esta união.
+
 ## Novidades da versão 2.1.3 — Studio
 
 - **Unir paredes:** selecione uma parede, toque em **Unir** no cartão e depois na outra parede. O canto é formado no encontro dos eixos (em L), ou a parede é encaixada no meio da outra (em T).
