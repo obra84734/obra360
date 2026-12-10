@@ -2,7 +2,7 @@
    Ao publicar uma nova versão do index.html, altere VERSAO abaixo (ex.: 2.0.1).
    O app mostrará o aviso "Nova versão disponível" e atualizará quando o usuário tocar em Atualizar.
    Os dados ficam no IndexedDB do navegador e NÃO são apagados na atualização. */
-const VERSAO = '2.1.2';
+const VERSAO = '2.1.3';
 const CACHE = 'obra360-' + VERSAO;
 const ARQUIVOS = [
   './',

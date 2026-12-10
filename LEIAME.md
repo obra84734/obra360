@@ -2,6 +2,13 @@
 
 Aplicativo web (HTML5 + CSS3 + JavaScript) que funciona offline e pode ser instalado na tela inicial do celular ou do tablet (PWA). Não precisa de servidor próprio, banco de dados externo nem de nenhum programa instalado no computador.
 
+## Novidades da versão 2.1.3 — Studio
+
+- **Unir paredes:** selecione uma parede, toque em **Unir** no cartão e depois na outra parede. O canto é formado no encontro dos eixos (em L), ou a parede é encaixada no meio da outra (em T).
+- **Ímã das pontas corrigido:** ao arrastar a ponta de uma parede, ela não gruda mais na própria posição. Ela é atraída pela extremidade, pelo eixo ou pelo alinhamento das outras paredes, e mantém o ângulo reto.
+- **Área de atração maior no toque** (dedo), para facilitar o encaixe no tablet e no celular.
+- Ao soltar uma ponta no meio de outra parede, a junção em T é criada automaticamente.
+
 ## Conteúdo do pacote
 
 | Arquivo | Função |
