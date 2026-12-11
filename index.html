@@ -381,6 +381,16 @@ label.st-tb{cursor:pointer}
 .st-nudge .nd-i{flex:1;display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--tx2)}.st-nudge .nd-i b{color:var(--tx)}
 .st-nudge .nd-ar{touch-action:none;user-select:none;-webkit-user-select:none}
 .st-nudge .nd-ar:active{background:#F5A623;color:#101B2D}
+/* 2.6 — estrutura */
+.st-estr .es-l{display:flex;flex-direction:column;gap:6px;max-height:230px;overflow:auto}
+.st-estr .es-r{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);min-height:48px}
+.st-estr .es-r.on{border-color:#F5A623;box-shadow:0 0 0 1px #F5A623 inset}
+.st-estr .es-r i{width:12px;height:12px;border-radius:3px;flex:0 0 auto}
+.st-estr .es-r span{flex:1;min-width:0;display:flex;flex-direction:column}.st-estr .es-r small{color:var(--tx2);font-size:.74rem}
+.st-estr .es-r em{font-style:normal;font-size:.72rem;color:#e5a23a;text-align:right;max-width:110px}.st-estr .es-r em.ok{color:#00a884}
+.st-nudge.side .dd-pad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px)}.st-nudge.side .dd-ar{width:42px;height:42px}
+.st-dir{box-sizing:border-box}
+.st-canvas .st-dir{top:auto;right:auto}.st-canvas .st-dir.side{right:8px;left:auto}
 </style>
 </head>
 <body>
@@ -451,7 +461,7 @@ function setSaved(){const e=$('#saved');if(e)e.textContent=saveSt}
 
 /* ---------- 3. Modelo de dados ---------- */
 const VERSAO=1; /* versão do formato de dados (backups) */
-const APP_VERSION='2.5.0'; /* versão do aplicativo — manter igual ao service-worker.js */
+const APP_VERSION='2.6.0'; /* versão do aplicativo — manter igual ao service-worker.js */
 const UNIDADES=[['un','Unidade'],['milheiro','Milheiro'],['m','Metro'],['m²','Metro quadrado'],['m³','Metro cúbico'],['kg','Quilograma'],['t','Tonelada'],['L','Litro'],['saco','Saco'],['barra','Barra'],['cx','Caixa'],['carrada','Carrada']];
 const INDIV=new Set(['un','saco','barra','cx']);
 const CATS_MAT=['Aglomerantes','Agregados','Concreto','Aço','Blocos e tijolos','Madeira e formas','Argamassas','Elétrica','Hidráulica','Revestimentos','Pintura','Cobertura','Outros'];
@@ -1685,8 +1695,8 @@ const PISOS = { ceramico: 'Cerâmico', cimentado: 'Cimentado', madeira: 'Madeira
 
 function novoStudio() {
   return { v: STV, paredes: [], vaos: [], ambientes: [], cotas: [], unioes: [], sug: null, seq: { P: 0, PT: 0, J: 0, A: 0 },
-    cfg: { grade: 0.10, snap: true, orto: true, alt: 2.70, esp: 0.14, mat: 'tijolo', cotasAuto: true, mostraRef: true, mostraDxf: true, opRef: 0.55, gradeVis: true, cotaRef: 'ext', cotaTipo: 'ind', wallMode: 'livre', dirRef: 'int', vis: { cExt: true, cInt: true, ambNome: true, ambArea: true, wallId: false, vaoDim: true } },
-    ref: null, dxf: null, cam2: null, cam3: null, camadas: { paredes: true, esquadrias: true, pisos: true, terreno: true } };
+    cfg: { grade: 0.10, snap: true, orto: true, alt: 2.70, esp: 0.14, mat: 'tijolo', cotasAuto: true, mostraRef: true, mostraDxf: true, opRef: 0.55, gradeVis: true, cotaRef: 'ext', cotaTipo: 'ind', wallMode: 'livre', dirRef: 'int', vis: { cExt: true, cInt: true, ambNome: true, ambArea: true, wallId: false, vaoDim: true, estr: true } },
+    ref: null, dxf: null, cam2: null, cam3: null, camadas: { paredes: true, esquadrias: true, pisos: true, terreno: true, estrutura: true }, estr: [] };
 }
 const MIG = new WeakSet();
 function ST_() { const o = OB(); if (!o) return null; if (!o.studio) o.studio = novoStudio(); const s = o.studio; const d = novoStudio(); for (const k in d) if (s[k] === undefined) s[k] = d[k]; for (const k in d.cfg) if (s.cfg[k] === undefined) s.cfg[k] = d.cfg[k]; for (const k in d.camadas) if (s.camadas[k] === undefined) s.camadas[k] = d.camadas[k]; for (const k in d.cfg.vis) if (s.cfg.vis[k] === undefined) s.cfg.vis[k] = d.cfg.vis[k]; if (!MIG.has(s)) { MIG.add(s); migraCotas(s); } return s; }
@@ -1846,11 +1856,13 @@ const TOOLS = [
   ['porta', 'Porta', 'door', 'Toque sobre uma parede para inserir uma porta.'],
   ['janela', 'Janela', 'win', 'Toque sobre uma parede para inserir uma janela.'],
   ['amb', 'Ambiente', 'room', 'Toque dentro de um espaço fechado por paredes para identificar o ambiente.'],
+  ['estr', 'Estrutura', 'pillar', 'Posicione as sapatas, pilares, vigas e baldrames já dimensionados em Cálculos.'],
   ['cota', 'Cota', 'dim', 'Escolha a referência abaixo. Face ou eixo: toque na parede (ou na porta/janela). Livre: toque nos dois pontos e no afastamento. Consecutiva/total: toque nas paredes e em Criar cota.'],
   ['medir', 'Medir', 'ruler', 'Toque em dois pontos para medir a distância.'],
   ['apagar', 'Borracha', 'eraser', 'Toque em uma parede, porta, janela, ambiente ou cota para apagar. Desfazer recupera.']
 ];
 const ICX = {
+  pillar: '<rect x="9" y="3" width="6" height="14" rx="1"/><path d="M4 21h16M6 17h12v4H6z"/>',
   move4: '<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>',
   ar_up: '<path d="M12 19V5M6 11l6-6 6 6"/>', ar_down: '<path d="M12 5v14M6 13l6 6 6-6"/>', ar_left: '<path d="M19 12H5M11 6l-6 6 6 6"/>', ar_right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   dirpad: '<path d="M12 3v6M12 15v6M3 12h6M15 12h6"/><circle cx="12" cy="12" r="1.5"/>',
@@ -1873,7 +1885,7 @@ const ICX = {
 const icx = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICX[n] || ''}</svg>`;
 
 /* ---------- Histórico (desfazer/refazer) ---------- */
-const snap = st => JSON.stringify({ paredes: st.paredes, vaos: st.vaos, ambientes: st.ambientes, cotas: st.cotas, unioes: st.unioes || [], seq: st.seq, ref: st.ref, sug: st.sug });
+const snap = st => JSON.stringify({ paredes: st.paredes, vaos: st.vaos, ambientes: st.ambientes, cotas: st.cotas, unioes: st.unioes || [], estr: st.estr || [], seq: st.seq, ref: st.ref, sug: st.sug });
 function push() { const st = ST_(); E.undo.push(snap(st)); if (E.undo.length > 100) E.undo.shift(); E.redo = []; }
 function restore(s) { const st = ST_(); Object.assign(st, JSON.parse(s)); }
 function classify(st) {
@@ -2137,7 +2149,7 @@ function cotaChain(st, ids, ref, tipo) {
 function cotaLabel(st, k) { const L = cotaLay(st, k); if (!L) return '—'; return k.tipo === 'cons' && L.vals.length > 1 ? L.vals.map(v => stNum(v, 2)).join(' + ') + ' = ' + stNum(L.tot, 2) + ' m' : stNum(L.tot, 3) + ' m'; }
 
 /* ======================= EDIÇÃO CONTEXTUAL E SELEÇÃO MÚLTIPLA (2.2) ======================= */
-function elOf(st, s) { if (!s) return null; const L = { parede: st.paredes, vao: st.vaos, amb: st.ambientes, cota: st.cotas }[s.k]; return L ? L.find(z => z.id === s.id) : null; }
+function elOf(st, s) { if (!s) return null; const L = { parede: st.paredes, vao: st.vaos, amb: st.ambientes, cota: st.cotas, estr: st.estr || [] }[s.k]; return L ? L.find(z => z.id === s.id) : null; }
 const isLocked = (st, s) => { const o = elOf(st, s); if (o && o.bloq) return true; if (s && s.k === 'vao' && o) { const w = st.paredes.find(z => z.id === o.paredeId); return !!(w && w.bloq); } return false; };
 function selList() { return E.multi ? E.multi.slice() : (E.sel && E.sel.k !== 'acota' ? [E.sel] : []); }
 function selWalls(st, list) {
@@ -2146,7 +2158,7 @@ function selWalls(st, list) {
 }
 function selPts(st, list) {
   const pts = []; selWalls(st, list).forEach(w => pts.push(w.a, w.b));
-  list.forEach(s => { const o = elOf(st, s); if (!o) return; if (s.k === 'amb') pts.push(...o.pts); if (s.k === 'cota') o.pts.forEach(r => { const p = resolvePt(st, r); if (p) pts.push(p); }); if (s.k === 'vao') { const w = st.paredes.find(z => z.id === o.paredeId); if (w) pts.push(add2(w.a, mul2(wDir(w), o.pos + o.larg / 2))); } });
+  list.forEach(s => { const o = elOf(st, s); if (!o) return; if (s.k === 'amb') pts.push(...o.pts); if (s.k === 'estr') { if (o.k === 'pt') pts.push(o.p); else pts.push(...estrLinPts(st, o)); } if (s.k === 'cota') o.pts.forEach(r => { const p = resolvePt(st, r); if (p) pts.push(p); }); if (s.k === 'vao') { const w = st.paredes.find(z => z.id === o.paredeId); if (w) pts.push(add2(w.a, mul2(wDir(w), o.pos + o.larg / 2))); } });
   return pts;
 }
 function selCenter(st, list) {
@@ -2162,7 +2174,8 @@ function xform(st, list, fn, vfn, espelha) {
   if (espelha) st.vaos.forEach(v => { if (wid.has(v.paredeId)) v.lado = v.lado === 'dir' ? 'esq' : 'dir'; });
   list.forEach(s => { const o = elOf(st, s); if (!o) return;
     if (s.k === 'amb') { o.pts = o.pts.map(fn); if (vfn && o.dimInt && !espelha) o.dimInt = [o.dimInt[1], o.dimInt[0]]; }
-    if (s.k === 'cota') { o.pts.forEach(r => { if (r.p) r.p = fn(r.p); }); if (o.dir && vfn) o.dir = vfn(o.dir); } });
+    if (s.k === 'cota') { o.pts.forEach(r => { if (r.p) r.p = fn(r.p); }); if (o.dir && vfn) o.dir = vfn(o.dir); }
+    if (s.k === 'estr') { if (o.k === 'pt') { o.p = fn(o.p); if (!espelha) o.rot = o.rot === 90 ? 0 : 90; } else if (!selWalls(st, list).some(w => w.id === o.paredeId)) { const [a, b] = estrLinPts(st, o); o.a = fn(a); o.b = fn(b); o.paredeId = null; } } });
   /* cômodos não selecionados cujas paredes foram todas transformadas acompanham */
   st.ambientes.forEach(a => { if (list.some(s => s.k === 'amb' && s.id === a.id)) return; if (a.paredes && a.paredes.length && a.paredes.every(id => wid.has(id))) a.pts = a.pts.map(fn); });
 }
@@ -2208,6 +2221,7 @@ function excluirLista(st, list) {
   if (!list.length) return;
   if (list.some(s => isLocked(st, s)) && !confirm('A seleção tem elemento bloqueado. Excluir mesmo assim?')) return;
   push();
+  { const de = new Set(list.filter(s => s.k === 'estr').map(s => s.id)); if (de.size) st.estr = (st.estr || []).filter(x => !de.has(x.id)); }
   const del = k => new Set(list.filter(s => s.k === k).map(s => s.id)), dw = del('parede'), dv = del('vao'), da = del('amb'), dc = del('cota');
   st.paredes = st.paredes.filter(w => !dw.has(w.id)); st.vaos = st.vaos.filter(v => !dv.has(v.id) && !dw.has(v.paredeId));
   st.ambientes = st.ambientes.filter(a => !da.has(a.id)); st.unioes = (st.unioes || []).map(u => ({ ...u, paredes: u.paredes.filter(x => !dw.has(x)) })).filter(u => u.paredes.length > 1);
@@ -2218,16 +2232,16 @@ function excluirLista(st, list) {
 function moveSel(st, list, d) {
   const ws = selWalls(st, list), wid = new Set(ws.map(w => w.id));
   ws.forEach(w => { w.a = add2(w._a0, d); w.b = add2(w._b0, d); });
-  list.forEach(s => { const o = elOf(st, s); if (!o) return; if (s.k === 'amb') o.pts = o._p0.map(p => add2(p, d)); if (s.k === 'cota') o.pts.forEach((r, i) => { if (r.p) r.p = add2(o._p0[i], d); }); });
+  list.forEach(s => { const o = elOf(st, s); if (!o) return; if (s.k === 'amb') o.pts = o._p0.map(p => add2(p, d)); if (s.k === 'cota') o.pts.forEach((r, i) => { if (r.p) r.p = add2(o._p0[i], d); }); if (s.k === 'estr' && o._p0) { if (o.k === 'lin') { o.a = add2(o._p0[0], d); o.b = add2(o._p0[1], d); } else o.p = add2(o._p0[0], d); } });
   st.ambientes.forEach(a => { if (a._f0) a.pts = a._f0.map(p => add2(p, d)); });
 }
 function moveIni(st, list) {
   const ws = selWalls(st, list), wid = new Set(ws.map(w => w.id));
   ws.forEach(w => { w._a0 = w.a.slice(); w._b0 = w.b.slice(); });
-  list.forEach(s => { const o = elOf(st, s); if (!o) return; if (s.k === 'amb') o._p0 = o.pts.map(p => p.slice()); if (s.k === 'cota') o._p0 = o.pts.map(r => r.p ? r.p.slice() : null); });
+  list.forEach(s => { const o = elOf(st, s); if (!o) return; if (s.k === 'amb') o._p0 = o.pts.map(p => p.slice()); if (s.k === 'cota') o._p0 = o.pts.map(r => r.p ? r.p.slice() : null); if (s.k === 'estr') { if (o.k === 'lin') { const [a, b] = estrLinPts(st, o); o.a = a.slice(); o.b = b.slice(); o.paredeId = selWalls(st, list).some(w => w.id === o.paredeId) ? o.paredeId : null; o._p0 = [o.a.slice(), o.b.slice()]; } else o._p0 = [o.p.slice()]; } });
   st.ambientes.forEach(a => { if (!list.some(s => s.k === 'amb' && s.id === a.id) && a.paredes && a.paredes.length && a.paredes.every(id => wid.has(id))) a._f0 = a.pts.map(p => p.slice()); });
 }
-function moveFim(st) { st.paredes.forEach(w => { delete w._a0; delete w._b0; w.a = [stR(w.a[0]), stR(w.a[1])]; w.b = [stR(w.b[0]), stR(w.b[1])]; }); st.ambientes.forEach(a => { delete a._p0; delete a._f0; }); st.cotas.forEach(k => delete k._p0); }
+function moveFim(st) { st.paredes.forEach(w => { delete w._a0; delete w._b0; w.a = [stR(w.a[0]), stR(w.a[1])]; w.b = [stR(w.b[0]), stR(w.b[1])]; }); st.ambientes.forEach(a => { delete a._p0; delete a._f0; }); st.cotas.forEach(k => delete k._p0); (st.estr || []).forEach(x => { delete x._p0; if (x.p) x.p = [stR(x.p[0], 4), stR(x.p[1], 4)]; }); }
 /* ações do menu contextual (botão ⋯) conforme o tipo selecionado */
 function menuItens(st, list) {
   const one = list.length === 1 ? list[0] : null, o = one && elOf(st, one), ws = list.filter(s => s.k === 'parede'), it = [];
@@ -2406,7 +2420,7 @@ function ddSum(st) {
   const b = document.querySelector('#stDir .dd-add'); if (b) b.textContent = P.sg.kind === 'mov' ? '→ Deslocar ponto' : '+ Adicionar parede';
   return P;
 }
-function ddUI() { const st = ST_(), el = document.getElementById('stDir'); if (!el) return; const on = st.cfg.wallMode === 'dir' && E.tool === 'parede'; el.style.display = on ? '' : 'none'; el.classList.toggle('min', !!E.ddMin); hintVis(); const bx = document.getElementById('stBox'); if (bx) { const r = bx.getBoundingClientRect(); el.classList.toggle('side', r.width > r.height * 1.35 && r.width > 640); } const v = document.getElementById('stDirL'), keep = v ? v.value : ''; el.innerHTML = ddPanel(st); const n = document.getElementById('stDirL'); if (n && keep) n.value = keep; ddSum(st); const m = document.getElementById('stWm'); if (m) { m.classList.toggle('on', E.tool === 'parede'); m.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === (st.cfg.wallMode || 'livre'))); } }
+function ddUI() { const st = ST_(), el = document.getElementById('stDir'); if (!el) return; const on = st.cfg.wallMode === 'dir' && E.tool === 'parede'; el.style.display = on ? '' : 'none'; el.classList.toggle('min', !!E.ddMin); hintVis(); const bx = document.getElementById('stBox'); if (bx) { const r = bx.getBoundingClientRect(); el.classList.toggle('side', r.width > r.height * 1.35 && r.width > 640); } const v = document.getElementById('stDirL'), keep = v ? v.value : ''; el.innerHTML = ddPanel(st); if (on) fitPanel(el); const n = document.getElementById('stDirL'); if (n && keep) n.value = keep; ddSum(st); const m = document.getElementById('stWm'); if (m) { m.classList.toggle('on', E.tool === 'parede'); m.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === (st.cfg.wallMode || 'livre'))); } }
 function drawDD(x, st, col) {
   const D = E.dd; if (!D) return;
   const W = toS, L = ddLenVal(), P = D.dir && L ? ddPlan(st, D, L) : null, r = P ? P.sol : (D.segs.length ? ddSolve(st, D) : null);
@@ -2497,7 +2511,7 @@ function drawVaoGaps(x, st, v, col) {
 /* ======================= MOVIMENTAÇÃO DE PRECISÃO POR SETAS (2.5) ======================= */
 const NUDGE_INC = [[0.001, '1 mm'], [0.005, '5 mm'], [0.01, '1 cm'], [0.05, '5 cm'], [0.1, '10 cm']];
 function nudgeInc(st) { if (st.cfg.nudge == null) return 0.01; const v = stN(st.cfg.nudge); return Number.isFinite(v) && v > 0 ? v : 0.01; }
-function nudgeAlvo(st) { const L = E.multi && E.multi.length ? E.multi : (E.sel && ['parede', 'vao', 'amb'].includes(E.sel.k) ? [E.sel] : []); return L.filter(s => elOf(st, s)); }
+function nudgeAlvo(st) { const L = E.multi && E.multi.length ? E.multi : (E.sel && ['parede', 'vao', 'amb', 'estr'].includes(E.sel.k) ? [E.sel] : []); return L.filter(s => elOf(st, s)); }
 /* um passo: dir = [dx,dy] unitário de tela (y para baixo) */
 function nudgeStep(st, dir) {
   const L = nudgeAlvo(st); if (!L.length) return false; const inc = nudgeInc(st), dv = mul2(dir, inc);
@@ -2531,7 +2545,7 @@ function nudgeInfo() {
   el.innerHTML = t + `<span>Δ horiz. <b>${stNum(a[0] * 100, 1)} cm</b></span><span>Δ vert. <b>${stNum(a[1] * 100, 1)} cm</b></span>`;
 }
 function nudgePanel(st) {
-  const L = nudgeAlvo(st); if (!L.length || E.tool !== 'sel') return '';
+  const L = nudgeAlvo(st); if (!L.length || E.tool !== 'sel' || E.more) return '';
   if (st.cfg.nudgeMin) return `<button class="dd-pill" data-a="stNudgeMin">${icx('move4')}<span>Mover com precisão</span>▴</button>`;
   const inc = nudgeInc(st), parede = L.length === 1 && L[0].k === 'parede', mode = E.nudgeMode || 'mover';
   const ar = k => `<button class="dd-ar nd-ar" data-nd="${k}" aria-label="${DIR_NOME[k]}">${icx('ar_' + k)}</button>`;
@@ -2540,14 +2554,101 @@ function nudgePanel(st) {
   <div class="nd-inc">${NUDGE_INC.map(([v, l]) => `<button class="btn sm${Math.abs(inc - v) < 1e-9 ? ' on' : ''}" data-a="stNudgeInc" data-v="${v}">${l}</button>`).join('')}<label class="nd-c"><input id="stNudgeC" inputmode="decimal" placeholder="outro" value="${NUDGE_INC.some(([v]) => Math.abs(inc - v) < 1e-9) ? '' : stNum(inc * 100, 1)}"><em>cm</em></label></div>
   <div class="dd-b"><div class="dd-pad"><span></span>${ar('up')}<span></span>${ar('left')}<span class="dd-c">${icx('move4')}</span>${ar('right')}<span></span>${ar('down')}<span></span></div><div class="nd-i" id="stNudgeInfo"></div></div>`;
 }
+function fitPanel(el) { requestAnimationFrame(() => { const q = document.getElementById('stQuick'), bx2 = document.getElementById('stBox'); if (!bx2 || !el) return; const B = bx2.getBoundingClientRect(), qb = q && q.style.display !== 'none' ? q.getBoundingClientRect().bottom : B.top; const sp = B.bottom - qb - 16; el.style.maxHeight = Math.max(60, sp) + 'px'; el.style.overflow = 'auto'; el.style.visibility = sp < 100 && !el.classList.contains('min') ? 'hidden' : ''; }); }
 function hintVis() { const st = ST_(), hm = document.getElementById('stMsg'); if (!hm) return; const dd = st.cfg.wallMode === 'dir' && E.tool === 'parede' && !E.ddMin, nd = !st.cfg.nudgeMin && !!document.querySelector('#stNudge .dd-h'); hm.style.visibility = dd || nd ? 'hidden' : ''; }
 function nudgeUI() {
   const st = ST_(), el = document.getElementById('stNudge'); if (!el) return; const html = nudgePanel(st);
   el.style.display = html ? '' : 'none'; el.classList.toggle('min', !!st.cfg.nudgeMin); const bx = document.getElementById('stBox'); if (bx) { const r = bx.getBoundingClientRect(); el.classList.toggle('side', r.width > r.height * 1.35 && r.width > 640); }
   el.innerHTML = html; hintVis(); if (!html) return; nudgeInfo();
+  /* não cobrir o cartão de edição: limita a altura ao espaço abaixo dele (rola por dentro se faltar) */
+  fitPanel(el);
   el.querySelectorAll('.nd-ar').forEach(b => { b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture && b.setPointerCapture(e.pointerId); nudgeStart(b.dataset.nd); }); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, () => nudgeStop())); b.addEventListener('contextmenu', e => e.preventDefault()); });
   const c = document.getElementById('stNudgeC'); if (c) c.addEventListener('change', () => { const v = parseNum(c.value); if (Number.isFinite(v) && v > 0 && v <= 100) { st.cfg.nudge = stR(v / 100, 5); save(); nudgeUI(); } else toast('Incremento inválido (use cm, ex.: 0,2).'); });
 }
+
+/* ======================= ESTRUTURA NO STUDIO (2.6) =======================
+   Posiciona no desenho os elementos JÁ DIMENSIONADOS em Cálculos (obra.elementos): sapatas, blocos, pilares, vigas e
+   baldrames. O Studio não dimensiona nada: lê as medidas cadastradas e só confere quantidade/comprimento.
+   st.estr: { id, elemId, nome, k:'pt', p:[x,y], rot:0|90 }  |  { id, elemId, nome, k:'lin', paredeId, a, b } */
+const ESTR_PT = ['sapata', 'sapataTrap', 'bloco', 'pilar'], ESTR_LIN = ['viga', 'baldrame'];
+const ESTR_NOME = { sapata: 'Sapata isolada', sapataTrap: 'Sapata trapezoidal', bloco: 'Bloco', pilar: 'Pilar', viga: 'Viga', baldrame: 'Viga baldrame' };
+const ESTR_COR = { sapata: '#c58a3a', sapataTrap: '#c58a3a', bloco: '#c58a3a', pilar: '#8e99ab', viga: '#257de0', baldrame: '#a0612a' };
+function estrCad() { const o = typeof OB === 'function' ? OB() : null; return ((o && o.elementos) || []).filter(e => ESTR_PT.includes(e.tipo) || ESTR_LIN.includes(e.tipo)); }
+const estrEl = id => estrCad().find(e => e.id === id);
+const nN = v => { const x = typeof v === 'number' ? v : parseFloat(v); return Number.isFinite(x) ? x : null; };
+function estrDims(e) {
+  if (!e) return ''; const f = v => v == null ? '?' : stNum(v, 2);
+  if (e.tipo === 'pilar') return `${f(nN(e.b))} × ${f(nN(e.h))} m`;
+  if (ESTR_LIN.includes(e.tipo)) return `${f(nN(e.b))} × ${f(nN(e.h))} m`;
+  return `${f(nN(e.comp))} × ${f(nN(e.larg))} m${nN(e.alt) == null ? ' · altura não informada' : ', h ' + f(nN(e.alt))}`;
+}
+function estrPrefixo(e) { const m = String(e.ident || '').trim().match(/^([A-Za-zÀ-ú]+)\s*\d/); if (m) return m[1].toUpperCase(); return { sapata: 'S', sapataTrap: 'S', bloco: 'B', pilar: 'P', viga: 'V', baldrame: 'VB' }[e.tipo] || 'E'; }
+function estrProxNome(st, e) { const pre = estrPrefixo(e), usados = new Set((st.estr || []).map(x => x.nome)); const m = String(e.ident || '').match(/(\d+)\s*(?:a|até|-|–)\s*[A-Za-z]*\s*(\d+)/); let i = m ? +m[1] : 1; while (usados.has(pre + i)) i++; return pre + i; }
+function estrLinPts(st, x) { const w = x.paredeId && st.paredes.find(z => z.id === x.paredeId); return w ? [w.a, w.b] : [x.a, x.b]; }
+/* conferência: cadastrado em Cálculos × posicionado no Studio */
+function estrConf(st, e) {
+  const L = (st.estr || []).filter(x => x.elemId === e.id), q = nN(e.qtd) || 0;
+  if (ESTR_PT.includes(e.tipo)) return { cad: q, pos: L.length, ok: L.length === q, txt: `${L.length} de ${q} posicionado(s)` };
+  const cad = q * (nN(e.comp) || 0), des = L.reduce((s, x) => { const [a, b] = estrLinPts(st, x); return s + dist(a, b); }, 0);
+  return { cad, pos: des, ok: Math.abs(cad - des) < 0.01, txt: `${stNum(des, 2)} de ${stNum(cad, 2)} m desenhados` };
+}
+/* contorno em planta (retângulo centrado, com rotação 0/90) */
+function rectAt(p, cx, cy, rot) { const [a, b] = rot === 90 ? [cy, cx] : [cx, cy]; return [[p[0] - a / 2, p[1] - b / 2], [p[0] + a / 2, p[1] - b / 2], [p[0] + a / 2, p[1] + b / 2], [p[0] - a / 2, p[1] + b / 2]]; }
+function estrFoot(x, e) { if (e.tipo === 'pilar') return rectAt(x.p, nN(e.b) || 0.15, nN(e.h) || 0.15, x.rot); return rectAt(x.p, nN(e.comp) || 0.6, nN(e.larg) || 0.6, x.rot); }
+function drawEstr(cx, st, col) {
+  if ((st.cfg.vis || {}).estr === false || !(st.estr || []).length) return; const W = toS, c = cam();
+  const poly = (P, fill, stroke, dash, lw) => { cx.beginPath(); P.map(W).forEach((q, i) => i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1])); cx.closePath(); if (fill) { cx.fillStyle = fill; cx.fill(); } if (stroke) { cx.setLineDash(dash || []); cx.strokeStyle = stroke; cx.lineWidth = lw || 1.5; cx.stroke(); cx.setLineDash([]); } };
+  const selId = E.sel && E.sel.k === 'estr' ? E.sel.id : null, ms = new Set((E.multi || []).filter(m => m.k === 'estr').map(m => m.id));
+  cx.save();
+  for (const x of st.estr) { const e = estrEl(x.elemId); if (!e || x.k !== 'lin') continue; const [a, b] = estrLinPts(st, x), d = sub2(b, a), L = Math.hypot(...d); if (L < 1e-3) continue; const u = [d[0] / L, d[1] / L], n = [-u[1], u[0]], hb = (nN(e.b) || 0.15) / 2, on = selId === x.id || ms.has(x.id);
+    poly([add2(a, mul2(n, hb)), add2(b, mul2(n, hb)), sub2(b, mul2(n, hb)), sub2(a, mul2(n, hb))], on ? 'rgba(245,166,35,.18)' : null, on ? '#F5A623' : ESTR_COR[e.tipo], e.tipo === 'baldrame' ? [10, 4, 2, 4] : [8, 5], on ? 2.5 : 1.6);
+    if (c.z > 20) { const m = W(mul2(add2(a, b), 0.5)); cx.font = '700 11px system-ui'; cx.textAlign = 'center'; cx.fillStyle = on ? '#F5A623' : ESTR_COR[e.tipo]; cx.fillText(x.nome, m[0] + n[0] * 14, m[1] + n[1] * 14 + 4); } }
+  for (const x of st.estr) { const e = estrEl(x.elemId); if (!e || x.k !== 'pt') continue; const on = selId === x.id || ms.has(x.id), F = estrFoot(x, e);
+    if (e.tipo === 'pilar') { poly(F, on ? '#F5A623' : '#8e99ab', css('--figbg') || '#fff', null, 1.2); const s = F.map(W); cx.strokeStyle = 'rgba(0,0,0,.35)'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(s[0][0], s[0][1]); cx.lineTo(s[2][0], s[2][1]); cx.moveTo(s[1][0], s[1][1]); cx.lineTo(s[3][0], s[3][1]); cx.stroke(); }
+    else { poly(F, on ? 'rgba(245,166,35,.15)' : 'rgba(197,138,58,.10)', on ? '#F5A623' : ESTR_COR[e.tipo], [6, 4], on ? 2.5 : 1.6);
+      if (e.tipo === 'sapataTrap' && nN(e.topC)) poly(rectAt(x.p, nN(e.topC), nN(e.topL) || nN(e.topC), x.rot), null, ESTR_COR[e.tipo], [3, 3], 1);
+      if (nN(e.pedB)) poly(rectAt(x.p, nN(e.pedB), nN(e.pedH) || nN(e.pedB), x.rot), 'rgba(197,138,58,.35)', ESTR_COR[e.tipo], null, 1.2); }
+    if (c.z > 18) { const q = W(F[1]); cx.font = '700 11px system-ui'; cx.textAlign = 'left'; cx.fillStyle = on ? '#F5A623' : ESTR_COR[e.tipo]; cx.fillText(x.nome, q[0] + 4, q[1] - 4); } }
+  cx.restore();
+}
+function hitEstr(st, raw, tol, soLin) {
+  if ((st.cfg.vis || {}).estr === false) return null;
+  for (const x of (st.estr || []).slice().reverse()) { const e = estrEl(x.elemId); if (!e) continue;
+    if (x.k === 'pt' && !soLin) { if (inPoly(raw, estrFoot(x, e)) || dist(raw, x.p) < tol) return { k: 'estr', id: x.id }; }
+    if (x.k === 'lin') { const [a, b] = estrLinPts(st, x); if (projSeg(raw, a, b).d < Math.max(tol, (nN(e.b) || 0.15) / 2)) return { k: 'estr', id: x.id }; } }
+  return null;
+}
+/* toque com a ferramenta Estrutura */
+function estrTap(st, raw, sp) {
+  const e = estrEl(E.estrSel); if (!e) return toast('Escolha no painel um elemento cadastrado em Cálculos.');
+  st.estr = st.estr || [];
+  if (ESTR_PT.includes(e.tipo)) {
+    const p = [stR(sp.p[0], 4), stR(sp.p[1], 4)];
+    if (st.estr.some(x => x.k === 'pt' && x.elemId === e.id && same(x.p, p))) return toast('Já existe esse elemento neste ponto.');
+    const cf = estrConf(st, e); if (cf.pos >= cf.cad && cf.cad > 0 && !confirm(`${e.ident || ESTR_NOME[e.tipo]}: as ${cf.cad} unidades cadastradas já foram posicionadas. Posicionar mais uma? (A quantidade em Cálculos não muda.)`)) return;
+    push(); const x = { id: sid('e'), elemId: e.id, nome: estrProxNome(st, e), k: 'pt', p, rot: 0 }; st.estr.push(x); commit(`${x.nome} posicionada`);
+    toast(`${x.nome} (${ESTR_NOME[e.tipo]}) no ${sp.kind || 'ponto'} · ${estrConf(st, e).txt}.`); estrUI(); return;
+  }
+  /* vigas e baldrames: seguem o eixo da parede tocada */
+  let best = null, bd = 0.6; st.paredes.forEach(w => { const pr = projSeg(raw, w.a, w.b); if (pr.d < bd) { bd = pr.d; best = w; } });
+  if (!best) return toast('Toque sobre a parede onde a viga passa.');
+  if (st.estr.some(x => x.k === 'lin' && x.elemId === e.id && x.paredeId === best.id)) return toast(`${best.nome} já tem esse elemento.`);
+  push(); const x = { id: sid('e'), elemId: e.id, nome: estrProxNome(st, e), k: 'lin', paredeId: best.id, a: best.a.slice(), b: best.b.slice() }; st.estr.push(x); commit(`${x.nome} sobre ${best.nome}`);
+  toast(`${x.nome} sobre ${best.nome} (${stNum(wLen(best), 2)} m) · ${estrConf(st, e).txt}.`); estrUI();
+}
+function estrPanel(st) {
+  if (E.tool !== 'estr') return ''; if (st.cfg.estrMin) return `<button class="dd-pill" data-a="stEstrMin">${icx('pillar')}<span>Estrutura</span>▴</button>`;
+  const L = estrCad();
+  if (!L.length) return `<div class="dd-h"><b>Estrutura</b><button class="ib2" data-a="stEstrMin">▾</button></div><p class="dd-i">Nenhuma sapata, bloco, pilar, viga ou baldrame cadastrado nesta obra. Dimensione os elementos em <b>Cálculos › Elementos estruturais</b> e volte aqui para posicioná-los.</p>`;
+  if (!L.some(e => e.id === E.estrSel)) E.estrSel = L[0].id;
+  const row = e => { const cf = estrConf(st, e); return `<button class="es-r${E.estrSel === e.id ? ' on' : ''}" data-a="stEstrPick" data-v="${e.id}"><i style="background:${ESTR_COR[e.tipo]}"></i><span><b>${esc(e.ident || ESTR_NOME[e.tipo])}</b><small>${ESTR_NOME[e.tipo]} · ${estrDims(e)}</small></span><em class="${cf.ok ? 'ok' : ''}">${cf.txt}</em></button>`; };
+  const cur = L.find(e => e.id === E.estrSel);
+  return `<div class="dd-h"><b>Estrutura (cadastrada em Cálculos)</b><button class="ib2" data-a="stEstrMin" title="Recolher">▾</button></div><div class="es-l">${L.map(row).join('')}</div>
+  <p class="dd-i">${cur && ESTR_LIN.includes(cur.tipo) ? 'Toque nas paredes por onde a viga passa: ela segue o eixo da parede.' : 'Toque no canto ou cruzamento das paredes: o centro fica no encontro dos eixos (o ímã ajuda).'} As medidas vêm de Cálculos; o Studio só confere.</p>`;
+}
+function estrUI() { const st = ST_(), el = document.getElementById('stEstr'); if (!el) return; const h = estrPanel(st); el.style.display = h ? '' : 'none'; el.classList.toggle('min', !!st.cfg.estrMin); const bx = document.getElementById('stBox'); if (bx) { const r = bx.getBoundingClientRect(); el.classList.toggle('side', r.width > r.height * 1.35 && r.width > 640); } el.innerHTML = h; if (h) fitPanel(el); const hm = document.getElementById('stMsg'); if (hm && E.tool === 'estr') hm.style.visibility = h && !st.cfg.estrMin ? 'hidden' : ''; }
+/* itens prontos para o 3D */
+function estrItems(st) { return (st.estr || []).map(x => { const e = estrEl(x.elemId); if (!e) return null; return x.k === 'lin' ? { ...x, e, ab: estrLinPts(st, x) } : { ...x, e }; }).filter(Boolean); }
 
 /* ---------- Snap e alinhamento ---------- */
 const tolPx = () => E.ptype === 'touch' ? 24 : (E.ptype === 'pen' ? 16 : 12);
@@ -2592,7 +2693,10 @@ function snapPoint(raw, from, skip) {
 function hit(raw) {
   const st = ST_(), tol = 10 / cam().z;
   for (const v of st.vaos) { const w = st.paredes.find(x => x.id === v.paredeId); if (!w) continue; const d = wDir(w), a = add2(w.a, mul2(d, v.pos)), b = add2(a, mul2(d, v.larg)); if (projSeg(raw, a, b).d < Math.max(tol, w.esp / 2 + 0.02)) return { k: 'vao', id: v.id }; }
+  if (E.tool === 'estr') { const he = hitEstr(st, raw, tol); if (he) return he; }
+  for (const x of (st.estr || [])) { const e = x.k === 'pt' && estrEl(x.elemId); if (e && e.tipo === 'pilar' && (st.cfg.vis || {}).estr !== false && inPoly(raw, estrFoot(x, e))) return { k: 'estr', id: x.id }; }
   for (const w of st.paredes) if (projSeg(raw, w.a, w.b).d < Math.max(tol, w.esp / 2)) return { k: 'parede', id: w.id };
+  { const he = hitEstr(st, raw, tol); if (he) return he; }
   { const hc = hitCota(st, raw, tol * 1.4); if (hc) return hc; }
   for (const a of st.ambientes) if (inPoly(raw, a.pts)) return { k: 'amb', id: a.id };
   return null;
@@ -2660,6 +2764,7 @@ function draw() {
     if (vaoProblema(st, v) || (on && E.vaoBate)) { x.strokeStyle = '#e5484d'; x.lineWidth = 2.5; x.setLineDash([5, 3]); x.beginPath(); P.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.stroke(); x.setLineDash([]); }
     if (c.z > 25 && (st.cfg.vis || {}).vaoDim !== false) labelN(x, v.nome + ' ' + stNum(v.tipo === 'porta' ? portaNom(v) : v.larg, 2), mul2(add2(a, b), 0.5), mul2(n, -1), w.esp / 2, col, on);
   }
+  drawEstr(x, st, col);
   if (E.sel && E.sel.k === 'vao' && E.tool === 'sel') { const v = st.vaos.find(z => z.id === E.sel.id); if (v) drawVaoGaps(x, st, v, col); }
   if (E.sel && E.sel.k === 'parede' && E.tool === 'sel' && E.nudgeMode === 'ponta' && !st.cfg.nudgeMin) { const w = st.paredes.find(z => z.id === E.sel.id); if (w) { const q = W(E.nudgeEnd === 'a' ? w.a : w.b); x.save(); x.fillStyle = '#F5A623'; x.strokeStyle = css('--figbg') || '#fff'; x.lineWidth = 2.5; x.beginPath(); x.arc(q[0], q[1], 9, 0, 7); x.fill(); x.stroke(); x.restore(); } }
   /* rótulos dos ambientes */
@@ -2728,7 +2833,7 @@ function setTool(t) {
   lenBox(); draw();
 }
 function cotBox() { const c = document.getElementById('stCot'); if (!c) return; c.classList.toggle('on', E.tool === 'cota'); const st = ST_(), b = document.getElementById('stCotOk'), multi = (st.cfg.cotaTipo || 'ind') !== 'ind' && st.cfg.cotaRef !== 'livre', n = E.cota && E.cota.ws ? E.cota.ws.length : 0; if (b) { b.style.display = multi ? '' : 'none'; b.disabled = !n; b.textContent = n ? `Criar cota (${n})` : 'Criar cota'; } const t = document.getElementById('stCotT'); if (t) t.disabled = st.cfg.cotaRef === 'livre'; }
-function lenBox() { cotBox(); const r = document.getElementById('stRet'); if (r) r.classList.toggle('on', E.tool === 'ret'); const dm = ST_().cfg.wallMode === 'dir'; ddUI(); const b = document.getElementById('stLen'); if (b) b.classList.toggle('on', E.tool === 'parede' && !dm && E.cur.length > 0); const f = document.getElementById('stFin'); if (f) f.style.display = E.tool === 'parede' && E.cur.length > 1 ? '' : 'none'; }
+function lenBox() { cotBox(); estrUI(); const r = document.getElementById('stRet'); if (r) r.classList.toggle('on', E.tool === 'ret'); const dm = ST_().cfg.wallMode === 'dir'; ddUI(); const b = document.getElementById('stLen'); if (b) b.classList.toggle('on', E.tool === 'parede' && !dm && E.cur.length > 0); const f = document.getElementById('stFin'); if (f) f.style.display = E.tool === 'parede' && E.cur.length > 1 ? '' : 'none'; }
 function evPt(e) { const r = E.cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
 function onDown(e) {
   E.cv.setPointerCapture(e.pointerId); E.pointers.set(e.pointerId, evPt(e));
@@ -2835,6 +2940,7 @@ function onUp(e) {
       if (E.cur.length >= 2) { addWall(E.cur[E.cur.length - 2], p); if (E.cur.length > 2 && same(p, E.cur[0])) { finishWall(); return; } }
       lenBox(); draw(); break;
     case 'porta': case 'janela': insertVao(E.tool, raw); break;
+    case 'estr': estrTap(st, raw, sp); break;
     case 'amb': addAmbiente(raw); break;
     case 'cota': {
       const ref = st.cfg.cotaRef || 'ext', tipo = st.cfg.cotaTipo || 'ind';
@@ -3017,6 +3123,8 @@ function selHTML(st) {
     <div class="bts" style="margin-top:12px"><button class="btn sm" data-a="stHide">${a.oculto ? 'Exibir' : 'Ocultar'}</button><button class="btn sm dg" data-a="stDel">${ic('trash')}Excluir</button></div>
     <p class="muted small" style="margin:10px 0 0">${a.paredes && a.paredes.length ? 'Arraste o cômodo com Selecionar para encaixar em outro: as paredes coincidentes se unem. ' : ''}${a.dimInt ? '' : '* Área útil estimada descontando meia espessura das paredes do contorno.'}</p>`;
   }
+  if (s.k === 'estr') { const x = (st.estr || []).find(z => z.id === s.id), e = x && estrEl(x.elemId); if (!x) return '';
+    return `<div class="ch" style="margin-bottom:8px"><h3>${esc(x.nome)}</h3><span class="tag">${e ? ESTR_NOME[e.tipo] : '—'}</span></div>${kv([['Cadastro em Cálculos', e ? esc(e.ident || ESTR_NOME[e.tipo]) : 'removido'], ['Medidas', e ? estrDims(e) : '—'], ...(x.k === 'lin' ? [['Comprimento desenhado', stNum(dist(...estrLinPts(st, x)), 2) + ' m'], ['Sobre a parede', esc((st.paredes.find(w => w.id === x.paredeId) || {}).nome || 'livre')]] : [['Posição (centro)', stNum(x.p[0], 3) + '; ' + stNum(x.p[1], 3)], ['Rotação', (x.rot || 0) + '°']]), ...(e ? [['Conferência', estrConf(st, e).txt]] : [])])}<p class="muted small">Para mudar medidas ou quantidade, edite em Cálculos. O Studio só posiciona e confere.</p><div class="bts" style="margin-top:12px"><button class="btn sm dg" data-a="stDel">${ic('trash')}Excluir do desenho</button></div>`; }
   if (s.k === 'cota') {
     const k = st.cotas.find(z => z.id === s.id); if (!k) return '';
     const L = cotaLay(st, k);
@@ -3091,6 +3199,10 @@ function quick() {
     const F = vaoFaixa(st, v), ga = F && F.t ? stN(v.pos) - F.t.a : null, gb = F && F.t ? F.t.b - stN(v.pos) - stN(v.larg) : null, pb = vaoProblema(st, v);
     if (pb) t += ` <small style="color:#e5484d">· ⚠ ${esc(pb)}</small>`;
     f = (v.tipo === 'porta' ? qN(p + 'nom', 'Folha', portaNom(v)) : qN(p + 'larg', 'Largura', v.larg)) + qN(p + 'alt', 'Altura', v.alt) + (v.tipo === 'janela' ? qN(p + 'peit', 'Peitoril', v.peit) : '') + (ga != null ? qN(p + 'gapA', 'Afast. início', ga) + qN(p + 'gapB', 'Afast. fim', gb) : qN(p + 'pos', 'Do início', v.pos)); }
+  else if (s.k === 'estr') { const x = (st.estr || []).find(z => z.id === s.id), e = x && estrEl(x.elemId); if (!x) return quickOff(el);
+    t = `${esc(x.nome)} <small>${e ? ESTR_NOME[e.tipo] + ' · ' + esc(e.ident || '') + ' · ' + estrDims(e) : 'elemento removido de Cálculos'}${x.k === 'lin' ? ' · ' + stNum(dist(...estrLinPts(st, x)), 2) + ' m' : ''}</small>`;
+    f = `<span class="muted small" style="padding:4px 2px">${e ? 'Medidas cadastradas em Cálculos (o Studio não altera). ' + estrConf(st, e).txt + '.' : 'O elemento de origem não existe mais em Cálculos.'}</span>`;
+    if (x.k === 'pt') b = `<button class="ib2" data-a="stRot" title="Girar 90°">${icx('rot')}</button>`; }
   else if (s.k === 'amb') { const a = st.ambientes.find(z => z.id === s.id); if (!a) return quickOff(el); const p = 'amb:' + a.id + ':';
     t = `${esc(a.nome)} <small>${stNum(areaUtil(st, a), 2)} m² úteis</small>`;
     f = qT(p + 'nome', 'Nome', a.nome, '130px') + (isRect(a) ? (() => { const d = roomDims(st, a); return qN(p + 'largI', 'Largura int.', a.dimInt ? a.dimInt[0] : d.W) + qN(p + 'profI', 'Prof. int.', a.dimInt ? a.dimInt[1] : d.D); })() : ''); }
@@ -3217,6 +3329,8 @@ Object.assign(ACT, {
   stUnjoin: () => { const st = ST_(), w = st.paredes.find(z => E.sel && z.id === E.sel.id); if (w) { joinRemove(st, w); toast('União desfeita. As paredes continuam como estavam.'); } },
   stDesel: () => { E.multi = null; E.more = false; E.sel = null; multiMsg(); panel(); draw(); if (window.Studio3D) Studio3D.select(null); },
   stMore: () => { E.more = !E.more; quick(); },
+  stEstrPick: el => { E.estrSel = el.dataset.v; estrUI(); },
+  stEstrMin: () => { const st = ST_(); st.cfg.estrMin = !st.cfg.estrMin; save(); estrUI(); },
   stNudgeMin: () => { const st = ST_(); st.cfg.nudgeMin = !st.cfg.nudgeMin; save(); nudgeUI(); },
   stNudgeMode: el => { E.nudgeMode = el.dataset.v; nudgeUI(); draw(); },
   stNudgeEnd: () => { E.nudgeEnd = E.nudgeEnd === 'a' ? 'b' : 'a'; nudgeUI(); draw(); },
@@ -3229,7 +3343,7 @@ Object.assign(ACT, {
   stDirMin: () => { E.ddMin = !E.ddMin; ddUI(); },
   stDirFrom: () => { const st = ST_(), w = elOf(st, E.sel); if (!w) return; const end = E.lastRaw && dist(E.lastRaw, w.a) < dist(E.lastRaw, w.b) ? 0 : 1; st.cfg.wallMode = 'dir'; setTool('parede'); ddFromWall(st, w, end); ddUI(); draw(); toast(`Continuando da ponta ${end ? 'final' : 'inicial'} de ${w.nome}. Escolha a seta e o comprimento.`); },
   stVis: () => { const p = document.getElementById('stVisP'); if (!p) return; if (p.style.display !== 'none') { p.style.display = 'none'; return; } const st = ST_(), V = st.cfg.vis, ck = (k, l, v) => `<label class="chk"><input type="checkbox" data-sp="${k}" ${v ? 'checked' : ''}><span>${l}</span></label>`;
-    p.innerHTML = `<div class="vh"><b>Exibir</b><button class="ib2" data-a="stVis" aria-label="Fechar">✕</button></div>` + ck('vis:cExt', '<i style="background:#00a884"></i>Cotas externas', V.cExt) + ck('vis:cInt', '<i style="background:#257de0"></i>Cotas internas', V.cInt) + ck('cfg:cotasAuto', 'Cotas automáticas', st.cfg.cotasAuto) + ck('vis:ambNome', 'Nomes dos ambientes', V.ambNome) + ck('vis:ambArea', 'Áreas dos ambientes', V.ambArea) + ck('vis:wallId', 'Identificação das paredes', V.wallId) + ck('vis:vaoDim', 'Dimensões de portas e janelas', V.vaoDim) + ck('cfg:gradeVis', 'Grade de desenho', st.cfg.gradeVis);
+    p.innerHTML = `<div class="vh"><b>Exibir</b><button class="ib2" data-a="stVis" aria-label="Fechar">✕</button></div>` + ck('vis:cExt', '<i style="background:#00a884"></i>Cotas externas', V.cExt) + ck('vis:cInt', '<i style="background:#257de0"></i>Cotas internas', V.cInt) + ck('cfg:cotasAuto', 'Cotas automáticas', st.cfg.cotasAuto) + ck('vis:ambNome', 'Nomes dos ambientes', V.ambNome) + ck('vis:ambArea', 'Áreas dos ambientes', V.ambArea) + ck('vis:wallId', 'Identificação das paredes', V.wallId) + ck('vis:vaoDim', 'Dimensões de portas e janelas', V.vaoDim) + ck('vis:estr', 'Estrutura (sapatas, pilares, vigas)', V.estr !== false) + ck('cfg:gradeVis', 'Grade de desenho', st.cfg.gradeVis);
     p.style.display = ''; },
   stLenOk: () => typedLen(document.getElementById('stLenIn').value),
   stPick: el => { E.sel = { k: el.dataset.k, id: el.dataset.id }; if (E.tool !== 'sel') setTool('sel'); panel(); draw(); if (window.Studio3D) Studio3D.select(E.sel); },
@@ -3287,7 +3401,7 @@ V.studio = o => {
       <span class="st-sep"></span>
       <button class="st-tb tg${st.cfg.gradeVis ? ' on' : ''}" data-a="stTg" data-v="gradeVis" title="Grade">${icx('grid')}<span>Grade</span></button><button class="st-tb tg${st.cfg.snap ? ' on' : ''}" data-a="stTg" data-v="snap" title="Atrair: extremidades, faces, eixos, quinas, interseções e grade">${icx('magnet')}<span>Atrair</span></button><button class="st-tb tg${st.cfg.orto ? ' on' : ''}" data-a="stTg" data-v="orto" title="Ângulos de 15° e 90°">${icx('ortho')}<span>Orto</span></button><button class="st-tb" data-a="stVis" id="stVisB" title="Exibir ou ocultar informações">${icx('eye')}<span>Exibir</span></button>
     </div>
-    <div class="st-canvas" id="stBox"><canvas id="stCv"></canvas><div class="st-quick" id="stQuick" style="display:none"></div><div class="st-vis" id="stVisP" style="display:none"></div><div class="st-dir" id="stDir" style="display:none"></div><div class="st-dir st-nudge" id="stNudge" style="display:none"></div>
+    <div class="st-canvas" id="stBox"><canvas id="stCv"></canvas><div class="st-quick" id="stQuick" style="display:none"></div><div class="st-vis" id="stVisP" style="display:none"></div><div class="st-dir" id="stDir" style="display:none"></div><div class="st-dir st-nudge" id="stNudge" style="display:none"></div><div class="st-dir st-estr" id="stEstr" style="display:none"></div>
       <div class="st-zoom"><button data-a="stZin" aria-label="Ampliar">+</button><button data-a="stZout" aria-label="Reduzir">−</button><button data-a="stFit" aria-label="Enquadrar">${icx('fit')}</button></div>
       <div class="st-hint"><span class="msg" id="stMsg">${(TOOLS.find(t => t[0] === E.tool) || [, , , ''])[3]}</span></div>
     </div>
@@ -3315,7 +3429,7 @@ window.studioAfterRender = () => {
   else { if (window.Studio3D) Studio3D.unmount(); mount(); }
 };
 /* API interna compartilhada com o módulo 3D (mesma fonte de dados) */
-window.StudioCore = { insertVao, trechos, vaoFaixa, wDir, ddStart, wLen, migraCotas, autoCotas, cotaLay, cotaLabel, sideOut, faceIv, snapPoint, hit, quick, ST: ST_, juntas, cortes, joinKind, cutPoly, uniPares, inPoly, vaosDe, wLen, wDir, wNor, wallInfo, polyArea, polyPer, centroid, push, commit, panel, draw, E, selHTML, kv, fN, fT, fS, stNum, MATS2, COR_PAD, PISOS, onSP, icx, resumo, faces, novoStudio, validaVao };
+window.StudioCore = { estrItems, estrConf, estrCad, insertVao, trechos, vaoFaixa, wDir, ddStart, wLen, migraCotas, autoCotas, cotaLay, cotaLabel, sideOut, faceIv, snapPoint, hit, quick, ST: ST_, juntas, cortes, joinKind, cutPoly, uniPares, inPoly, vaosDe, wLen, wDir, wNor, wallInfo, polyArea, polyPer, centroid, push, commit, panel, draw, E, selHTML, kv, fN, fT, fS, stNum, MATS2, COR_PAD, PISOS, onSP, icx, resumo, faces, novoStudio, validaVao };
 })();
 
 </script>
@@ -3330,7 +3444,7 @@ window.StudioCore = { insertVao, trechos, vaoFaixa, wDir, ddStart, wLen, migraCo
 const C = () => window.StudioCore;
 const R3 = { T: null, ren: null, scene: null, cam: null, ctr: null, root: null, hl: null, ro: null, view: 'persp', disp: [], tex: {}, raf: 0, tmr: 0, mounted: false, center: [0, 0], size: 10, down: null };
 const VIEWS = [['persp', 'Perspectiva'], ['iso', 'Isométrica'], ['topo', 'Superior'], ['frente', 'Frontal'], ['lado', 'Lateral']];
-const LAYERS = [['paredes', 'Paredes'], ['esquadrias', 'Esquadrias'], ['pisos', 'Pisos'], ['terreno', 'Terreno']];
+const LAYERS = [['paredes', 'Paredes'], ['esquadrias', 'Esquadrias'], ['pisos', 'Pisos'], ['estrutura', 'Estrutura'], ['terreno', 'Terreno']];
 
 function html(st) {
   const K = C();
@@ -3507,6 +3621,24 @@ function build(first) {
       [sg.a, sg.b].forEach(p => { const k = key(p); if (!ends.has(k)) ends.set(k, { p, H: sg.H, dirs: [] }); ends.get(k).dirs.push(Math.atan2(sg.b[1] - sg.a[1], sg.b[0] - sg.a[0])); }); });
     ends.forEach(e => { const ds = e.dirs, col = ds.length === 2 && Math.abs(Math.sin(ds[0] - ds[1])) < 1e-3; if (!col) v.push(e.p[0], 0, e.p[1], e.p[0], e.H, e.p[1]); });
     if (v.length) { const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.Float32BufferAttribute(v, 3)); R3.disp.push(bg); const l = new T.LineSegments(bg, edgeMat); l.raycast = () => { }; root.add(l); }
+  }
+  /* estrutura posicionada (medidas de Cálculos): fundações abaixo do piso, pilares e vigas acima */
+  if (st.camadas.estrutura !== false && K.estrItems) {
+    const cm = matFor('concreto', null, mcache), fm = new T.MeshStandardMaterial({ color: 0xb98a52, roughness: .9 }); R3.disp.push(fm);
+    const nn = v => { const x = typeof v === 'number' ? v : parseFloat(v); return Number.isFinite(x) ? x : null; };
+    const frustum = (g, x0, z0, cb, lb, ct, lt, y0, h, mat) => { const P = [[-cb / 2, 0, -lb / 2], [cb / 2, 0, -lb / 2], [cb / 2, 0, lb / 2], [-cb / 2, 0, lb / 2], [-ct / 2, h, -lt / 2], [ct / 2, h, -lt / 2], [ct / 2, h, lt / 2], [-ct / 2, h, lt / 2]], F = [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]], v = [];
+      F.forEach(([a, b, c, d]) => { v.push(...P[a], ...P[c], ...P[b], ...P[a], ...P[d], ...P[c]); }); const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.Float32BufferAttribute(v, 3)); bg.computeVertexNormals(); R3.disp.push(bg); const m = new T.Mesh(bg, mat); m.position.set(x0, y0, z0); g.add(m); return m; };
+    K.estrItems(st).forEach(x => { const e = x.e, g = new T.Group(), sel = { k: 'estr', id: x.id }, parts = [];
+      if (x.k === 'pt') { const sw = x.rot === 90; g.position.set(x.p[0], 0, x.p[1]);
+        if (e.tipo === 'pilar') { const b = nn(e.b) || .15, h = nn(e.h) || .15, H = nn(e.comp) || maxH; parts.push(addBox(g, sw ? h : b, H, sw ? b : h, 0, H / 2, 0, cm, 1)); }
+        else { const C = nn(e.comp) || .6, L = nn(e.larg) || .6, hb = nn(e.alt) || .3, hT = e.tipo === 'sapataTrap' ? (nn(e.altT) || 0) : 0, prof = nn(e.prof) || (hb + hT + .5), mg = nn(e.magro) || 0, y0 = -prof + mg;
+          const [cx, cz] = sw ? [L, C] : [C, L]; parts.push(addBox(g, cx, hb, cz, 0, y0 + hb / 2, 0, cm, 1));
+          if (hT > 0) { const tc = nn(e.topC) || C / 2, tl = nn(e.topL) || L / 2; parts.push(frustum(g, 0, 0, cx, cz, sw ? tl : tc, sw ? tc : tl, y0 + hb, hT, cm)); }
+          const pb = nn(e.pedB), ph = nn(e.pedH) || pb; if (pb) { const top = y0 + hb + hT, pa = nn(e.pedAlt) || Math.max(.05, -top); parts.push(addBox(g, sw ? ph : pb, pa, sw ? pb : ph, 0, top + pa / 2, 0, cm, 1)); }
+          if (mg > 0) parts.push(addBox(g, cx + .1, mg, cz + .1, 0, -prof + mg / 2, 0, fm)); } }
+      else { const [a, b] = x.ab, d = [b[0] - a[0], b[1] - a[1]], Lx = Math.hypot(d[0], d[1]); if (Lx < 1e-3) return; const bw = nn(e.b) || .15, h = nn(e.h) || .3, w = st.paredes.find(z => z.id === x.paredeId), top = e.tipo === 'baldrame' ? 0 : (w ? w.alt : maxH);
+        g.position.set(a[0], 0, a[1]); g.rotation.y = -Math.atan2(d[1], d[0]); parts.push(addBox(g, Lx, h, bw + .004, Lx / 2, top - h / 2 + (e.tipo === 'baldrame' ? 0 : .002), 0, cm, 1)); }
+      parts.filter(Boolean).forEach(m => { m.userData.sel = sel; }); root.add(g); });
   }
   if (!st.camadas.paredes && st.camadas.esquadrias) { /* esquadrias sem paredes: posiciona assim mesmo */
     st.paredes.forEach(w => { const d = K.wDir(w), g = new T.Group(); g.position.set(w.a[0], 0, w.a[1]); g.rotation.y = -Math.atan2(d[1], d[0]); K.vaosDe(st, w).filter(v => !v.oculto).forEach(v => esquadria(g, v, w.esp, mcache, addBox)); root.add(g); });

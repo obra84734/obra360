@@ -2,6 +2,16 @@
 
 Aplicativo web (HTML5 + CSS3 + JavaScript) que funciona offline e pode ser instalado na tela inicial do celular ou do tablet (PWA). Não precisa de servidor próprio, banco de dados externo nem de nenhum programa instalado no computador.
 
+## Novidades da versão 2.6.0 — Studio: estrutura posicionada (sapatas, blocos, pilares, vigas e baldrames)
+
+- **Ferramenta Estrutura:** lista os elementos já dimensionados em **Cálculos › Elementos estruturais** (sapata isolada, sapata trapezoidal, bloco, pilar, viga e baldrame), com as medidas cadastradas.
+- **Sapatas, blocos e pilares:** toque no canto ou cruzamento das paredes; o centro fica no encontro dos eixos (o ímã ajuda). A identificação segue o cadastro (S1, S2… a partir de "S1 a S35").
+- **Vigas e baldrames:** toque nas paredes por onde passam; eles seguem o eixo da parede e acompanham se a parede mudar.
+- **Planta 2D:** base tracejada, pedestal, pilar hachurado e vigas tracejadas, cada um com seu nome.
+- **3D:** as fundações aparecem abaixo do piso, na profundidade cadastrada (desligue o Terreno para vê-las); os pilares e as vigas aparecem acima e os baldrames na base das paredes. A camada **Estrutura** pode ser ligada e desligada.
+- **Conferência sem alterar Cálculos:** o painel mostra "posicionadas × cadastradas" e "metros desenhados × cadastrados". O app pede confirmação antes de passar da quantidade cadastrada. O Studio não dimensiona nem muda quantidades.
+- Os elementos podem ser selecionados, girados 90°, movidos com precisão pelas setas, bloqueados e excluídos, e entram no Desfazer. O menu **Exibir** tem a opção **Estrutura**.
+
 ## Novidades da versão 2.5.0 — Studio: janelas centralizadas, afastamento das portas e movimento de precisão
 
 - **Janelas:** a janela inserida vai para o centro do trecho livre da parede, que é o espaço entre as faces das paredes que encostam nela (cantos, T e uniões). Exemplo: num trecho de 3,00 m, uma janela de 1,50 m fica com 0,75 m de cada lado. Ao mudar a largura, o centro é mantido. O cartão mostra **Afast. início** e **Afast. fim**, que podem ser digitados. Se não houver espaço, o app avisa e não reduz a janela.
