@@ -2,6 +2,20 @@
 
 Aplicativo web (HTML5 + CSS3 + JavaScript) que funciona offline e pode ser instalado na tela inicial do celular ou do tablet (PWA). Não precisa de servidor próprio, banco de dados externo nem de nenhum programa instalado no computador.
 
+## Novidades da versão 2.5.0 — Studio: janelas centralizadas, afastamento das portas e movimento de precisão
+
+- **Janelas:** a janela inserida vai para o centro do trecho livre da parede, que é o espaço entre as faces das paredes que encostam nela (cantos, T e uniões). Exemplo: num trecho de 3,00 m, uma janela de 1,50 m fica com 0,75 m de cada lado. Ao mudar a largura, o centro é mantido. O cartão mostra **Afast. início** e **Afast. fim**, que podem ser digitados. Se não houver espaço, o app avisa e não reduz a janela.
+- **Portas:**
+  - Cada porta tem a **folha** (largura nominal) e o **batente** (padrão 0,03 m por lado). O vão na alvenaria é a folha mais os dois batentes.
+  - Há um **afastamento mínimo** da face da parede perpendicular, padrão 0,05 m, configurável em Padrões de desenho (por exemplo, 0,03 m).
+  - O afastamento vale ao inserir, ao arrastar, nas setas e na digitação. Uma porta que interfere fica com contorno vermelho e aviso no cartão.
+  - Inverter abertura e Trocar dobradiça continuam funcionando.
+- **Ao selecionar uma porta ou janela,** aparecem cotas temporárias (afastamento | largura | afastamento) até as faces.
+- **Mover com precisão:** ao selecionar uma parede, porta, janela, cômodo ou um grupo, aparece um painel com setas. O incremento pode ser 1 mm, 5 mm, 1 cm, 5 cm, 10 cm ou um valor digitado, e cada toque move exatamente esse valor, sem ímã, em qualquer zoom.
+  - Para paredes há dois modos: **Mover parede** (o comprimento se mantém e as paredes ligadas acompanham a junção) e **Ajustar ponta** (só a ponta escolhida se move; com o Orto ativo, só na direção da parede).
+  - Portas e janelas andam só ao longo da parede, dentro dos limites.
+  - Segurar a seta repete o movimento, e o gesto inteiro vira um único Desfazer. As cotas, o 3D e os quantitativos acompanham. O painel pode ser recolhido.
+
 ## Novidades da versão 2.4.0 — Studio: percurso inteligente no Desenho Direcional
 
 - **Análise do percurso:** antes de criar uma parede, o modo direcional verifica se o caminho passa sobre paredes que já existem, em qualquer sentido em que tenham sido desenhadas.
