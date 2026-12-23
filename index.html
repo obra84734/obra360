@@ -391,6 +391,21 @@ label.st-tb{cursor:pointer}
 .st-nudge.side .dd-pad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px)}.st-nudge.side .dd-ar{width:42px;height:42px}
 .st-dir{box-sizing:border-box}
 .st-canvas .st-dir{top:auto;right:auto}.st-canvas .st-dir.side{right:8px;left:auto}
+/* 2.7 — estrutura nos dois sentidos */
+.st-estr .es-r{flex-direction:column;align-items:stretch;padding:0;gap:0}
+.st-estr .es-r .es-p{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;background:transparent;border:0;color:var(--tx);min-height:48px}
+.st-estr .es-r u{text-decoration:none;font-size:.66rem;font-weight:700;color:#101B2D;background:#F5A623;border-radius:4px;padding:1px 5px;margin-left:4px;vertical-align:middle}
+.st-estr .es-u{margin:0 10px 8px;min-height:34px;border-radius:8px;border:1px dashed #F5A623;background:transparent;color:#F5A623;font-size:.78rem;font-weight:600}
+.st-estr .es-nb{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px;font-size:.78rem;color:var(--tx2)}.st-estr .es-nb .btn{min-height:34px;padding:0 9px}
+.st-estr .btn.on{background:var(--pri);color:#101B2D;border-color:var(--pri)}
+.st-estr .es-new{display:flex;flex-direction:column;gap:6px}
+.st-estr .es-g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.st-estr .q span{font-size:.7rem;text-transform:uppercase;letter-spacing:.03em;color:var(--tx2)}
+.st-estr .q div{display:flex;align-items:center;border:1px solid var(--bd);border-radius:8px;background:var(--card);padding:0 8px}
+.st-estr .q input{flex:1;min-width:0;border:0;background:transparent;color:var(--tx);font-size:16px;padding:7px 0;outline:0}
+.st-estr .q em{font-style:normal;color:var(--tx2);font-size:.8rem;margin-left:4px}
+.st-estr .dd-row{display:flex;gap:6px}.st-estr .dd-row .btn{flex:1;min-height:40px}
+.st-estr .es-r .es-p{flex-wrap:wrap}.st-estr .es-r .es-p em{margin-left:auto}
 </style>
 </head>
 <body>
@@ -461,7 +476,7 @@ function setSaved(){const e=$('#saved');if(e)e.textContent=saveSt}
 
 /* ---------- 3. Modelo de dados ---------- */
 const VERSAO=1; /* versão do formato de dados (backups) */
-const APP_VERSION='2.6.0'; /* versão do aplicativo — manter igual ao service-worker.js */
+const APP_VERSION='2.7.0'; /* versão do aplicativo — manter igual ao service-worker.js */
 const UNIDADES=[['un','Unidade'],['milheiro','Milheiro'],['m','Metro'],['m²','Metro quadrado'],['m³','Metro cúbico'],['kg','Quilograma'],['t','Tonelada'],['L','Litro'],['saco','Saco'],['barra','Barra'],['cx','Caixa'],['carrada','Carrada']];
 const INDIV=new Set(['un','saco','barra','cx']);
 const CATS_MAT=['Aglomerantes','Agregados','Concreto','Aço','Blocos e tijolos','Madeira e formas','Argamassas','Elétrica','Hidráulica','Revestimentos','Pintura','Cobertura','Outros'];
@@ -1268,7 +1283,7 @@ function calcElems(o,g){
  const els=o.elementos.filter(e=>(ELEM[e.tipo]||{}).g===g);
  return`<section class="card"><div class="ch"><div><h3>${g==='fund'?'Elementos de fundação':'Elementos estruturais'}</h3><p>Cadastre grupos com dimensões distintas. Concreto, formas e ferragem usam estes elementos sem duplicar custos.</p></div></div><div class="bts">${tipos.map(([k,x])=>`<button class="btn sm" data-a="addElem" data-t="${k}">${ic('plus')}${x.n}</button>`).join('')}</div></section>
  ${els.length?'':'<div class="empty">Nenhum elemento cadastrado.</div>'}
- ${els.map(e=>{const T=ELEM[e.tipo],p='elementos#'+e.id;return acc('el'+e.id,`${T.n} — ${esc(e.ident||'sem identificação')}`,'',`<div class="cg">${figHTML('el:'+e.id,RES.fig('el:'+e.id))}<div class="fg">${fT(p+'.ident','Identificação',{full:true})}${T.f.map(([k,l,u])=>fN(p+'.'+k,l,u)).join('')}${fN(p+'.fck','Resistência especificada (fck)','MPa')}${fN(p+'.lote','Lote/sequência de concretagem','',{h:'Usado no cálculo de reaproveitamento de formas'})}${fC(p+'.forma','Utiliza formas')}</div></div><div data-r="elem" data-id="${e.id}">${RES.elem(e.id)}</div><div class="ac"><button class="btn sm" data-a="dupElem" data-id="${e.id}">${ic('copy')}Duplicar</button><button class="btn sm" data-a="addArmElem" data-id="${e.id}">${ic('rebar')}Armadura</button><button class="btn sm dg" data-a="delElem" data-id="${e.id}">${ic('trash')}Excluir</button></div>`,`<span class="tiny" data-r="elemHead" data-id="${e.id}">${RES.elemHead(e.id)}</span>`)}).join('')}
+ ${els.map(e=>{const T=ELEM[e.tipo],p='elementos#'+e.id;return acc('el'+e.id,`${T.n} — ${esc(e.ident||'sem identificação')}${e.origem==='studio'?' · desenhado no Studio':''}`,'',`<div class="cg">${figHTML('el:'+e.id,RES.fig('el:'+e.id))}<div class="fg">${fT(p+'.ident','Identificação',{full:true})}${T.f.map(([k,l,u])=>fN(p+'.'+k,l,u,(window.studioLock&&studioLock(e,k))||{})).join('')}${fN(p+'.fck','Resistência especificada (fck)','MPa')}${fN(p+'.lote','Lote/sequência de concretagem','',{h:'Usado no cálculo de reaproveitamento de formas'})}${fC(p+'.forma','Utiliza formas')}</div></div><div data-r="elem" data-id="${e.id}">${RES.elem(e.id)}</div><div class="ac"><button class="btn sm" data-a="dupElem" data-id="${e.id}">${ic('copy')}Duplicar</button><button class="btn sm" data-a="addArmElem" data-id="${e.id}">${ic('rebar')}Armadura</button><button class="btn sm dg" data-a="delElem" data-id="${e.id}">${ic('trash')}Excluir</button></div>`,`<span class="tiny" data-r="elemHead" data-id="${e.id}">${RES.elemHead(e.id)}</span>`)}).join('')}
  ${g==='fund'?`<section class="card"><div class="ch"><h3>Preços de serviços de fundação</h3></div><div class="fg">${fN('fundacao.escPreco','Escavação','R$/m³')}${fN('fundacao.reatPreco','Reaterro','R$/m³')}${fN('concreto.magroPreco','Concreto magro','R$/m³')}</div></section>`:''}
  <section class="card"><div class="ch"><h3>Resumo — ${g==='fund'?'fundação':'estrutura'}</h3></div><div data-r="elemResumo" data-id="${g}">${RES.elemResumo(g)}</div></section>`}
 RES.elemHead=id=>{const r=calc().elems[id];return r?fq(r.vConc)+' m³':''};
@@ -1529,7 +1544,7 @@ const ACT={
  delSub:el=>{const e=OB().etapas.find(x=>x.id===el.dataset.e);e.sub=e.sub.filter(s=>s.id!==el.dataset.id);change()},
  pesosOrc:()=>{const o=OB(),R=calc();if(!R.direto)return toast('Orçamento ainda sem valores');if(!confirm('Definir o peso de cada etapa proporcional ao seu orçamento?'))return;o.etapas.forEach(e=>e.peso=+(div(N(R.porEtapa[e.id]),R.total)*100).toFixed(2));change('Pesos das etapas redefinidos pelo orçamento')},
  addElem:el=>{const t=el.dataset.t,e={id:uid(),tipo:t,ident:'',qtd:t==='radier'||t==='baldrame'?1:null,forma:!['sapata','sapataTrap','bloco','estaca','corrida','lajeCer','lajeEps'].includes(t),lote:1};OB().elementos.push(e);OPEN.add('el'+e.id);change('Elemento adicionado: '+ELEM[t].n)},
- dupElem:el=>{const o=OB(),e=o.elementos.find(x=>x.id===el.dataset.id),c=Object.assign({},e,{id:uid(),ident:(e.ident||'')+' (cópia)'});o.elementos.splice(o.elementos.indexOf(e)+1,0,c);OPEN.add('el'+c.id);change()},
+ dupElem:el=>{const o=OB(),e=o.elementos.find(x=>x.id===el.dataset.id),c=Object.assign({},e,{id:uid(),ident:(e.ident||'')+' (cópia)'});delete c.origem;o.elementos.splice(o.elementos.indexOf(e)+1,0,c);OPEN.add('el'+c.id);change()},
  delElem:el=>{const o=OB(),e=o.elementos.find(x=>x.id===el.dataset.id);const na=o.ferragem.arm.filter(a=>a.elemId===e.id).length;if(!confirm(`Excluir "${ELEM[e.tipo].n} ${e.ident||''}"?${na?` ${na} armadura(s) vinculada(s) ficarão sem vínculo.`:''}`))return;o.ferragem.arm.forEach(a=>{if(a.elemId===e.id)a.elemId=''});o.elementos=o.elementos.filter(x=>x!==e);change('Elemento excluído')},
  addArm:el=>{const a={id:uid(),ident:'Nova armadura',modo:el.dataset.m,elemId:'',perda:null};OB().ferragem.arm.push(a);OPEN.add('ar'+a.id);change()},
  addArmElem:el=>{const o=OB(),e=o.elementos.find(x=>x.id===el.dataset.id);const a={id:uid(),ident:'Armadura '+(e.ident||ELEM[e.tipo].n),modo:['sapata','sapataTrap','bloco','radier','laje','lajeCer','lajeEps'].includes(e.tipo)?'malha':'linear',elemId:e.id};o.ferragem.arm.push(a);OPEN.add('ar'+a.id);SUB.calc='ferragem';change();window.scrollTo(0,0)},
@@ -1895,7 +1910,7 @@ function classify(st) {
   const onAny = p => fs.some(f => f.some((q, i) => projSeg(p, q, f[(i + 1) % f.length]).d < 0.003));
   st.paredes.forEach(w => { if (w.tipoManual) return; const m = mul2(add2(w.a, w.b), 0.5); w.tipo = onOuter(m) || !onAny(m) ? 'externa' : 'interna'; });
 }
-function commit(msg) { E.more = false; TICK++; const st0 = ST_(); if (st0) classify(st0); const o = OB(); if (msg && o && typeof logObra === 'function') logObra(o, 'Studio: ' + msg); save(); draw(); panel(); if (window.Studio3D) Studio3D.dirty(); }
+function commit(msg) { E.more = false; TICK++; const st0 = ST_(); if (st0) { classify(st0); estrSync(st0); } const o = OB(); if (msg && o && typeof logObra === 'function') logObra(o, 'Studio: ' + msg); save(); draw(); panel(); if (window.Studio3D) Studio3D.dirty(); }
 
 /* ---------- Câmera 2D ---------- */
 function cam() { const st = ST_(); if (!st.cam2) st.cam2 = { z: 40, ox: 60, oy: 60 }; return st.cam2; }
@@ -2582,14 +2597,15 @@ function estrDims(e) {
   if (ESTR_LIN.includes(e.tipo)) return `${f(nN(e.b))} × ${f(nN(e.h))} m`;
   return `${f(nN(e.comp))} × ${f(nN(e.larg))} m${nN(e.alt) == null ? ' · altura não informada' : ', h ' + f(nN(e.alt))}`;
 }
-function estrPrefixo(e) { const m = String(e.ident || '').trim().match(/^([A-Za-zÀ-ú]+)\s*\d/); if (m) return m[1].toUpperCase(); return { sapata: 'S', sapataTrap: 'S', bloco: 'B', pilar: 'P', viga: 'V', baldrame: 'VB' }[e.tipo] || 'E'; }
+function estrPrefixo(e) { const m = String(e.ident || '').trim().match(/^([A-Za-zÀ-ú]{1,3})\s*\d/); if (m) return m[1].toUpperCase(); return { sapata: 'S', sapataTrap: 'S', bloco: 'B', pilar: 'P', viga: 'V', baldrame: 'VB' }[e.tipo] || 'E'; }
 function estrProxNome(st, e) { const pre = estrPrefixo(e), usados = new Set((st.estr || []).map(x => x.nome)); const m = String(e.ident || '').match(/(\d+)\s*(?:a|até|-|–)\s*[A-Za-z]*\s*(\d+)/); let i = m ? +m[1] : 1; while (usados.has(pre + i)) i++; return pre + i; }
 function estrLinPts(st, x) { const w = x.paredeId && st.paredes.find(z => z.id === x.paredeId); return w ? [w.a, w.b] : [x.a, x.b]; }
 /* conferência: cadastrado em Cálculos × posicionado no Studio */
 function estrConf(st, e) {
   const L = (st.estr || []).filter(x => x.elemId === e.id), q = nN(e.qtd) || 0;
-  if (ESTR_PT.includes(e.tipo)) return { cad: q, pos: L.length, ok: L.length === q, txt: `${L.length} de ${q} posicionado(s)` };
-  const cad = q * (nN(e.comp) || 0), des = L.reduce((s, x) => { const [a, b] = estrLinPts(st, x); return s + dist(a, b); }, 0);
+  if (ESTR_PT.includes(e.tipo)) return e.origem === 'studio' ? { cad: L.length, pos: L.length, ok: true, txt: `${L.length} un · do desenho` } : { cad: q, pos: L.length, ok: L.length === q, txt: `${L.length} de ${q} posicionado(s)` };
+  const cad = q * (nN(e.comp) || 0), des = L.reduce((s, x) => s + estrLen(st, x), 0);
+  if (e.origem === 'studio') return { cad: des, pos: des, ok: true, txt: `${stNum(des, 2)} m · do desenho` };
   return { cad, pos: des, ok: Math.abs(cad - des) < 0.01, txt: `${stNum(des, 2)} de ${stNum(cad, 2)} m desenhados` };
 }
 /* contorno em planta (retângulo centrado, com rotação 0/90) */
@@ -2638,17 +2654,71 @@ function estrTap(st, raw, sp) {
 }
 function estrPanel(st) {
   if (E.tool !== 'estr') return ''; if (st.cfg.estrMin) return `<button class="dd-pill" data-a="stEstrMin">${icx('pillar')}<span>Estrutura</span>▴</button>`;
-  const L = estrCad();
-  if (!L.length) return `<div class="dd-h"><b>Estrutura</b><button class="ib2" data-a="stEstrMin">▾</button></div><p class="dd-i">Nenhuma sapata, bloco, pilar, viga ou baldrame cadastrado nesta obra. Dimensione os elementos em <b>Cálculos › Elementos estruturais</b> e volte aqui para posicioná-los.</p>`;
+  const L = estrCad(), novos = `<div class="es-nb"><span>Desenhar novo:</span>${['pilar', 'viga', 'baldrame', 'sapata', 'bloco'].map(t => `<button class="btn sm${E.estrNew === t ? ' on' : ''}" data-a="stEstrNew" data-v="${t}">${ESTR_NOME[t].replace('Sapata isolada', 'Sapata').replace('Viga baldrame', 'Baldrame')}</button>`).join('')}</div>`;
+  const head = `<div class="dd-h"><b>Estrutura</b><button class="ib2" data-a="stEstrMin" title="Recolher">▾</button></div>`;
+  if (E.estrNew) return head + estrNewForm(st);
+  if (!L.length) return head + `<p class="dd-i">Nenhum elemento estrutural nesta obra. Crie um aqui (as medidas são as do projeto estrutural) ou cadastre em <b>Cálculos › Elementos estruturais</b>.</p>` + novos;
   if (!L.some(e => e.id === E.estrSel)) E.estrSel = L[0].id;
-  const row = e => { const cf = estrConf(st, e); return `<button class="es-r${E.estrSel === e.id ? ' on' : ''}" data-a="stEstrPick" data-v="${e.id}"><i style="background:${ESTR_COR[e.tipo]}"></i><span><b>${esc(e.ident || ESTR_NOME[e.tipo])}</b><small>${ESTR_NOME[e.tipo]} · ${estrDims(e)}</small></span><em class="${cf.ok ? 'ok' : ''}">${cf.txt}</em></button>`; };
+  const row = e => { const cf = estrConf(st, e), studio = e.origem === 'studio';
+    return `<div class="es-r${E.estrSel === e.id ? ' on' : ''}"><button class="es-p" data-a="stEstrPick" data-v="${e.id}"><i style="background:${ESTR_COR[e.tipo]}"></i><span><b>${esc(e.ident || ESTR_NOME[e.tipo])}${studio ? ' <u>Studio</u>' : ''}</b><small>${ESTR_NOME[e.tipo]} · ${estrDims(e)}</small></span><em class="${cf.ok ? 'ok' : ''}">${cf.txt}</em></button>${!studio && !cf.ok ? `<button class="es-u" data-a="stEstrUpd" data-v="${e.id}" title="Levar para Cálculos o que está desenhado">Atualizar Cálculos pelo desenho</button>` : ''}</div>`; };
   const cur = L.find(e => e.id === E.estrSel);
-  return `<div class="dd-h"><b>Estrutura (cadastrada em Cálculos)</b><button class="ib2" data-a="stEstrMin" title="Recolher">▾</button></div><div class="es-l">${L.map(row).join('')}</div>
-  <p class="dd-i">${cur && ESTR_LIN.includes(cur.tipo) ? 'Toque nas paredes por onde a viga passa: ela segue o eixo da parede.' : 'Toque no canto ou cruzamento das paredes: o centro fica no encontro dos eixos (o ímã ajuda).'} As medidas vêm de Cálculos; o Studio só confere.</p>`;
+  return head + `<div class="es-l">${L.map(row).join('')}</div>${novos}
+  <p class="dd-i">${cur && ESTR_LIN.includes(cur.tipo) ? 'Toque nas paredes por onde a viga passa: ela segue o eixo (o comprimento desconta os pilares).' : 'Toque no canto ou cruzamento das paredes: o centro fica no encontro dos eixos (o ímã ajuda).'} <b>Studio</b> = criado aqui: quantidade e comprimento vão sozinhos para Cálculos.</p>`;
 }
 function estrUI() { const st = ST_(), el = document.getElementById('stEstr'); if (!el) return; const h = estrPanel(st); el.style.display = h ? '' : 'none'; el.classList.toggle('min', !!st.cfg.estrMin); const bx = document.getElementById('stBox'); if (bx) { const r = bx.getBoundingClientRect(); el.classList.toggle('side', r.width > r.height * 1.35 && r.width > 640); } el.innerHTML = h; if (h) fitPanel(el); const hm = document.getElementById('stMsg'); if (hm && E.tool === 'estr') hm.style.visibility = h && !st.cfg.estrMin ? 'hidden' : ''; }
 /* itens prontos para o 3D */
 function estrItems(st) { return (st.estr || []).map(x => { const e = estrEl(x.elemId); if (!e) return null; return x.k === 'lin' ? { ...x, e, ab: estrLinPts(st, x) } : { ...x, e }; }).filter(Boolean); }
+
+/* ======================= ESTRUTURA: CAMINHO INVERSO (2.7) =======================
+   Elementos criados no Studio (origem:'studio') vão para Cálculos com as medidas informadas pelo usuário
+   (seção, altura, base...). Quantidade (sapatas/blocos/pilares) e comprimento (vigas/baldrames) vêm sempre do desenho.
+   Comprimento de viga/baldrame = eixo desenhado menos o trecho dentro dos pilares posicionados. */
+const ESTR_NEW = {
+  pilar: [['b', 'Seção — lado b', 1], ['h', 'Seção — lado h', 1], ['comp', 'Altura do pilar', 1]],
+  viga: [['b', 'Largura (b)', 1], ['h', 'Altura (h)', 1]],
+  baldrame: [['b', 'Largura (b)', 1], ['h', 'Altura (h)', 1], ['valaL', 'Largura da vala', 0], ['valaP', 'Profundidade da vala', 0], ['magro', 'Concreto magro (espessura)', 0]],
+  sapata: [['comp', 'Comprimento (C)', 1], ['larg', 'Largura (L)', 1], ['alt', 'Altura (h)', 1], ['prof', 'Profundidade de escavação', 1], ['pedB', 'Pedestal — lado b', 0], ['pedH', 'Pedestal — lado h', 0], ['magro', 'Concreto magro (espessura)', 0]],
+  bloco: [['comp', 'Comprimento (C)', 1], ['larg', 'Largura (L)', 1], ['alt', 'Altura (h)', 1], ['prof', 'Profundidade de escavação', 1], ['magro', 'Concreto magro (espessura)', 0]]
+};
+/* comprimento efetivo: eixo menos os trechos dentro de pilares */
+function estrLen(st, x) {
+  const [a, b] = estrLinPts(st, x), L = dist(a, b); if (L < 1e-6) return 0; const d = mul2(sub2(b, a), 1 / L), iv = [];
+  (st.estr || []).forEach(p => { if (p.k !== 'pt') return; const e = estrEl(p.elemId); if (!e || e.tipo !== 'pilar') return; const c = lineClip(a, d, estrFoot(p, e)); if (c) { const lo = Math.max(0, c[0]), hi = Math.min(L, c[1]); if (hi - lo > 1e-6) iv.push([lo, hi]); } });
+  iv.sort((p, q) => p[0] - q[0]); let cov = 0, cur = 0; iv.forEach(([lo, hi]) => { lo = Math.max(lo, cur); if (hi > lo) { cov += hi - lo; cur = hi; } });
+  return Math.max(0, L - cov);
+}
+/* elementos de origem Studio: quantidade/comprimento sempre do desenho */
+function estrSync(st) {
+  const o = typeof OB === 'function' ? OB() : null; if (!o || !o.elementos) return false; let ch = false;
+  o.elementos.filter(e => e.origem === 'studio' && o.studio === st).forEach(e => { const L = (st.estr || []).filter(x => x.elemId === e.id);
+    if (ESTR_PT.includes(e.tipo)) { if (e.qtd !== L.length) { e.qtd = L.length; ch = true; } }
+    else if (ESTR_LIN.includes(e.tipo)) { const c = stR(L.reduce((s, x) => s + estrLen(st, x), 0), 3); if (e.qtd !== 1 || e.comp !== c) { e.qtd = 1; e.comp = c; ch = true; } } });
+  if (ch) { try { CALC = null; } catch (er) { } } return ch;
+}
+/* usado pelo formulário de Cálculos: trava os campos que vêm do desenho */
+window.studioLock = (e, k) => { if (!e || e.origem !== 'studio') return null; if (k === 'qtd' || (k === 'comp' && ESTR_LIN.includes(e.tipo))) return { dis: true, h: 'Vem do desenho no Obra360 Studio' }; return null; };
+function estrNewForm(st) {
+  const t = E.estrNew, F = ESTR_NEW[t]; if (!F) return '';
+  const pre = { pilar: 'Pilares', viga: 'Vigas', baldrame: 'Baldrames', sapata: 'Sapatas', bloco: 'Blocos' }[t];
+  return `<div class="es-new"><b>Novo: ${ESTR_NOME[t]}</b><p class="dd-i" style="margin:2px 0 6px">Informe as medidas do projeto estrutural. ${ESTR_LIN.includes(t) ? 'O comprimento virá do desenho (eixo menos pilares).' : 'A quantidade virá do desenho.'}</p>
+  <label class="q"><span>Identificação</span><div><input id="stNew_ident" type="text" value="${esc(pre + ' ' + (estrCad().filter(e => e.tipo === t).length + 1))}"></div></label>
+  <div class="es-g">${F.map(([k, l, req]) => `<label class="q"><span>${l}${req ? ' *' : ''}</span><div><input id="stNew_${k}" inputmode="decimal" autocomplete="off" placeholder="${req ? 'obrigatório' : 'opcional'}"><em>m</em></div></label>`).join('')}<label class="q"><span>fck (opcional)</span><div><input id="stNew_fck" inputmode="decimal" placeholder="opcional"><em>MPa</em></div></label></div>
+  <div class="dd-row"><button class="btn sm" data-a="stEstrNewX">Cancelar</button><button class="btn sm pr" data-a="stEstrCreate">Criar e posicionar</button></div></div>`;
+}
+function estrCreate(st) {
+  const t = E.estrNew, F = ESTR_NEW[t], o = OB(); if (!F || !o) return; const el = { id: sid('el'), tipo: t, ident: (document.getElementById('stNew_ident') || {}).value || ESTR_NOME[t], qtd: 0, forma: !['sapata', 'sapataTrap', 'bloco'].includes(t), lote: 1, origem: 'studio' };
+  for (const [k, l, req] of F) { const v = parseNum((document.getElementById('stNew_' + k) || {}).value || ''); if (Number.isFinite(v) && v > 0) el[k] = v; else if (req) { toast(`Informe ${l.toLowerCase()} (conforme o projeto estrutural).`); const i = document.getElementById('stNew_' + k); if (i) i.focus(); return; } }
+  const fk = parseNum((document.getElementById('stNew_fck') || {}).value || ''); if (Number.isFinite(fk) && fk > 0) el.fck = fk;
+  if (ESTR_LIN.includes(t)) { el.qtd = 1; el.comp = 0; }
+  o.elementos = o.elementos || []; o.elementos.push(el); E.estrSel = el.id; E.estrNew = null; try { CALC = null; } catch (er) { } save();
+  toast(`${el.ident} criado em Cálculos (vindo do Studio). Agora toque no desenho para posicionar.`); estrUI();
+}
+function estrUpdCalc(st, id) {
+  const e = estrEl(id); if (!e) return; const cf = estrConf(st, e);
+  if (ESTR_PT.includes(e.tipo)) { if (!confirm(`Atualizar ${e.ident || ESTR_NOME[e.tipo]} em Cálculos: quantidade de ${cf.cad} para ${cf.pos}?`)) return; e.qtd = cf.pos; }
+  else { if (!confirm(`Atualizar ${e.ident || ESTR_NOME[e.tipo]} em Cálculos: comprimento total de ${stNum(cf.cad, 2)} m para ${stNum(cf.pos, 2)} m (eixo desenhado menos pilares)? A quantidade passa a 1 com esse comprimento.`)) return; e.qtd = 1; e.comp = stR(cf.pos, 3); }
+  try { CALC = null; } catch (er) { } const ob = OB(); if (ob && typeof logObra === 'function') logObra(ob, `Studio: ${e.ident || ESTR_NOME[e.tipo]} atualizado pelo desenho`); save(); toast('Cálculos atualizado pelo desenho.'); estrUI();
+}
 
 /* ---------- Snap e alinhamento ---------- */
 const tolPx = () => E.ptype === 'touch' ? 24 : (E.ptype === 'pen' ? 16 : 12);
@@ -3124,7 +3194,7 @@ function selHTML(st) {
     <p class="muted small" style="margin:10px 0 0">${a.paredes && a.paredes.length ? 'Arraste o cômodo com Selecionar para encaixar em outro: as paredes coincidentes se unem. ' : ''}${a.dimInt ? '' : '* Área útil estimada descontando meia espessura das paredes do contorno.'}</p>`;
   }
   if (s.k === 'estr') { const x = (st.estr || []).find(z => z.id === s.id), e = x && estrEl(x.elemId); if (!x) return '';
-    return `<div class="ch" style="margin-bottom:8px"><h3>${esc(x.nome)}</h3><span class="tag">${e ? ESTR_NOME[e.tipo] : '—'}</span></div>${kv([['Cadastro em Cálculos', e ? esc(e.ident || ESTR_NOME[e.tipo]) : 'removido'], ['Medidas', e ? estrDims(e) : '—'], ...(x.k === 'lin' ? [['Comprimento desenhado', stNum(dist(...estrLinPts(st, x)), 2) + ' m'], ['Sobre a parede', esc((st.paredes.find(w => w.id === x.paredeId) || {}).nome || 'livre')]] : [['Posição (centro)', stNum(x.p[0], 3) + '; ' + stNum(x.p[1], 3)], ['Rotação', (x.rot || 0) + '°']]), ...(e ? [['Conferência', estrConf(st, e).txt]] : [])])}<p class="muted small">Para mudar medidas ou quantidade, edite em Cálculos. O Studio só posiciona e confere.</p><div class="bts" style="margin-top:12px"><button class="btn sm dg" data-a="stDel">${ic('trash')}Excluir do desenho</button></div>`; }
+    return `<div class="ch" style="margin-bottom:8px"><h3>${esc(x.nome)}</h3><span class="tag">${e ? ESTR_NOME[e.tipo] : '—'}</span></div>${kv([['Cadastro em Cálculos', e ? esc(e.ident || ESTR_NOME[e.tipo]) : 'removido'], ['Medidas', e ? estrDims(e) : '—'], ...(x.k === 'lin' ? [['Comprimento desenhado', stNum(dist(...estrLinPts(st, x)), 2) + ' m'], ['Sobre a parede', esc((st.paredes.find(w => w.id === x.paredeId) || {}).nome || 'livre')]] : [['Posição (centro)', stNum(x.p[0], 3) + '; ' + stNum(x.p[1], 3)], ['Rotação', (x.rot || 0) + '°']]), ...(e ? [['Conferência', estrConf(st, e).txt]] : [])])}<p class="muted small">${e && e.origem === 'studio' ? 'Criado no Studio: a quantidade e o comprimento vêm do desenho; as medidas da seção podem ser editadas em Cálculos.' : 'Para mudar medidas ou quantidade, edite em Cálculos. O Studio posiciona e confere.'}</p><div class="bts" style="margin-top:12px"><button class="btn sm dg" data-a="stDel">${ic('trash')}Excluir do desenho</button></div>`; }
   if (s.k === 'cota') {
     const k = st.cotas.find(z => z.id === s.id); if (!k) return '';
     const L = cotaLay(st, k);
@@ -3201,7 +3271,7 @@ function quick() {
     f = (v.tipo === 'porta' ? qN(p + 'nom', 'Folha', portaNom(v)) : qN(p + 'larg', 'Largura', v.larg)) + qN(p + 'alt', 'Altura', v.alt) + (v.tipo === 'janela' ? qN(p + 'peit', 'Peitoril', v.peit) : '') + (ga != null ? qN(p + 'gapA', 'Afast. início', ga) + qN(p + 'gapB', 'Afast. fim', gb) : qN(p + 'pos', 'Do início', v.pos)); }
   else if (s.k === 'estr') { const x = (st.estr || []).find(z => z.id === s.id), e = x && estrEl(x.elemId); if (!x) return quickOff(el);
     t = `${esc(x.nome)} <small>${e ? ESTR_NOME[e.tipo] + ' · ' + esc(e.ident || '') + ' · ' + estrDims(e) : 'elemento removido de Cálculos'}${x.k === 'lin' ? ' · ' + stNum(dist(...estrLinPts(st, x)), 2) + ' m' : ''}</small>`;
-    f = `<span class="muted small" style="padding:4px 2px">${e ? 'Medidas cadastradas em Cálculos (o Studio não altera). ' + estrConf(st, e).txt + '.' : 'O elemento de origem não existe mais em Cálculos.'}</span>`;
+    f = `<span class="muted small" style="padding:4px 2px">${e ? (e.origem === 'studio' ? 'Criado no Studio: quantidade e comprimento vão para Cálculos. ' : 'Medidas cadastradas em Cálculos (o Studio não altera). ') + estrConf(st, e).txt + '.' : 'O elemento de origem não existe mais em Cálculos.'}${x.k === 'lin' ? ' Eixo ' + stNum(dist(...estrLinPts(st, x)), 2) + ' m, efetivo ' + stNum(estrLen(st, x), 2) + ' m (sem pilares).' : ''}</span>`;
     if (x.k === 'pt') b = `<button class="ib2" data-a="stRot" title="Girar 90°">${icx('rot')}</button>`; }
   else if (s.k === 'amb') { const a = st.ambientes.find(z => z.id === s.id); if (!a) return quickOff(el); const p = 'amb:' + a.id + ':';
     t = `${esc(a.nome)} <small>${stNum(areaUtil(st, a), 2)} m² úteis</small>`;
@@ -3330,6 +3400,10 @@ Object.assign(ACT, {
   stDesel: () => { E.multi = null; E.more = false; E.sel = null; multiMsg(); panel(); draw(); if (window.Studio3D) Studio3D.select(null); },
   stMore: () => { E.more = !E.more; quick(); },
   stEstrPick: el => { E.estrSel = el.dataset.v; estrUI(); },
+  stEstrNew: el => { E.estrNew = el.dataset.v; estrUI(); setTimeout(() => { const i = document.querySelector('#stEstr .es-g input'); if (i) i.focus(); }, 50); },
+  stEstrNewX: () => { E.estrNew = null; estrUI(); },
+  stEstrCreate: () => estrCreate(ST_()),
+  stEstrUpd: el => estrUpdCalc(ST_(), el.dataset.v),
   stEstrMin: () => { const st = ST_(); st.cfg.estrMin = !st.cfg.estrMin; save(); estrUI(); },
   stNudgeMin: () => { const st = ST_(); st.cfg.nudgeMin = !st.cfg.nudgeMin; save(); nudgeUI(); },
   stNudgeMode: el => { E.nudgeMode = el.dataset.v; nudgeUI(); draw(); },
@@ -3429,7 +3503,7 @@ window.studioAfterRender = () => {
   else { if (window.Studio3D) Studio3D.unmount(); mount(); }
 };
 /* API interna compartilhada com o módulo 3D (mesma fonte de dados) */
-window.StudioCore = { estrItems, estrConf, estrCad, insertVao, trechos, vaoFaixa, wDir, ddStart, wLen, migraCotas, autoCotas, cotaLay, cotaLabel, sideOut, faceIv, snapPoint, hit, quick, ST: ST_, juntas, cortes, joinKind, cutPoly, uniPares, inPoly, vaosDe, wLen, wDir, wNor, wallInfo, polyArea, polyPer, centroid, push, commit, panel, draw, E, selHTML, kv, fN, fT, fS, stNum, MATS2, COR_PAD, PISOS, onSP, icx, resumo, faces, novoStudio, validaVao };
+window.StudioCore = { estrLen, estrSync, estrItems, estrConf, estrCad, insertVao, trechos, vaoFaixa, wDir, ddStart, wLen, migraCotas, autoCotas, cotaLay, cotaLabel, sideOut, faceIv, snapPoint, hit, quick, ST: ST_, juntas, cortes, joinKind, cutPoly, uniPares, inPoly, vaosDe, wLen, wDir, wNor, wallInfo, polyArea, polyPer, centroid, push, commit, panel, draw, E, selHTML, kv, fN, fT, fS, stNum, MATS2, COR_PAD, PISOS, onSP, icx, resumo, faces, novoStudio, validaVao };
 })();
 
 </script>

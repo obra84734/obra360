@@ -2,6 +2,14 @@
 
 Aplicativo web (HTML5 + CSS3 + JavaScript) que funciona offline e pode ser instalado na tela inicial do celular ou do tablet (PWA). Não precisa de servidor próprio, banco de dados externo nem de nenhum programa instalado no computador.
 
+## Novidades da versão 2.7.0 — Studio: estrutura nos dois sentidos
+
+- **Desenhar a estrutura no Studio:** na ferramenta Estrutura, use **Desenhar novo** (Pilar, Viga, Baldrame, Sapata ou Bloco). Informe as medidas do projeto estrutural: seção, altura, base e profundidade são obrigatórias, e o app não dimensiona nada sozinho. O elemento é criado em Cálculos com o selo **Studio**.
+- **Sincronização automática:** nos elementos criados no Studio, a **quantidade** (sapatas, blocos e pilares) e o **comprimento** (vigas e baldrames) vêm sempre do desenho. Esses campos ficam travados em Cálculos com o aviso "Vem do desenho no Obra360 Studio". A seção, a altura e o fck continuam editáveis em Cálculos. Concreto, formas, aço e custos são recalculados a partir disso.
+- **Comprimento de vigas e baldrames:** é medido pelo eixo desenhado, menos o trecho dentro dos pilares posicionados, para não contar o concreto duas vezes. A conferência dos elementos vindos de Cálculos usa a mesma medida.
+- **Elementos cadastrados em Cálculos:** continuam só conferidos. Quando o desenho difere, aparece **Atualizar Cálculos pelo desenho**, com confirmação.
+- **Duplicar em Cálculos:** a cópia de um elemento do Studio vira um elemento comum de Cálculos.
+
 ## Novidades da versão 2.6.0 — Studio: estrutura posicionada (sapatas, blocos, pilares, vigas e baldrames)
 
 - **Ferramenta Estrutura:** lista os elementos já dimensionados em **Cálculos › Elementos estruturais** (sapata isolada, sapata trapezoidal, bloco, pilar, viga e baldrame), com as medidas cadastradas.
